@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 课 · 字典与集合 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="python" data-lesson="8" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L8</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 8 课</div>
+  <h1>字典与集合</h1>
+  <p>列表靠“第几个”（下标）找数据，但在现实里我们更常靠<b>名字</b>找数据——比如按姓名查成绩、按单词查出现次数。
+     这一课学会用<b>字典（dict）</b>存“键值对”、用<b>集合（set）</b>一键去重与算交并差，最后把两者结合起来做一个完整的<b>词频统计</b>。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 11</span>
+    <span class="pill src">📖 讲义 05 复合数据处理（下，略 frozenset 与竞赛题）</span>
+    <span class="pill">⏱ 约 2 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="字典：储物柜">
+  <div class="kicker">§1 · 键值对映射</div>
+  <h2>字典（dict）：贴了名字标签的储物柜</h2>
+  <p>字典用花括号 <code>{键: 值, ...}</code> 表示，就像一排贴了名字牌的储物柜：<b>键（key）</b>是柜门上的名字标签，<b>值（value）</b>是柜子里的东西。
+     在下方亲手操作这排成绩储物柜，尤其注意对比 <code>d[key]</code> 和 <code>d.get(key, 0)</code> 查不到时的不同反应！</p>
+
+  <div class="toolbar">
+    <label class="ctl">键 key <input class="txt" id="dKey" value="林晓" style="width:92px"></label>
+    <label class="ctl">值 val <input class="txt" id="dVal" value="95" style="width:72px"></label>
+    <button class="btn primary small" id="dSet">d[key] = val（增/改）</button>
+    <button class="btn small" id="dLookup">查 d[key]</button>
+    <button class="btn small" id="dGet">查 d.get(key, 0)</button>
+    <button class="btn small" id="dDel">删 del d[key]</button>
+    <button class="btn ghost small" id="dReset">重置</button>
+  </div>
+  <div class="stage" id="lockerStage" style="min-height:130px"></div>
+  <div class="msg info" id="lockerMsg"></div>
+
+  <div class="row">
+    <div class="col def"><b>字典的两条铁律：</b><br>
+      ① <b>键必须唯一</b>：给同一个键重新赋值，会直接覆盖旧值。<br>
+      ② <b>键必须是不可变（有常）对象</b>：字符串、数字、元组都可以当键；<b>列表不能当键</b>（因为列表会变，柜门标签不能乱改）。值则可以是任何类型。</div>
+    <div class="col tip"><b>查找极快：</b>无论字典有 5 个还是 50 万个柜子，用 <code>key in d</code> 或 <code>d[key]</code> 查找几乎都是瞬间完成（哈希表原理）。</div>
+  </div>
+  <div id="r1"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="d[k] vs .get()">
+  <div class="kicker">§2 · 安全取值与计数套路</div>
+  <h2>d[key] vs d.get(key, 默认值)：告别 KeyError</h2>
+  <p>当你用 <code>d["赵宇"]</code> 查一个不存在的键时，Python 会立刻报错 <code>KeyError</code> 并中断程序；
+     而 <code>d.get("赵宇", 0)</code> 会温柔地返回你指定的默认值 <code>0</code>。这衍生出了 Python 最经典的一行计数套路：</p>
+  <pre class="code" data-py>counts[w] = counts.get(w, 0) + 1</pre>
+  <p>点“处理下一个词 ▶”，一步步看这行代码如何从空字典统计出每个词的出现次数。</p>
+
+  <div class="toolbar">
+    <button class="btn primary small" id="cntNext">处理下一个词 ▶</button>
+    <button class="btn ghost small" id="cntReset">重来</button>
+  </div>
+  <div class="stage">
+    <svg id="cntSvg" viewBox="0 0 720 155" width="720" height="155"></svg>
+  </div>
+  <div class="msg info" id="cntMsg"></div>
+
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="遍历字典">
+  <div class="kicker">§3 · keys / values / items</div>
+  <h2>遍历字典：拿到键、值，还是成对拿？</h2>
+  <p>直接 <code>for x in d:</code> 遍历的是<b>所有的键</b>。想同时拿键和值，最常用的是 <code>for k, v in d.items():</code>（利用了第 7 课的元组解包）。点下方按钮切换三种视图。</p>
+
+  <div class="toolbar" id="viewBtns">
+    <button class="btn small" data-view="keys">d.keys() 只要键</button>
+    <button class="btn small" data-view="values">d.values() 只要值</button>
+    <button class="btn small sel" data-view="items">d.items() 成对拿（最常用）</button>
+  </div>
+  <div class="row">
+    <div class="col" id="viewTable"></div>
+    <div class="col">
+      <pre class="code" id="viewCode"></pre>
+      <div class="msg info" id="viewMsg"></div>
+    </div>
+  </div>
+
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="集合与维恩图">
+  <div class="kicker">§4 · 集合（set）</div>
+  <h2>集合（set）：天生去重与交并差</h2>
+  <p>集合就像只有钥匙牌、没有柜子内容的袋子：<b>元素不能重复、没有先后顺序</b>（所以不能用 <code>s[0]</code> 按下标取）。
+     把列表丢进 <code>set(lst)</code> 就能一键去重；两个集合之间还能直接做数学里的交、并、差运算。点击下方运算按钮，看维恩图哪块区域被点亮。</p>
+
+  <div class="toolbar" id="vennBtns">
+    <button class="btn small sel" data-vop="and">A &amp; B（交集）</button>
+    <button class="btn small" data-vop="or">A | B（并集）</button>
+    <button class="btn small" data-vop="sub">A - B（仅 A 有）</button>
+    <button class="btn small" data-vop="rsub">B - A（仅 B 有）</button>
+    <button class="btn small" data-vop="xor">A ^ B（对称差）</button>
+  </div>
+  <div class="stage">
+    <svg id="vennSvg" viewBox="0 0 720 250" width="720" height="250"></svg>
+  </div>
+  <div class="msg info" id="vennMsg"></div>
+
+  <div class="warnbox"><b>最容易写错的空集合：</b><code>{}</code> 创建的是<b>空字典</b> <code>dict</code>，不是空集合！创建空集合必须写 <code>set()</code>。</div>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="实战：词频统计">
+  <div class="kicker">§5 · 讲义综合实战</div>
+  <h2>词频统计：用字典 + 排序读懂一段文本</h2>
+  <p>讲义 5.6.5 用字典统计了《天龙八部》和《笑傲江湖》全书的汉字频率，思路只有四步：
+     ① 去掉标点符号；② 分成词（英文按空格）或单字（中文）；③ 用 <code>counts[w] = counts.get(w, 0) + 1</code> 计数；④ 转成列表按次数降序排列。
+     在下面输入或切换文本，实时看统计条形图。</p>
+
+  <div class="toolbar">
+    <button class="btn small sel" data-sample="en">英文短文（按词）</button>
+    <button class="btn small" data-sample="zhWord">中文分词（按空格）</button>
+    <button class="btn small" data-sample="zhChar">《天龙八部》节选（按单字）</button>
+    <label class="ctl">模式
+      <select class="txt" id="wfMode" style="font-size:13px">
+        <option value="word">按空格分词</option>
+        <option value="char">按单个汉字</option>
+      </select>
+    </label>
+  </div>
+  <textarea id="wfInput" class="txt" rows="3" style="width:100%;font-family:var(--sans);line-height:1.6"></textarea>
+  <div class="msg info" id="wfSummary"></div>
+  <div class="stage">
+    <svg id="wfSvg" viewBox="0 0 720 270" width="720" height="270"></svg>
+  </div>
+
+  <div id="r5"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">先自己动手，写完点“运行”自动判题。</p>
+
+  <div class="ex" id="e1" data-prog="L8E1" data-nav="概念判断">
+    <h3><span class="tag">E1</span>快速判断：对还是错？</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L8E2" data-nav="集合运算心算">
+    <h3><span class="tag">E2</span>集合运算与去重心算</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L8E3" data-nav="安全查询与更新">
+    <h3><span class="tag">E3</span>字典查询、增改与求平均</h3>
+    <p>已知字典 <code>scores = {"林晓": 88, "陈浩": 75, "周敏": 93}</code>。请你：<br>
+       ① 用 <code>.get()</code> 安全查询 <code>"赵宇"</code> 的成绩（不存在时返回 <code>0</code>），存到变量 <code>zhao</code>；<br>
+       ② 新增 <code>"吴琳": 84</code>；<br>
+       ③ 给 <code>"陈浩"</code> 加 5 分；<br>
+       ④ 计算现在 4 位同学成绩的平均值存到 <code>avg</code>。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L8E4" data-nav="词频统计流程">
+    <h3><span class="tag">E4</span>把代码排成正确顺序：统计英文词频</h3>
+    <p>程序要求：把英文句子转小写、按空格拆分后，用字典统计每个单词出现次数，并打印出现次数最多的单词。</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L8E5" data-nav="统计专业人数">
+    <h3><span class="tag">E5</span>实战：统计选修课的专业分布</h3>
+    <p>某数据分析选修课的报名专业列表为：<br>
+       <code>majors = ["统计", "金融", "统计", "会计", "金融", "统计", "经济", "金融", "统计"]</code><br>
+       请你编写代码计算：<br>
+       ① <code>unique_majors</code>：去重后的所有专业（类型为 <code>set</code>）；<br>
+       ② <code>counts</code>：每个专业报名人数的字典（例如 <code>{"统计": 4, ...}</code>）；<br>
+       ③ <code>top_major</code>：报名人数最多的专业名称（字符串）。</p>
+    <div id="e5Run"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson9.html" style="color:inherit">第 9 课：面向对象：只求看懂 →</a></h2>
+  <p>列表、字典、集合都能写 <code>x.append()</code>、<code>d.get()</code>，后面的 pandas 还有 <code>df.shape</code> 和 <code>df.head()</code>。下一课花 1 小时搞懂“对象、属性、方法”，不用手写类，只求彻底看懂！</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson8.js"></script>
+</body>
+</html>

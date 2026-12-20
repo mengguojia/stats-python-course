@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课 · 循环与基础防错 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="python" data-lesson="4" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L4</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第一部分 · 第 4 课</div>
+  <h1>循环与基础防错：让程序重复干活且不轻易崩溃</h1>
+  <p>计算机最擅长的事，就是把同一件事不知疲倦地重复一万遍。这一课学会用 <code>for</code> 和 <code>while</code> 控制重复（<b>迭代</b>），用 <code>break</code> / <code>continue</code> 随时刹车或跳过，最后学一点 <code>try-except</code>，防止用户乱输内容把程序弄崩。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 6（Day 10 周五实操）</span>
+    <span class="pill src">📖 讲义 02 程序控制结构（下）</span>
+    <span class="pill">⏱ 约 2 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="range 数轴可视化">
+  <div class="kicker">§1 · for 循环与 range()</div>
+  <h2>range(start, stop, step)：在数轴上按步长跳着走</h2>
+  <p>当你知道要重复多少次时，首选 <code>for 变量 in range(...):</code>。<code>range</code> 最容易忘的规则只有一句：<b>左闭右开——包含 <code>start</code>，永远不包含 <code>stop</code></b>。拖动下面的三个滑块，看看数轴上哪些点会被踩到！</p>
+  <div class="toolbar">
+    <label class="ctl">start = <input type="range" id="rgStart" min="-4" max="10" value="1"> <b id="rgStartV">1</b></label>
+    <label class="ctl">stop = <input type="range" id="rgStop" min="-4" max="12" value="10"> <b id="rgStopV">10</b></label>
+    <label class="ctl">step = <input type="range" id="rgStep" min="-3" max="4" value="2"> <b id="rgStepV">2</b></label>
+  </div>
+  <div class="stage"><svg id="rgSvg" viewBox="0 0 720 155" width="720" height="155"></svg></div>
+  <div class="msg info" id="rgMsg"></div>
+  <div class="row">
+    <div class="col def"><b>三种简写：</b><br><code>range(5)</code> → 0, 1, 2, 3, 4（共 5 个）<br><code>range(1, 6)</code> → 1, 2, 3, 4, 5（步长默认为 1）<br><code>range(5, 0, -1)</code> → 5, 4, 3, 2, 1（倒着数，步长为负）</div>
+    <div class="col note"><b><code>for</code> 不止能数数：</b>也可以直接遍历字符串（如 <code>for ch in "Python":</code>），后面学了列表、文件，全都能用 <code>for</code> 一一取出！</div>
+  </div>
+  <div id="r1"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="循环执行轨迹">
+  <div class="kicker">§2 · 看懂循环内部</div>
+  <h2>循环执行轨迹：变量表随每一轮更新</h2>
+  <p>初学者读循环最容易晕的地方是“变量的值一直在变”。点下面的 <b>下一步 ▶</b> 或 <b>自动播放</b>，盯着左侧的代码高亮行和右侧的变量追踪表，看 <code>i</code> 和 <code>total</code> 怎么一轮一轮变化。</p>
+  <div class="toolbar">
+    <select class="txt" id="trSel">
+      <option value="sum">示例 1：累加 1 到 5（total += i）</option>
+      <option value="even">示例 2：只累加 1 到 8 中的偶数</option>
+    </select>
+    <button class="btn primary" id="trNext">下一步 ▶</button>
+    <button class="btn" id="trPlay">自动播放</button>
+    <button class="btn ghost" id="trReset">重来</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 320px">
+      <pre class="code" id="trCode"></pre>
+      <div class="msg info" id="trMsg"></div>
+    </div>
+    <div class="col">
+      <div id="trTable"></div>
+    </div>
+  </div>
+  <div class="tip"><b>累加器套路（极常用）：</b>循环前先初始化 <code>total = 0</code>，循环里每次 <code>total += x</code>，循环结束后打印 <code>total</code>。计数套路同理：<code>count = 0</code>，满足条件就 <code>count += 1</code>。</div>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="while 与哨兵">
+  <div class="kicker">§3 · while 循环</div>
+  <h2>不知道要循环多少次？用 while！</h2>
+  <p><code>for</code> 像“跑 5 圈操场”（次数已知）；<code>while</code> 像“<b>只要</b>还没跑完就继续跑”（条件控制）。讲义里的 <b>Collatz 猜想</b>就是经典例子：偶数除以 2、奇数乘 3 加 1，<b>只要还没变成 1 就一直算</b>——事前根本不知道要算几步！输入任意正整数试试：</p>
+  <div class="toolbar">
+    <label class="ctl">初始正整数 n = <input class="txt" id="colN" value="7" style="width:80px"></label>
+    <button class="btn primary small" id="colRun">计算完整轨迹 ▶</button>
+    <button class="btn ghost small" id="colEx6">试试 6</button>
+    <button class="btn ghost small" id="colEx12">试试 12</button>
+    <button class="btn ghost small" id="colEx27">试试 27</button>
+  </div>
+  <div class="stage" id="colStage"></div>
+  <div class="warnbox"><b>头号大坑：死循环！</b><br>如果 <code>while</code> 的条件永远为 <code>True</code>（比如忘了写 <code>i += 1</code>），程序就会一直转圈停不下来。写 <code>while</code> 时一定要检查：<b>循环体里有没有让条件最终变假的语句？</b>（在终端卡住时按 <code>Ctrl+C</code> 强行中止。）</div>
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="break 与 continue">
+  <div class="kicker">§4 · 早熟循环</div>
+  <h2>break（立刻撤退）vs continue（跳过本轮）</h2>
+  <p>循环跑在半路上，有时想“提前收工”（<code>break</code>），有时只想“这一项不算，直接看下一项”（<code>continue</code>）。下面的数据是 <code>[10, -3, 20, 0, 30]</code>，切换不同按钮，看遇到负数和 0 时程序如何反应：</p>
+  <div class="toolbar">
+    <button class="btn sel" id="bcMode1">遇到 &lt;0 用 continue，遇到 0 用 break</button>
+    <button class="btn" id="bcMode2">遇到 &lt;0 直接 break</button>
+    <button class="btn" id="bcMode3">全都累加（无控制）</button>
+  </div>
+  <div class="stage"><svg id="bcSvg" viewBox="0 0 680 150" width="680" height="150"></svg></div>
+  <div class="msg info" id="bcMsg"></div>
+  <div class="row">
+    <div class="col def"><b><code>break</code>：</b>立刻跳出<b>当前这一层</b>循环，后面的轮次全都不执行了。常配合 <code>while True:</code> 做“输入 0 就退出”的哨兵循环。</div>
+    <div class="col note"><b><code>continue</code>：</b>只跳过<b>本轮剩下的语句</b>，马上回到循环开头开始下一轮。</div>
+  </div>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="嵌套循环与乘法表">
+  <div class="kicker">§5 · 循环嵌套</div>
+  <h2>循环套循环：外层管“行”，内层管“列”</h2>
+  <p>打印二维表格（比如九九乘法表）需要两层 <code>for</code>：外层 <code>i</code> 每走 1 步，内层 <code>j</code> 完整跑完一整圈。点击 <b>下一步 ▶</b> 或 <b>全部展开</b>，观察 4×4 下三角乘法表是如何一格一格填出来的：</p>
+  <div class="toolbar">
+    <button class="btn primary small" id="nestNext">下一步 ▶</button>
+    <button class="btn small" id="nestAll">全部展开</button>
+    <button class="btn ghost small" id="nestReset">重来</button>
+    <span class="muted" id="nestStat" style="font-family:var(--mono);font-size:14px"></span>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 310px">
+      <pre class="code" data-py>
+for i in range(1, 5):          # 外层：行 1..4
+    for j in range(1, i + 1):  # 内层：列 1..i
+        print(f"{j}*{i}={j*i:2d}", end="  ")
+    print()                    # 一行结束换行
+</pre>
+    </div>
+    <div class="col"><div id="nestGrid"></div></div>
+  </div>
+  <div id="r5"></div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="try-except 入门">
+  <div class="kicker">§6 · 基础防错（异常处理）</div>
+  <h2>try-except：给容易出错的用户输入垫个安全垫</h2>
+  <p>第 2 课我们知道：<code>int(input())</code> 如果收到用户误输的 <code>"abc"</code>，程序会当场报 <code>ValueError</code> 退出。用 <code>try ... except 异常类型:</code> 可以接住这种预期内的输入错误，友好地提示用户重输，而不让整个程序崩溃。点下面的模拟输入，看看程序走哪条路径：</p>
+  <div class="toolbar" id="tryBtns"></div>
+  <div class="stage" id="tryStage"></div>
+  <div class="row">
+    <div class="col def"><b>最常见的两种异常：</b><br><code>ValueError</code>：值不对（如 <code>int("abc")</code>）。<br><code>ZeroDivisionError</code>：除以了 0（如 <code>100 / 0</code>）。</div>
+    <div class="col warnbox"><b>好习惯提醒：</b>写 <code>except</code> 时<b>一定要指明具体的异常类型</b>（如 <code>except ValueError:</code>），不要写光秃秃的 <code>except:</code>——否则会把拼写错误、逻辑 bug 也一并吞掉，反而更难排错！</div>
+  </div>
+  <div id="r6"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">本课包含讲义经典习题（水仙花数）和 Day 10 周五实操核心题（<b>九九乘法表</b>）。先独立写，跑通再看下一题！</p>
+
+  <div class="ex" id="e1" data-prog="L4E1" data-nav="range 与循环预测">
+    <h3><span class="tag">E1</span>不运行，先预测结果</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L4E2" data-nav="1 到 100 偶数和">
+    <h3><span class="tag">E2</span>累加器练习：1 到 100 的偶数和</h3>
+    <p>用 <code>for</code> 和 <code>range</code> 计算 1 到 100（包含 100）中所有<b>偶数</b>的和，把结果存到变量 <code>total</code> 中并打印。</p>
+    <div id="e2Run"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L4E3" data-nav="水仙花数（讲义题）">
+    <h3><span class="tag">E3</span>讲义习题：找出所有三位水仙花数</h3>
+    <p>水仙花数是指各位数字的立方和等于它本身的三位数（例如 <code>153 = 1³ + 5³ + 3³</code>）。遍历 <code>100</code> 到 <code>999</code>，把所有水仙花数依次添加到列表 <code>nums</code> 中并打印。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L4E4" data-nav="九九乘法表（周五题）">
+    <h3><span class="tag">E4</span>Day 10 周五题：打印下三角九九乘法表</h3>
+    <p>用两层嵌套 <code>for</code> 循环打印标准的 9 行下三角九九乘法表：第 1 行 <code>1*1= 1</code>，第 2 行 <code>1*2= 2  2*2= 4</code>，……，第 9 行一直到 <code>9*9=81</code>。（提示：用 <code>print(..., end="  ")</code> 不换行，内层结束后写一个空 <code>print()</code> 换行。）</p>
+    <div id="e4Run"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L4E5" data-nav="排序：安全输入整数">
+    <h3><span class="tag">E5</span>把代码排成正确顺序：直到输对整数才放行</h3>
+    <p>程序要求：反复让用户输入年龄，若输错（如字母）就提示重输，直到成功转为整数才跳出循环。</p>
+    <div id="e5Box"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L4E6" data-nav="循环与防错判断">
+    <h3><span class="tag">E6</span>概念小测：对还是错？</h3>
+    <div id="e6Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson5.html" style="color:inherit">第 5 课：函数与模块 →</a></h2>
+  <p>当你发现一段循环代码要在好多地方重复用时，就该把它打包成一个“函数”了。下一课学习 <code>def</code>、参数、<code>return</code>、作用域和 <code>random</code> 模块。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson4.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 课 · 主成分分析 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="11" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L11</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 11 课</div>
+  <h1>主成分分析</h1>
+  <p>评价 19 家房地产公司的盈利能力，手里有销售净利率、资产净利率、净资产收益率、销售毛利率 4 个指标——它们彼此相关、信息重叠，怎么排出一个“总名次”？
+     主成分分析（PCA）把一堆相关指标<b>浓缩</b>成 2–3 个互不相关的“综合指标”。这一课你会亲手转动一根投影轴找到第一主成分，学会看<b>总方差解释表、碎石图、成分矩阵</b>，最后用主成分得分给公司排名。</p>
+  <div class="meta"><span class="pill day">📅 Day 14（Day 20 周五上机）</span><span class="pill src">📖 第 9 章 主成分分析 p.192–212</span><span class="pill">⏱ 约 2 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="降维浓缩：转动投影轴">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>把两个指标“压”成一个：哪个方向信息最多？</h2>
+  <p>服装厂不会按“身高 × 袖长 × 胸围 ……”的每种组合做衣服，而是把它们<b>浓缩成一个尺码</b>（S/M/L/XL）。为什么可以？因为这些指标<b>高度相关</b>：个子高的人袖子通常也长。
+    下图是 60 个人标准化后的身高和袖长。我们想只用<b>一根轴</b>来描述每个人——把每个点<b>垂直投影</b>到这根轴上，只记它在轴上的位置。</p>
+  <p><b>拖动轴端的橙色圆点</b>（或拉滑块）转动投影轴，看投影点（蓝色）散得多开。散得越开（方差越大），说明这根轴保留的“个体差异”越多。</p>
+  <div class="toolbar">
+    <label class="ctl">轴的角度 θ <input type="range" id="prAng" min="0" max="179" step="1" value="150"><b id="prAngV"></b></label>
+    <button class="btn primary" id="prBest">帮我找方差最大的方向 🎯</button>
+    <button class="btn" id="prPerp">换成与之垂直的轴</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 420px"><div class="stage"><svg id="prPlot"></svg></div></div>
+    <div class="col"><div class="stage"><svg id="prCurve"></svg></div>
+      <div class="msg" id="prOut"></div></div>
+  </div>
+  <div class="def"><b>第一主成分</b> = 投影方差最大的那个方向；<b>第二主成分</b> = 与第一主成分垂直、在剩下方向里方差最大的方向……依此类推。
+    主成分分析本质上就是<b>把坐标轴旋转到数据“最舒展”的方向</b>（教材图 9.1：椭圆的长轴 y₁ 和短轴 y₂）。</div>
+  <div class="note"><b>注意右图的规律：</b>任意两根互相垂直的轴，它们的投影方差加起来<b>永远等于 2</b>（两个标准化变量的总方差）。旋转不会创造或丢失信息，只是把信息<b>重新分配</b>——主成分就是把尽可能多的信息挤到第一根轴上。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="相关越强越好浓缩">
+  <div class="kicker">§2 · 核心思想</div>
+  <h2>指标越相关，越值得浓缩</h2>
+  <p>拉动滑块改变两个指标的相关系数 r，看第一主成分能“吃掉”多少信息。右边的柱子就是两个主成分的<b>特征值</b>（= 各自的投影方差），它们加起来等于变量个数 2。</p>
+  <div class="toolbar">
+    <label class="ctl">相关系数（目标值）r <input type="range" id="crR" min="-0.95" max="0.98" step="0.01" value="0.80"><b id="crRV"></b></label>
+    <button class="btn small" id="crZero">r = 0</button>
+    <button class="btn small" id="crHigh">r = 0.95</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 400px"><div class="stage"><svg id="crPlot"></svg></div></div>
+    <div class="col" style="flex:0 1 330px"><div class="stage"><svg id="crBar"></svg></div></div>
+    <div class="col"><div class="msg" id="crOut"></div></div>
+  </div>
+  <div class="row">
+    <div class="col tip"><b>经验结论：</b>两变量时第一主成分的贡献率 ≈ (1 + |r|) / 2。r = 0.9 时一个主成分就有 95% 的信息；r = 0 时只有 50%，<b>浓缩毫无意义</b>。</div>
+    <div class="col warnbox"><b>误区：</b>“r 为负就不能浓缩”。错！负相关同样意味着信息重叠，只是主成分方向变成了“一个涨、一个跌”的那条对角线。看的是 |r|。</div>
+  </div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="例 9.1：先看相关矩阵">
+  <div class="kicker">§3 · 前提条件 · 教材例 9.1</div>
+  <h2>做 PCA 之前：指标之间到底相关不相关？</h2>
+  <p>教材例 9.1：上海 19 家房地产上市公司 2016 年 4 个盈利指标——x₁ 销售净利率、x₂ 资产净利率、x₃ 净资产收益率、x₄ 销售毛利率（单位 %）。
+    第一步永远是看<b>相关系数矩阵</b>（教材表 9.2）：如果指标间几乎不相关，就没有可浓缩的重叠信息。<b>点击矩阵中的任意格子</b>，右边画出这两个指标的散点图。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 470px"><div id="cmTable"></div><div class="msg" id="cmExp"></div></div>
+    <div class="col"><div class="stage"><svg id="cmPlot"></svg></div></div>
+  </div>
+  <div class="def"><b>门槛怎么判断：</b>大部分相关系数绝对值在 0.3 以上、且显著（Sig. &lt; 0.05）→ 适合做主成分分析。本例 x₁、x₂、x₃ 两两相关 0.57–0.69 且显著，x₄ 与它们负相关，适合。
+    （进阶：下一课的 KMO 检验同样适用，本例 KMO = <b id="cmKmo"></b>，Bartlett 检验 p = <b id="cmBart"></b>。）</div>
+  <div class="warnbox"><b>小心异常值：</b>散点图里那个远离大部队的点是“荣丰控股”（销售净利率 −325%）。相关系数对异常值很敏感，正式分析前一定要画散点图看看。教材保留了它，我们也保留，以便和教材输出逐一核对。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="总方差解释表与碎石图">
+  <div class="kicker">§4 · SPSS 怎么点 & 结果表怎么看</div>
+  <h2>保留几个主成分？看“总方差解释表”和碎石图</h2>
+  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Dimension Reduction 降维</span><span>Factor 因子</span></div>
+    SPSS 没有单独的“主成分分析”菜单，借用因子分析菜单（默认提取方法就是 Principal components）。把 x1–x4 选入 Variables；点 <b>Extraction</b>，勾选 <b>Scree plot</b>；先用默认“特征值大于 1”跑一次，再根据累计贡献率改成 <b>Fixed number of factors = 2</b>。</div>
+  <p>下面的按钮相当于改 “Fixed number of factors”。切换保留个数 m，看右边两张表怎么变。<b>点击黄色格子</b>查看含义。</p>
+  <div class="toolbar" id="tvBtns"><span class="muted">保留主成分个数 m：</span></div>
+  <div class="row">
+    <div class="col" style="flex:0 1 380px"><div class="stage"><svg id="tvScree"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">碎石图（Scree Plot）：横轴是第几个成分，纵轴是特征值。</p></div>
+    <div class="col"><div id="tvTable"></div><div class="msg" id="tvExp"></div></div>
+  </div>
+  <div class="msg" id="tvOut"></div>
+  <div class="def"><b>三把尺子（教材 9.4.1）：</b>① <b>累计贡献率</b>达到 70%–90%（本课程统一用 ≥ 80%）；② <b>特征值 &gt; 1</b>（SPSS 默认）；③ <b>碎石图</b>在哪里由“陡坡”变“平地”，取拐点之前的个数。三者冲突时综合判断——累计贡献率往往偏多，特征值准则往往偏少。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="成分矩阵：给主成分起名">
+  <div class="kicker">§5 · 结果表怎么看</div>
+  <h2>成分矩阵（载荷）：每个主成分“装”了哪些指标？</h2>
+  <p>Component Matrix 里的数字叫<b>载荷</b>，就是<b>主成分与原始指标的相关系数</b>，绝对值越接近 1，关系越密切。右边的载荷图把每个指标画成一根箭头：箭头指向哪根轴，它就主要属于哪个主成分。<b>点击表格中的指标行</b>高亮对应箭头。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 380px"><div id="cmxTable"></div><div class="msg" id="cmxExp"></div></div>
+    <div class="col"><div class="stage"><svg id="cmxPlot"></svg></div></div>
+  </div>
+  <div id="cmxName"></div>
+  <h3>从“载荷”到“主成分表达式”</h3>
+  <p>SPSS 的成分矩阵<b>不是</b>主成分的系数！要把每列载荷<b>除以对应特征值的平方根</b>才得到系数（教材表 9.6）。一步一步看：</p>
+  <div class="toolbar"><button class="btn primary" id="coNext">下一步 ▶</button><button class="btn ghost" id="coAll">全部展开</button></div>
+  <div class="steps" id="coSteps"></div>
+  <div class="warnbox"><b>最常见的错误：</b>直接拿成分矩阵（载荷）当系数写表达式。记住口诀：<b>载荷 ÷ √特征值 = 系数</b>；表达式里的变量是<b>标准化后的</b> Zx。</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="综合评价排名">
+  <div class="kicker">§6 · 教材例 9.2 · 综合评价</div>
+  <h2>用主成分得分给 19 家公司排名</h2>
+  <p>教材的综合得分公式：以特征值为权重，对主成分得分加权平均——</p>
+  <div class="def" id="rkFormula"></div>
+  <div class="toolbar">
+    <span class="muted">排序依据：</span>
+    <button class="btn sel" data-k="y">综合得分 y</button>
+    <button class="btn" data-k="y1">y₁ 资产获利能力</button>
+    <button class="btn" data-k="y2">y₂ 经营能力</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 470px"><div class="stage"><svg id="rkPlot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">点击任意一根柱子，查看这家公司的得分是怎么算出来的。</p></div>
+    <div class="col"><div class="msg" id="rkOut">👈 点一根柱子试试。</div><div id="rkTable"></div></div>
+  </div>
+  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Descriptive Statistics</span><span>Descriptives</span></div>
+    勾选 <b>Save standardized values as variables</b>，得到 Zx1–Zx4。
+    <div class="menu-path"><span>Transform 转换</span><span>Compute Variable 计算变量</span></div>
+    输入 y1 = 0.544*Zx1 + 0.511*Zx2 + 0.566*Zx3 − 0.351*Zx4（y2 同理），再计算 y = (y1*2.438 + y2*0.910)/(2.438 + 0.910)。
+    <div class="menu-path"><span>Transform</span><span>Rank Cases 个案排秩</span></div>
+    选入 y1、y2、y，Assign Rank 1 to 选 <b>Largest value</b>（最大值排第 1）。</div>
+  <div class="tip"><b>另一种算法（教材 p.205）：</b>Factor 菜单里点 Scores → Save as variables，得到 FAC1_1、FAC2_1（方差为 1 的标准化得分），再分别乘以 √λ₁、√λ₂ 也能得到 y₁、y₂，两种方法结果完全一致。</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L11E1" data-nav="保留几个主成分？">
+    <h3><span class="tag">E1</span>保留几个主成分？（随机生成的数据）</h3>
+    <p>下面是一份随机生成的总方差解释表。按两种准则分别回答。点“换一份”可以反复练。</p>
+    <div id="e1Table"></div>
+    <div class="toolbar"><button class="btn small" id="e1New">换一份 🎲</button></div>
+    <div id="e1Q"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L11E2" data-nav="判断对错">
+    <h3><span class="tag">E2</span>判断对错</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L11E3" data-nav="载荷换算系数">
+    <h3><span class="tag">E3</span>载荷换算成系数</h3>
+    <p id="e3Q"></p>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L11E4" data-nav="适不适合 PCA">
+    <h3><span class="tag">E4</span>哪些数据适合做主成分分析？</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L11E5" data-nav="算综合得分">
+    <h3><span class="tag">E5</span>算一家公司的综合得分</h3>
+    <p id="e5Q"></p>
+    <div id="e5Box"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L11E6" data-nav="周五上机流程">
+    <h3><span class="tag">E6</span>周五上机：PCA 综合评价的 SPSS 流程排序</h3>
+    <p>Day 20 结业上机的第一项任务就是“PCA 综合评价”。把下面的操作步骤排成正确顺序。</p>
+    <div id="e6Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson12.html" style="color:inherit">第 12 课：因子分析 →</a></h2>
+  <p>主成分给出了“综合指标”，可有时成分矩阵里的载荷高高低低、很难起名。因子分析换个角度：寻找藏在指标背后的<b>潜在因子</b>，并通过<b>旋转</b>让载荷“黑白分明”。下一课你会亲手转动坐标轴，看 Varimax 如何让命名变简单。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson11.js"></script>
+</body>
+</html>

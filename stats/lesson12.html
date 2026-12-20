@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 课 · 因子分析 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="12" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L12</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 12 课</div>
+  <h1>因子分析</h1>
+  <p>一份商场调查有 24 个评分题，一张省市经济表有 8 项指标——它们表面上密密麻麻，背后其实只由少数几个看不见的“潜在维度”（<b>公因子</b>）在支配。
+     这一课带你走完因子分析的完整流程：先过 <b>KMO 与 Bartlett</b> 两道安检，再亲手旋转坐标轴看 <b>Varimax</b> 如何让载荷“黑白分明”，最后给因子起个好名字、算出因子得分。</p>
+  <div class="meta"><span class="pill day">📅 Day 16–17（Day 20 周五结业上机）</span><span class="pill src">📖 第 10 章 因子分析 p.213–234</span><span class="pill">⏱ 约 4 小时（两天）</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="从表面指标找潜在因子">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>从 8 个表面指标，揪出背后的 3 个潜在因子</h2>
+  <p>逛百货商场时，问卷可能让你给灯光、通道、卫生、导购、售后、折扣等 24 项打分，但你心里真正在意的其实只有 3 件事：<b>环境、服务、价格</b>。这 3 个看不见、没法直接用尺子量出来的概念，就是<b>公因子（潜在变量）</b>。</p>
+  <p>教材 10.6 节（表 10.2）收集了全国 31 个省市自治区的 <b>8 项经济指标</b>。点击下方任意一个潜在因子，看看它主要“支配”了哪几个表面指标，以及这些指标之间的相关系数有多高。</p>
+  <div class="toolbar" id="s1Btns">
+    <button class="btn sel" data-f="all">全部 3 个因子</button>
+    <button class="btn" data-f="0">F1 · 经济发展总量</button>
+    <button class="btn" data-f="1">F2 · 消费与收入水平</button>
+    <button class="btn" data-f="2">F3 · 物价水平</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 420px"><div class="stage"><svg id="s1Graph"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">箭头粗细 = 旋转后因子载荷大小（|a| ≥ 0.45 显示强连线）</p></div>
+    <div class="col" style="flex:1 1 320px"><div class="stage"><svg id="s1Heat"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">8 个原始指标的相关系数矩阵（颜色越深，抱团越紧）</p></div>
+  </div>
+  <div class="msg info" id="s1Info"></div>
+  <div class="note"><b>核心直觉：</b>凡是受同一个“幕后因子”支配的指标，彼此之间往往<b>高度相关</b>（在热力图里抱成深色小块）。因子分析就是反着来——从相关系数矩阵里把抱团的指标找出来，还原出背后的公因子。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="PCA vs 因子分析">
+  <div class="kicker">§2 · 核心思想</div>
+  <h2>主成分分析（PCA）vs 因子分析：孪生兄弟，目标不同</h2>
+  <p>在 SPSS 里，PCA 和因子分析竟然藏在同一个菜单里（<code>Factor</code>），算法上也常用“主成分法”来提取公因子。但两者的<b>思路方向</b>和<b>使用目的</b>完全不同：</p>
+  <table class="plan-table">
+    <thead><tr><th>对比维度</th><th>主成分分析（PCA，第 9 章）</th><th>因子分析（FA，第 10 章）</th></tr></thead>
+    <tbody>
+      <tr><td><b>箭头方向</b></td><td>表面指标 <b>→ 合成 →</b> 主成分（线性组合）</td><td>潜在公因子 <b>→ 支配 →</b> 表面指标（因果结构假设）</td></tr>
+      <tr><td><b>误差项 ε</b></td><td>没有误差项，纯数学变换</td><td><b>有特殊因子 ε</b>（各指标独有的、不能被公因子解释的部分）</td></tr>
+      <tr><td><b>旋转与命名</b></td><td>一般不旋转，主成分多用来做综合打分</td><td><b>核心是旋转 + 命名</b>，追求每个因子有清晰的现实含义</td></tr>
+      <tr><td><b>共同度 h²</b></td><td>保留全部成分时 h² = 1</td><td>每个指标的方差 = <b>共同度 h²</b>（公因子解释）+ <b>特殊方差 1−h²</b></td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:14px">拖动下方滑块改变<b>提取的公因子个数 m</b>，观察 8 项经济指标的<b>共同度 h²</b>（蓝色：被公因子保留的信息比例）和<b>特殊方差</b>（灰色：丢失/独有的部分）如何实时变化：</p>
+  <div class="toolbar">
+    <label class="ctl">提取因子个数 m <input type="range" id="s2M" min="1" max="5" step="1" value="3"><b id="s2MV">3</b></label>
+    <span class="muted" id="s2Stat"></span>
+  </div>
+  <div class="stage"><svg id="s2Plot"></svg></div>
+  <div class="msg" id="s2Msg"></div>
+  <div class="def"><b>共同度（Communality）h²：</b>某个指标在所有已提取公因子上的载荷平方和。h² 越接近 1（通常希望大多 &gt; 0.7 或 0.8），说明这个指标的信息被公因子“吸走”得越充分，丢失越少。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="准入门槛：KMO 与 Bartlett">
+  <div class="kicker">§3 · 前提条件</div>
+  <h2>先过安检：KMO &gt; 0.6 与 Bartlett p &lt; 0.05</h2>
+  <p>因子分析靠的是“指标之间有相关性，才能合并同类项”。如果几个指标本来就各玩各的、互不相关，强行做因子分析只会凑出毫无意义的假因子。所以动手前必须看 SPSS 的两道安检：</p>
+  <div class="row">
+    <div class="col def" style="margin:6px 0"><b>安检 1 · KMO 检验（0 ~ 1）</b><br>比较“简单相关”与“偏相关”的大小。经验标准：<b>&gt; 0.9 极佳</b>，0.8–0.9 适合，0.7–0.8 一般，<b>0.6–0.7 勉强</b>，<b>&lt; 0.5 不适合</b>。实战记住底线：<b>KMO &gt; 0.6</b>。</div>
+    <div class="col def" style="margin:6px 0"><b>安检 2 · Bartlett 球形检验</b><br>原假设 H₀：相关矩阵是单位阵（所有变量互不相关）。我们要看到 <b>Sig. (p 值) &lt; 0.05</b>，才能拒绝 H₀，说明变量之间确实有关联。</div>
+  </div>
+  <p>拖动下方滑块，往教材 31 省市数据里不断混入<b>独立随机噪声</b>（削弱指标相关性），实时观察 KMO 与 Bartlett 检验如何“亮红灯”！点击右侧 SPSS 表格里的黄色格子可看解释。</p>
+  <div class="toolbar">
+    <label class="ctl">独立噪声比例 <input type="range" id="s3Noise" min="0" max="100" step="2" value="0"><b id="s3NoiseV">0%</b></label>
+    <button class="btn small" id="s3Book">恢复教材原数据</button>
+    <button class="btn small" id="s3Strong">强结构模拟数据</button>
+    <button class="btn small" id="s3Weak">完全无相关乱数</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 320px"><div class="stage"><svg id="s3Heat"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">当前数据的相关系数矩阵（越淡说明越不相关）</p></div>
+    <div class="col"><div id="s3Table"></div><div class="msg" id="s3Exp"></div><div class="msg" id="s3Verdict"></div></div>
+  </div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="因子旋转：让载荷黑白分明">
+  <div class="kicker">§4 · 核心思想（续）</div>
+  <h2>因子旋转：转一转坐标轴，让载荷“黑白分明”</h2>
+  <p>刚提取出来的初始因子常常很“糊”——同一个指标在 F1 上载荷 0.6、在 F2 上也 0.6，两边都沾边，根本没法给因子起名字。
+     <b>正交旋转（最常用 Varimax 最大方差旋转）</b>就像旋转相机的角度：<b>变量点的相对位置不动</b>，只把两条垂直的坐标轴一起转一个角度，让每个变量点尽量贴近其中一条轴、远离另一条轴——于是载荷向 <b>0 和 ±1 两极分化</b>！</p>
+  <p>下面有 6 门课的成绩指标（数学、物理、逻辑、语文、英语、历史）。先看 0°（未旋转）时所有点都斜在两条轴中间；<b>拖动角度滑块</b>自己转转看，再点<b>“一键 Varimax 旋转”</b>感受自动找最佳角度的魔力：</p>
+  <div class="toolbar">
+    <label class="ctl">旋转角度 θ <input type="range" id="s4Ang" min="-90" max="90" step="1" value="0"><b id="s4AngV">0°</b></label>
+    <button class="btn primary small" id="s4Auto">一键 Varimax 旋转 ✨</button>
+    <button class="btn ghost small" id="s4Reset">重置 0°</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 380px"><div class="stage"><svg id="s4Plot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">浅灰虚线 = 原坐标轴；蓝/橙实线 = 旋转后的新因子轴</p></div>
+    <div class="col"><div id="s4Table"></div><div class="msg" id="s4Msg"></div></div>
+  </div>
+  <div class="tip"><b>旋转的两个“变”与两个“不变”：</b><br>
+    ① <b>不变</b>：每个变量的<b>共同度 h²</b> 完全不变；所有已提取因子的<b>累计方差贡献率</b>完全不变。<br>
+    ② <b>改变</b>：单个因子分摊到的方差贡献重新分配了；每个变量在各因子上的载荷变得<b>黑白分明</b>，极易命名。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="SPSS 读表与因子命名">
+  <div class="kicker">§5 · 教材例题（表 10.2–10.10）</div>
+  <h2>SPSS 怎么点？旋转后成分矩阵怎么看？</h2>
+  <p>回到教材第 10.6 节全国 31 省市 8 项经济指标。下面所有数字均由浏览器直接对表 10.2 实时计算，与教材 SPSS 输出（表 10.3–10.10）完全一致。点击下方按钮对比<b>旋转前 vs 旋转后</b>，并点击黄色格子看解读。</p>
+  <div class="spss">
+    <div class="menu-path"><span>Analyze 分析</span><span>Dimension Reduction 降维</span><span>Factor 因子</span></div>
+    ① 选入 8 个指标到 Variables；② <b>Descriptives</b> 勾选 <code>KMO and Bartlett's test</code>；③ <b>Extraction</b> 默认 Principal components + 特征值 &gt; 1 + 勾选 Scree plot；④ <b>Rotation</b> 选 <code>Varimax</code>；⑤ <b>Options</b> 勾选 <code>Sorted by size</code>（按载荷大小排序，命名神器！）；⑥ <b>Scores</b> 勾选 <code>Save as variables</code>。
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="s5Unrot">旋转前 Component Matrix</button>
+    <button class="btn sel" id="s5Rot">旋转后 Rotated Matrix（按大小排序）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 420px"><div id="s5LoadTable"></div><div class="msg" id="s5LoadExp"></div></div>
+    <div class="col" style="flex:1 1 360px"><div id="s5VarTable"></div><div class="msg" id="s5VarExp"></div></div>
+  </div>
+
+  <h3>🎮 互动：给这 3 个公因子命名！</h3>
+  <p>观察上方旋转后载荷矩阵中<b>高亮（|载荷| ≥ 0.6）</b>的指标组合，为 3 个公因子选出最贴切的名称：</p>
+  <div id="s5NameGame"></div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="因子得分与综合排名">
+  <div class="kicker">§6 · 因子得分与后续应用</div>
+  <h2>拿到因子得分，给 31 个省市画像与排名</h2>
+  <p>起好名字后，在 SPSS 的 <b>Scores</b> 里勾选 <code>Save as variables</code>（回归法 Regression），数据表末尾就会多出 <code>FAC1_1</code>、<code>FAC2_1</code>、<code>FAC3_1</code> 三列——这就是每个省市在 3 个潜在维度上的<b>因子得分</b>（均值为 0、标准差为 1；正数高于全国平均，负数低于平均）。</p>
+  <p>要算<b>综合得分</b>，按教材 p.233 公式以<b>旋转后的特征根</b>为权重加权平均：<code>F = (3.317·F₁ + 2.100·F₂ + 1.523·F₃) / (3.317 + 2.100 + 1.523)</code>。在下面散点图里<b>点击任意省市圆点</b>或从下拉框选择，查看它的因子画像：</p>
+  <div class="toolbar">
+    <label class="ctl">查看省市 <select class="txt" id="s6Prov"></select></label>
+    <button class="btn small sel" data-ax="0,1">F1（总量）vs F2（消费收入）</button>
+    <button class="btn small" data-ax="0,2">F1（总量）vs F3（物价）</button>
+    <button class="btn small" data-ax="1,2">F2（消费收入）vs F3（物价）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 460px"><div class="stage"><svg id="s6Plot"></svg></div></div>
+    <div class="col" style="flex:1 1 300px"><div id="s6Card"></div><div id="s6Top"></div></div>
+  </div>
+  <div class="warnbox"><b>易错提醒：</b>计算综合得分时，如果你用的是<b>旋转后的因子得分</b>，权重也必须用<b>旋转后的特征根</b>（3.317、2.100、1.523），不要错拿旋转前的特征根（3.385、2.239、1.316）！</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L12E1" data-nav="安检能通过吗？">
+    <h3><span class="tag">E1</span>安检能通过吗？</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L12E2" data-nav="判断对错">
+    <h3><span class="tag">E2</span>判断对错</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L12E3" data-nav="看载荷表命名">
+    <h3><span class="tag">E3</span>实战命名：百货商场满意度调查</h3>
+    <p>某商场用 6 个指标调查消费者满意度，提取了 3 个公因子并做 Varimax 旋转，得到下方旋转后成分矩阵。请为 3 个公因子选择最合理的名字：</p>
+    <div id="e3Table"></div>
+    <div id="e3Game"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L12E4" data-nav="算一次共同度">
+    <h3><span class="tag">E4</span>算一次共同度 h²</h3>
+    <p>某标准化指标在提取的 2 个正交公因子上的载荷分别是 <code>0.80</code> 和 <code>0.30</code>。它的共同度 h² = ？（保留两位小数）</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L12E5" data-nav="PCA 还是因子分析？">
+    <h3><span class="tag">E5</span>该用 PCA 还是因子分析？</h3>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson13.html" style="color:inherit">第 13 课：列联表与卡方检验 →</a></h2>
+  <p>前面 12 课处理的几乎都是数值型指标。如果手头全是分类变量（比如性别 × 奶茶偏好），怎么判断它们有没有关联？下一课进入定性数据分析。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson12.js"></script>
+</body>
+</html>

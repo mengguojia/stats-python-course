@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 课 · scikit-learn（二）：分类与三包串联 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>
+  .cm-grid { border-collapse: separate; border-spacing: 6px; margin: 10px 0; font-family: var(--mono); }
+  .cm-grid th { font-family: var(--sans); font-size: 13px; color: var(--muted); padding: 4px 10px; font-weight: 600; }
+  .cm-cell { min-width: 118px; padding: 14px 12px; border-radius: 12px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: transform .1s, border-color .15s; }
+  .cm-cell:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .cm-cell.on { border-color: var(--ink); }
+  .cm-cell .num { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .cm-cell .lbl { font-family: var(--sans); font-size: 12px; margin-top: 2px; }
+  .cm-ok { background: var(--true-soft); color: #1b5e20; }
+  .cm-bad { background: var(--false-soft); color: #8a1c1c; }
+  .kpi-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+  .kpi { flex: 1 1 110px; background: #fbfaf6; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .kpi .k { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--accent); }
+  .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 12px; }
+  .tpl-card { border: 1px solid var(--line); border-radius: 14px; background: #fbfaf6; padding: 14px 16px; display: flex; flex-direction: column; }
+  .tpl-card .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tpl-card .pkg { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-family: var(--mono); }
+  .tpl-card .pkg.pd { background: var(--accent-soft); color: var(--accent); }
+  .tpl-card .pkg.sm { background: var(--true-soft); color: #1b5e20; }
+  .tpl-card .pkg.sk { background: var(--gold-soft); color: #6b4500; }
+  .tpl-card pre.code { margin: 0; font-size: 12.5px; line-height: 1.55; flex: 1; }
+  .cap-steps { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .cap-step { flex: 1 1 170px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fbfaf6; }
+  .cap-step b { display: block; font-size: 14px; color: var(--accent); }
+  .cap-step span { font-size: 13px; color: var(--muted); }
+  .maptbl td.k { font-family: var(--mono); color: var(--accent); }
+  table.dt.maptbl td, table.dt.maptbl th { white-space: normal; }
+</style>
+</head>
+<body data-course="python" data-lesson="14" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L14</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 14 课（收官）</div>
+  <h1>scikit-learn（二）：分类与三包串联</h1>
+  <p>上一课做了“没有标准答案”的聚类与降维；这一课做“<b>已知类别、学规则来预测</b>”的分类模型——<code>LinearDiscriminantAnalysis</code>（对应统计课第 10 课）和 <code>LogisticRegression</code>（对应统计课第 14 课）。
+     学会看懂<b>混淆矩阵</b>、理清 <code>statsmodels</code> 与 <code>sklearn</code> 的分工，收走一墙<b>可一键复制的三包模板卡片</b>，最后用 <b>Day 20 结业项目</b>把三大包串联通关！</p>
+  <div class="meta"><span class="pill day">📅 Day 18–20（含周五结业实操）</span><span class="pill src">📖 scikit-learn + statsmodels + pandas · 教材例 8.1、例 13.3</span><span class="pill">⏱ 约 6 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="LDA 判别分析">
+  <div class="kicker">§1 · 线性判别分析（对应统计课第 10 课）</div>
+  <h2>LinearDiscriminantAnalysis：给新样本找“最像的那一类”</h2>
+  <p>回忆统计课第 10 课：<b>聚类</b>是“不知道分几类，让机器自己分堆”；<b>判别分析（LDA）</b>则是“已经有一批贴好标签的老样本，总结出分类规则，再去判断新样本属于哪一类”。
+     下面是教材<b>例 8.1</b>：13 个省已按经济效益分为第 1 类（蓝）和第 2 类（红），还有山东、河南、湖北 3 个待判省（橙色菱形）。</p>
+  <div class="toolbar">
+    <label class="ctl">横轴 <select class="txt" id="ldaX"></select></label>
+    <label class="ctl">纵轴 <select class="txt" id="ldaY"></select></label>
+    <button class="btn small ghost" id="ldaReset">重置待判点</button>
+  </div>
+  <p class="muted" style="font-size:14px">👉 <b>拖动图上的紫色测试点 ★</b>，或点击山东/河南/湖北，看 LDA 用选定两个指标算出的分类边界与实时判别结果：</p>
+  <div class="row">
+    <div class="col" style="flex:1 1 440px"><div class="stage"><svg id="ldaPlot"></svg></div></div>
+    <div class="col" style="flex:1 1 260px">
+      <div class="msg info" id="ldaMsg"></div>
+      <div class="note"><b>注意：</b>图示只用了 2 个指标画平面边界；下面的 Python 代码用<b>全部 7 个指标</b>（x1–x7），与教材表 8.4/8.5 完全一致：自身回判 100%，留一交叉验证 69.2%，3 个待判省全判入第 2 类。</div>
+    </div>
+  </div>
+  <div id="r1"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="LogisticRegression">
+  <div class="kicker">§2 · 二元逻辑回归（对应统计课第 14 课）</div>
+  <h2>LogisticRegression：先算概率，再按阈值判 0 / 1</h2>
+  <p>当因变量只有 0/1 两种结果（教材<b>例 13.3</b>：骑车=0 vs 坐公交=1），逻辑回归会先算出一个 <b>0 到 1 之间的概率</b> <code>predict_proba()</code>，默认 ≥ 0.5 判为 1，否则判为 0（这就是 <code>predict()</code> 做的事）。
+     调一调下面这位上班族的特征，看模型实时算出的“坐公交概率”：</p>
+  <div class="toolbar">
+    <label class="ctl">年龄 age <input type="range" id="lgAge" min="18" max="60" step="1" value="35"><b id="lgAgeV"></b></label>
+    <label class="ctl">月收入 income <input type="range" id="lgInc" min="800" max="2200" step="50" value="1200"><b id="lgIncV"></b></label>
+    <label class="ctl">性别 <select class="txt" id="lgSex"><option value="0">女性 (male=0)</option><option value="1">男性 (male=1)</option></select></label>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 440px"><div class="stage"><svg id="lgPlot"></svg></div></div>
+    <div class="col" style="flex:1 1 250px">
+      <div class="msg info" id="lgMsg"></div>
+      <div class="tip"><b>两个方法别混用：</b><br>· <code>clf.predict(X)</code> 直接给 <b>0 或 1</b>。<br>· <code>clf.predict_proba(X)[:, 1]</code> 给<b>属于 1 类的概率</b>（第 0 列是 P(y=0)，第 1 列是 P(y=1)）。</div>
+    </div>
+  </div>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="混淆矩阵与阈值">
+  <div class="kicker">§3 · 分类评估</div>
+  <h2>混淆矩阵：不只看“对了多少”，还要看“错在哪”</h2>
+  <p><b>准确率（Accuracy）</b>= 预测对的人数 ÷ 总人数。但有时两类错误代价不同（比如漏诊病人 vs 误报健康人），就得看 <b>2×2 混淆矩阵</b>。
+     下面用例 13.3 全部 28 人的逻辑回归预测概率，<b>拖动分类阈值</b>，看混淆矩阵和三大指标怎样联动变化（点击矩阵格子查看定义）：</p>
+  <div class="toolbar">
+    <label class="ctl">分类阈值 threshold <input type="range" id="cmTh" min="0.10" max="0.90" step="0.05" value="0.50"><b id="cmThV"></b></label>
+    <button class="btn small ghost" id="cmHalf">默认 0.50</button>
+    <button class="btn small ghost" id="cmLow">宽松 0.30（宁可多报）</button>
+    <button class="btn small ghost" id="cmHigh">严格 0.70（宁缺毋滥）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 360px">
+      <div id="cmBox"></div>
+      <div class="msg info" id="cmExp">👆 点击上方混淆矩阵任意一个格子，查看它的含义。</div>
+    </div>
+    <div class="col" style="flex:1 1 320px">
+      <div class="stage"><svg id="cmStrip"></svg></div>
+      <div class="kpi-row" id="cmKpi"></div>
+    </div>
+  </div>
+  <div id="r3"></div>
+  <div class="warnbox"><b>sklearn 混淆矩阵的行列顺序：</b>默认第 0 行是真实 0、第 1 行是真实 1；第 0 列是预测 0、第 1 列是预测 1，即 <code>[[TN, FP], [FN, TP]]</code>——与教材表 13.8 完全一致。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="smf.logit vs sklearn">
+  <div class="kicker">§4 · 双包对照</div>
+  <h2>statsmodels <code>smf.logit</code> vs sklearn <code>LogisticRegression</code></h2>
+  <p>同样是做逻辑回归，为什么一会儿用 <code>statsmodels</code>，一会儿用 <code>scikit-learn</code>？一句话：<b>写统计报告找 statsmodels，做预测打分找 scikit-learn</b>。点击表中蓝色格子看关键区别：</p>
+  <div id="cmpTbl"></div>
+  <div class="msg info" id="cmpMsg">👆 点击上表任意蓝色格子查看细节。</div>
+  <div class="warnbox"><b>最容易踩的坑（正则化）：</b><code>sklearn</code> 的 <code>LogisticRegression()</code> 默认开启了 L2 惩罚（<code>C=1.0</code>），会把系数往 0 稍微压缩，所以算出来的系数<b>和 SPSS / statsmodels 不完全一样</b>！如果想对齐 SPSS 系数，需要传 <code>C=1e9</code>（相当于取消惩罚）；日常做预测用默认即可。</div>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="三包代码模板墙">
+  <div class="kicker">§5 · 考前/作业速查</div>
+  <h2>《三大 Python 包常用代码模板卡片》</h2>
+  <p>不用死记语法！把这 9 张常用卡片收藏好，做作业和大创项目时直接点“📋 复制”，把文件名和列名换成你的数据就能跑。</p>
+  <div class="toolbar" id="tplFilter"></div>
+  <div class="tpl-grid" id="tplGrid"></div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="Day 20 结业路线图">
+  <div class="kicker">§6 · 三包串联实战</div>
+  <h2>Day 20 结业项目：从脏数据到完整统计与预测报告</h2>
+  <p>欢迎来到 20 天计划的最后一关！我们准备了一份模拟电商会员数据 <code>customers.csv</code>（共 65 行，故意混入了 <b>3 条缺失值</b>和 <b>2 条重复行</b>），包含 5 项消费特征（<code>age, income, spend, visits, tenure</code>）和 0/1 流失标签 <code>churn</code>（1 = 流失，0 = 留存）。</p>
+  <div class="cap-steps">
+    <div class="cap-step"><b>第 1 步 · E3（pandas）</b><span>去重 + 删除缺失值，得到干净的 <code>clean</code> 表</span></div>
+    <div class="cap-step"><b>第 2 步 · E4（sklearn）</b><span>标准化 + <code>KMeans</code> 分 3 类，看各群画像</span></div>
+    <div class="cap-step"><b>第 3 步 · E5（sklearn）</b><span><code>PCA</code> 降维，算前 2 主成分累计方差贡献率</span></div>
+    <div class="cap-step"><b>第 4 步 · E6（双包串联）</b><span><code>smf.logit</code> 看显著性 p 值 + <code>LogisticRegression</code> 看测试集准确率</span></div>
+  </div>
+  <p class="muted" style="font-size:14px">下面 <b>E3 → E4 → E5 → E6</b> 四个代码框<b>共享同一个 Python 内存空间</b>（像 Jupyter Notebook 一样），请按顺序一步步运行通关！先预览前 6 行原始数据（注意其中的 <code>NaN</code> 和重复行）：</p>
+  <div id="capPreview"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">先做两道热身题（E1–E2），再按顺序完成 4 步结业项目（E3–E6）。每步通过后左侧进度条会自动打 ✓。</p>
+
+  <div class="ex" id="e1" data-prog="L14E1" data-nav="混淆矩阵与选型">
+    <h3><span class="tag">E1</span>分类评估与双包选型小测</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L14E2" data-nav="方法选型配对">
+    <h3><span class="tag">E2</span>什么任务该用哪个包/模型？</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L14E3" data-nav="结业① 数据清洗">
+    <h3><span class="tag">E3</span>Day 20 结业项目 · 第 1 步：用 pandas 清洗数据</h3>
+    <p>读入 <code>customers.csv</code> 存为 <code>raw</code>，依次去重（<code>drop_duplicates()</code>）并删除含缺失值的行（<code>dropna()</code>），结果存为 <code>clean</code>，打印清洗前后的行数。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L14E4" data-nav="结业② K-Means 聚类">
+    <h3><span class="tag">E4</span>Day 20 结业项目 · 第 2 步：标准化 + K-Means 分 3 群</h3>
+    <p>接着上一步的 <code>clean</code>（已共享在内存中），对 5 个特征 <code>cols = ["age", "income", "spend", "visits", "tenure"]</code> 做 <code>StandardScaler</code> 标准化得到 <code>Z</code>，再用 <code>KMeans(n_clusters=3, n_init=10, random_state=0)</code> 拟合存为 <code>km</code>，把类别号写入 <code>clean["cluster"]</code> 并打印各群人数与特征均值。</p>
+    <div id="e4Run"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L14E5" data-nav="结业③ PCA 降维">
+    <h3><span class="tag">E5</span>Day 20 结业项目 · 第 3 步：PCA 降维</h3>
+    <p>对上一步的标准化矩阵 <code>Z</code> 跑 <code>PCA()</code> 存为 <code>pca</code>，计算前 2 个主成分的累计方差贡献率存为浮点数 <code>cum2</code>，并打印各主成分贡献率。</p>
+    <div id="e5Run"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L14E6" data-nav="结业④ Logistic 回归">
+    <h3><span class="tag">E6</span>Day 20 结业项目 · 第 4 步：Logistic 回归（statsmodels + sklearn）</h3>
+    <p>用 <code>clean</code> 表做两件事：<br>
+       ① 用 <code>statsmodels.formula.api.logit("churn ~ age + income + spend + visits + tenure", data=clean).fit(disp=False)</code> 拟合统计模型存为 <code>res</code>，打印各变量 p 值（<code>res.pvalues</code>）；<br>
+       ② 用 <code>train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)</code> 切分后，用 <code>StandardScaler</code> + <code>LogisticRegression()</code> 预测测试集，把测试集准确率存为 <code>acc</code>，混淆矩阵存为 <code>cm</code>。</p>
+    <div id="e6Run"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">全书结业</div>
+  <h2>恭喜走完《Python 程序设计与数据分析》全部 14 课！</h2>
+  <p>从第一行 <code>print("Hello")</code> 到今天用 <code>pandas + statsmodels + scikit-learn</code> 独立跑通清洗、聚类、降维与分类，你已经具备完成本科课程数据分析、大创项目与数学建模的基础工具箱。随时回来翻阅 §5 的三包模板卡片！</p>
+  <div class="toolbar">
+    <a class="btn primary" href="index.html">← 返回 Python 课程地图</a>
+    <a class="btn" href="../stats/index.html">前往多元统计课程 →</a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson14.js"></script>
+</body>
+</html>

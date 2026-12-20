@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 课 · 二元 Logistic 回归 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="14" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L14</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第四部分 · 第 14 课</div>
+  <h1>二元 Logistic 回归</h1>
+  <p>前面学的线性回归，预测的是身高、工资、销售额这种连续数字。如果我们要预测的结果只有两种可能——<b>坐公交 (1) 还是骑自行车 (0)</b>、买还是不买、考试通过还是挂科——就该请出 <b>二元 Logistic 回归</b>。
+     这一课跳过极大似然推导，直接用互动图形看懂 <b>S 形曲线</b>、<b>Exp(B) 优势比</b>、SPSS 的核心结果表，以及怎么调<b>分类阈值</b>。</p>
+  <div class="meta"><span class="pill day">📅 Day 19（Day 20 周五结业上机）</span><span class="pill src">📖 第 13 章 13.4 节 二元 Logistic 回归 p.273–279</span><span class="pill">⏱ 约 1.5 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="为什么不能用线性回归？">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>因变量只有 0 和 1，直线为什么会“冲出界”？</h2>
+  <p>教材例 13.3 调查了 28 位工薪族的通勤方式：<code>y = 1</code> 表示主要坐公交，<code>y = 0</code> 表示主要骑自行车。
+     我们想根据<b>年龄</b>预测一个人坐公交的<b>概率 p</b>（必须在 0 到 1 之间）。如果硬套第 6 课的一元线性回归画一条直线，会发生什么尴尬事？</p>
+  <p>拖动下方<b>年龄探针</b>，同时对比线性回归（红色直线）和 Logistic 回归（蓝色 S 曲线）给出的预测值：</p>
+  <div class="toolbar">
+    <label class="ctl">探针年龄 x <input type="range" id="s1Age" min="5" max="85" step="1" value="12"><b id="s1AgeV">12 岁</b></label>
+    <button class="btn small sel" id="s1Both">同时显示</button>
+    <button class="btn small" id="s1Ols">只看线性回归</button>
+    <button class="btn small" id="s1Log">只看 Logistic</button>
+  </div>
+  <div class="stage"><svg id="s1Plot"></svg></div>
+  <div class="msg" id="s1Msg"></div>
+  <div class="warnbox"><b>为什么 0/1 因变量不能用普通线性回归？</b><br>
+    ① 直线会无限延伸，预测出<b>小于 0 或大于 1 的荒谬“概率”</b>；② 因变量只有 0 和 1 两个取值，残差根本不服从正态分布，也不满足方差齐性。Logistic 回归用一条两端被温柔压平在 0 和 1 之间的 <b>S 形曲线</b>，完美解决了这个问题。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="S 形曲线与 B0、B1">
+  <div class="kicker">§2 · 核心思想</div>
+  <h2>S 形曲线怎么画？亲手调一调 B₀ 和 B₁</h2>
+  <p>Logistic 回归不直接用直线拟合概率 <code>p</code>，而是先把线性组合 <code>z = B₀ + B₁x</code> 塞进一个“压缩器”（Sigmoid 函数），把任意实数压进 <code>(0, 1)</code>：</p>
+  <div class="def"><b>概率公式：</b><code>p = 1 / (1 + e<sup>−(B₀ + B₁x)</sup>)</code>　　当 <code>B₀ + B₁x = 0</code> 时，<code>p = 0.5</code>（50% 分界点）。</div>
+  <p>拖动 <b>B₀（截距）</b>和 <b>B₁（斜率）</b>两个滑块，感受它们如何控制 S 曲线的<b>左右平移、陡峭程度和升降方向</b>，再点<b>“一键自动拟合”</b>看最大似然法找到的最佳曲线：</p>
+  <div class="toolbar">
+    <label class="ctl">截距 B₀ <input type="range" id="s2B0" min="-10" max="6" step="0.1" value="-2.5"><b id="s2B0V">-2.5</b></label>
+    <label class="ctl">斜率 B₁ <input type="range" id="s2B1" min="-0.3" max="0.4" step="0.005" value="0.07"><b id="s2B1V">0.070</b></label>
+    <button class="btn primary small" id="s2Fit">一键最大似然拟合 ✨</button>
+    <button class="btn small" id="s2Flip">翻转 B₁ 正负</button>
+  </div>
+  <div class="stage"><svg id="s2Plot"></svg></div>
+  <div class="msg" id="s2Msg"></div>
+  <div class="row">
+    <div class="col tip"><b>看 B₁ 的正负：</b><b>B₁ &gt; 0</b> 时曲线向上爬（x 越大越容易发生）；<b>B₁ &lt; 0</b> 时曲线向下滑（x 越大越不容易发生）；|B₁| 越大爬坡越陡。</div>
+    <div class="col note"><b>看分界点：</b><code>x* = −B₀ / B₁</code> 是概率恰好等于 <b>0.5</b> 的临界点。B₀ 变大或变小，就是把整条 S 曲线往左或往右平移。</div>
+  </div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="Exp(B) 优势比的直觉">
+  <div class="kicker">§3 · 核心思想（续）</div>
+  <h2>Exp(B) 优势比：一句话读懂“促升”还是“抑制”</h2>
+  <p>线性回归里，斜率 B 的含义很简单（x 加 1，y 加 B）。但在 Logistic 回归里，概率是弯弯曲曲的 S 线，不能说“x 加 1，概率加 B”。SPSS 为我们算好了一列最实用的数字——<b><code>Exp(B)</code>（优势比 Odds Ratio，简称 OR）</b>。</p>
+  <div class="def"><b>什么是优势（Odds）？</b><code>优势 = p / (1 − p)</code>，即“发生的概率 ÷ 不发生的概率”。比如明天降雨概率 p = 0.8，优势就是 <code>0.8 / 0.2 = 4</code>（下雨是不下雨的 4 倍）。<br>
+    <b>Exp(B) 的含义：</b>在控制其他变量不变时，<b>x 每增加 1 个单位，事件发生的优势变为原来的 Exp(B) 倍</b>。</div>
+  <p>拖动 <b>B 值滑块</b>（或点击教材例 13.3 的两个真实系数），看 <code>Exp(B)</code> 怎么翻译成大白话：</p>
+  <div class="toolbar">
+    <label class="ctl">回归系数 B <input type="range" id="s3B" min="-2.6" max="2.0" step="0.02" value="0.10"><b id="s3BV">0.10</b></label>
+    <button class="btn small" id="s3Age">教材 x₁ 年龄 (B = 0.102)</button>
+    <button class="btn small" id="s3Sex">教材 x₃ 男性 (B = −2.224)</button>
+    <button class="btn small" id="s3Zero">无影响 (B = 0)</button>
+  </div>
+  <div class="stage"><svg id="s3Plot"></svg></div>
+  <div class="msg" id="s3Msg"></div>
+  <div class="note"><b>零基础黄金口诀：</b>看 SPSS 里的 <b>Exp(B)</b> 只盯它跟 <b>1</b> 比大小——<b>Exp(B) &gt; 1（对应 B &gt; 0）是促升因素</b>；<b>Exp(B) &lt; 1（对应 B &lt; 0）是抑制因素</b>；<b>Exp(B) ≈ 1（B ≈ 0）几乎没影响</b>。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="教材例 13.3 与 SPSS 输出表">
+  <div class="kicker">§4 · SPSS 怎么点 &amp; 表怎么看（教材例 13.3）</div>
+  <h2>谁更爱坐公交上下班？读懂 SPSS 三张核心表</h2>
+  <p>教材例 13.3（表 13.9）收集了 28 位工薪族的<b>年龄 x₁</b>、<b>月收入 x₂</b>、<b>性别 x₃（1=男，0=女）</b>，预测是否坐公交（<code>y = 1</code> 公交，<code>y = 0</code> 自行车）。下面所有表格由 <code>St.logistic</code> 实时计算，与教材表 13.10–13.13 完全一致。</p>
+  <div class="spss">
+    <div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Binary Logistic 二元 Logistic</span></div>
+    把 <code>y</code> 选入 <b>Dependent</b>，把自变量 <code>x1、x2、x3</code> 选入 <b>Covariates</b>，Method 保持默认 <code>Enter</code>，点 OK。若某变量不显著（如本例的月收入 x₂），可将其移出重新运行。
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="s4Full">第一步：完整模型（x₁ + x₂ + x₃，表 13.10）</button>
+    <button class="btn sel" id="s4Red">第二步：删去不显著的 x₂（x₁ + x₃，表 13.11–13.13）</button>
+  </div>
+  <div id="s4Summary"></div>
+  <div id="s4Coef"></div>
+  <div class="msg" id="s4CoefExp"></div>
+  <div id="s4Class"></div>
+  <div class="msg" id="s4ClassExp"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="分类阈值与个体预测">
+  <div class="kicker">§5 · 分类阈值与个体预测</div>
+  <h2>调一调 0.5 门槛，看分类正确率怎么变</h2>
+  <p>Logistic 回归给每个人算出的是一个 0 到 1 之间的<b>预测概率 p̂</b>。SPSS 默认把 <b>0.5</b> 当分界线（Cut Value）：<code>p̂ ≥ 0.5</code> 预测为 1（坐公交），<code>p̂ &lt; 0.5</code> 预测为 0（骑车）。
+     但在实际应用里（比如癌症筛查宁可误报也不漏诊），我们常常会调整这个门槛！拖动下方<b>分类阈值滑块</b>，看右侧 <code>Classification Table</code> 的变化：</p>
+  <div class="toolbar">
+    <label class="ctl">分类阈值 Cut Value <input type="range" id="s5Cut" min="0.10" max="0.90" step="0.02" value="0.50"><b id="s5CutV">0.50</b></label>
+    <button class="btn small" id="s5Reset">恢复默认 0.50</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 430px"><div class="stage"><svg id="s5Plot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">蓝点 = 实际骑车 (y=0)，红点 = 实际坐公交 (y=1)；竖虚线 = 当前分类阈值</p></div>
+    <div class="col" style="flex:1 1 300px"><div id="s5Tab"></div><div class="msg" id="s5Msg"></div></div>
+  </div>
+
+  <h3>🔮 个体预测器（教材 p.280 案例）</h3>
+  <p>代入精简模型 <code>p̂ = 1 / (1 + e<sup>−(−2.629 + 0.102·年龄 − 2.224·性别)</sup>)</code>，调一调年龄和性别，实时预测一个新通勤者坐公交的概率与优势（默认即为教材例题里的 <b>45 岁女性</b>）：</p>
+  <div class="toolbar">
+    <label class="ctl">年龄 x₁ <input type="range" id="s5PAge" min="18" max="65" step="1" value="45"><b id="s5PAgeV">45 岁</b></label>
+    <button class="btn small sel" id="s5PF">女性 (x₃ = 0)</button>
+    <button class="btn small" id="s5PM">男性 (x₃ = 1)</button>
+  </div>
+  <div class="msg info" id="s5PredOut"></div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="前提条件与避坑">
+  <div class="kicker">§6 · 前提条件与常见误区</div>
+  <h2>跑 Logistic 回归前，先检查这 4 件事</h2>
+  <div class="row">
+    <div class="col def" style="margin:6px 0"><b>① 盯紧 0/1 编码方向</b><br>SPSS 默认预测取值较大的那一类（即 <code>y = 1</code>）的发生概率。如果把“违约=0、正常=1”搞反了，所有 B 的正负号都会反过来！</div>
+    <div class="col def" style="margin:6px 0"><b>② 样本量与共线性</b><br>经验法则：每个自变量至少对应 10–15 个少数类样本；自变量之间不能严重共线性（可先借线性回归查 VIF &lt; 10）。</div>
+  </div>
+  <div class="warnbox"><b>两大高频误区（写报告必避坑）：</b><br>
+    1. <b>不要把 Exp(B) = 2 说成“概率翻倍”！</b>它是<b>优势（Odds）</b>变为原来的 2 倍，不是概率变为 2 倍（如果原本概率是 0.7，概率翻倍就变成 1.4 了，显然不可能）。<br>
+    2. <b>不要用线性回归的标准苛求伪 R²：</b>Nagelkerke R²（本例 0.466）属于“伪 R²”，通常比线性回归的 R² 偏低，评价模型好坏还要结合<b>分类正确率</b>和各变量的 <b>Sig.</b>。</div>
+  <div id="s6Check"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L14E1" data-nav="为什么不用线性回归">
+    <h3><span class="tag">E1</span>为什么不用普通线性回归？</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L14E2" data-nav="读懂 Exp(B)">
+    <h3><span class="tag">E2</span>读懂 Exp(B) 优势比</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L14E3" data-nav="随机读 SPSS 表">
+    <h3><span class="tag">E3</span>实战读表：Variables in the Equation + 分类表（随机生成）</h3>
+    <p>下面是一份随机生成的二元 Logistic 回归 SPSS 输出（预测用户是否购买会员，1=购买，0=未购买）。回答三个问题，点“换一份”可反复练。</p>
+    <div id="e3Table"></div>
+    <div class="toolbar"><button class="btn small" id="e3New">换一份 🎲</button></div>
+    <div id="e3Q"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L14E4" data-nav="算一次优势 Odds">
+    <h3><span class="tag">E4</span>手算一次优势（Odds）</h3>
+    <p>如果模型预测某位顾客购买商品的概率 <code>p = 0.80</code>，那么他购买的<b>优势 Odds = p / (1 − p)</b> 等于多少？（填整数）</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L14E5" data-nav="判断对错">
+    <h3><span class="tag">E5</span>判断对错</h3>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson15.html" style="color:inherit">第 15 课：方法选型与综合实战 →</a></h2>
+  <p>全书核心方法已经全部学完！最后一课把 15 课串成一张<b>交互式方法选型决策树</b>、一套随机场景闯关题，以及 Day 20 SPSS 结业上机打卡清单。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson14.js"></script>
+</body>
+</html>

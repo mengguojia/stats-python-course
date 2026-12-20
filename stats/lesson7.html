@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 课 · 多元回归、逐步回归与哑变量 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="7" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L7</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 7 课</div>
+  <h1>多元回归、逐步回归与哑变量</h1>
+  <p>现实里，影响利润、工资或成绩的因素从来不止一个。把多个自变量同时放进模型，就能回答<b>“控制其他因素不变，每个因素各自贡献了多少”</b>。
+    这一课带你读懂多元回归的三张 SPSS 表、亲手勾选变量体验<b>调整 R²</b>、用动画看懂<b>逐步回归</b>，再把分类变量变成 <b>0/1 哑变量</b>，并附 <b>Day 10 周五上机清单</b>。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 9–10（含 Day 10 周五上机清单）</span>
+    <span class="pill src">📖 第 6 章 6.2–6.4 p.108–127</span>
+    <span class="pill">⏱ 约 2 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="读懂多元回归三张表">
+  <div class="kicker">§1 · 教材例 6.6 · 多元回归三张核心表</div>
+  <h2>同时放进多个自变量：控制其他因素看净效应</h2>
+  <p>教材<b>例 6.6（表 6.10）</b>：某产品 2009–2015 年（7 年）的销售额 <code>x₁</code>、流通费用 <code>x₂</code> 与利润额 <code>y</code>（单位：万元）。
+    建立二元回归 <code>ŷ = b₀ + b₁x₁ + b₂x₂</code>。<b>点击下方表格里的黄色格子</b>，掌握看懂 SPSS 三张核心表的四步口诀：</p>
+  <div id="s1Tables"></div>
+  <div class="msg" id="s1Exp"></div>
+  <div class="def"><b>多元回归读表四步法：</b>① <b>Model Summary</b> 看 <b>Adjusted R Square</b>（拟合有多好）；② <b>ANOVA</b> 看整体 <b>F 和 Sig.</b>（&lt; 0.05 才继续往下看）；③ <b>Coefficients</b> 逐行看各变量的 <b>Sig.</b>（谁显著）与 <b>B 的正负和大小</b>（控制其他变量不变时的净效应）；④ 想比不同变量谁影响更大，看 <b>Beta</b> 的绝对值。</div>
+
+  <h3>互动预测器：亲手体会“控制其他变量不变”</h3>
+  <p>拖动下面两个滑块（默认停在教材例 6.6 的预测题：销售额 540 万元、流通费用 370 万元），观察利润预测值如何严格按 <code>B</code> 变化：</p>
+  <div class="toolbar">
+    <label class="ctl">销售额 x₁ <input type="range" id="s1X1" min="480" max="560" step="1" value="540"><b id="s1X1V"></b></label>
+    <label class="ctl">流通费用 x₂ <input type="range" id="s1X2" min="310" max="390" step="1" value="370"><b id="s1X2V"></b></label>
+    <button class="btn small" id="s1Reset">回到教材例题 (540, 370)</button>
+  </div>
+  <div class="msg ok" id="s1Pred"></div>
+  <div class="note"><b>神奇的反差：</b>在简单相关里，流通费用与利润的相关系数是 <b>+0.080</b>（看起来居然是正的！），因为卖得越多、费用也越多。但放进多元回归<b>控制住销售额不变</b>后，流通费用的系数立刻变成 <b>−1.070（Sig. &lt; .001）</b>——销售额相同时，每多花 1 万元流通费，利润反而少 1.07 万元！这就是多元回归的价值。</div>
+  <div class="spss">
+    <div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Linear 线性</span></div>
+    因变量 <code>利润额</code> 放入 <b>Dependent</b>，把 <code>销售额</code> 和 <code>流通费用</code> 一起放入 <b>Independent(s)</b>，Method 选 <b>Enter</b>，点 OK。
+  </div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="勾选变量看调整 R²">
+  <div class="kicker">§2 · R² vs 调整 R²</div>
+  <h2>变量越多越好吗？勾选实验看“调整 R²”如何打假</h2>
+  <p>教材<b>例 6.7（表 5.1）</b>：24 位数学家的年工资 <code>y</code>，以及 3 个真实指标（<code>研究成果 x₁</code>、<code>工作时间 x₂</code>、<code>资助额 x₃</code>）。我们额外掺了 2 个<b>纯随机噪音变量</b>（<code>幸运数字</code>、<code>咖啡杯数</code>）。
+    <b>随意勾选/取消下面的自变量</b>，盯紧 <b>R²</b> 与 <b>Adjusted R²</b> 的变化！</p>
+  <div class="toolbar" id="s2Checks"></div>
+  <div class="row">
+    <div class="col" style="flex:0 1 300px"><div class="stage"><svg id="s2Bar"></svg></div></div>
+    <div class="col" style="flex:1 1 460px"><div id="s2Table"></div></div>
+  </div>
+  <div class="msg" id="s2Out"></div>
+  <div class="row">
+    <div class="col tip"><b>必做实验 ①：</b>先只勾“工作时间 + 研究成果”，记下 R² 和 Adjusted R²；再把纯噪音“幸运数字”“咖啡杯数”勾上。<b>R² 还是涨了，但 Adjusted R² 立刻下降！</b></div>
+    <div class="col warnbox"><b>必做实验 ②：</b>把“研究成果”和“资助额”<b>同时勾上</b>——它俩高度相关（r = 0.99），放一起后两个变量的 Sig. 突然都不显著了！这就是第 8 课要解决的<b>多重共线性</b>。</div>
+  </div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="标准化系数 Beta">
+  <div class="kicker">§3 · B vs 标准化 Beta</div>
+  <h2>单位不同怎么比谁的影响更大？看 Beta！</h2>
+  <p>教材<b>例 6.8（表 6.21）</b>：用家庭总收入 <code>x₁</code> 和高学历哑变量 <code>x₂</code> 预测家庭储蓄增加额 <code>y</code>。
+    <b>切换下面“家庭总收入”的计量单位</b>（万元 → 千元 → 元），看看 <code>B</code>、<code>Beta</code> 和 <code>Sig.</code> 谁变了、谁纹丝不动：</p>
+  <div class="toolbar">
+    <button class="btn small sel" id="s3U1">收入单位：万元（教材原始）</button>
+    <button class="btn small" id="s3U2">收入单位：千元（×10）</button>
+    <button class="btn small" id="s3U3">收入单位：元（×10000）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 460px"><div id="s3Table"></div></div>
+    <div class="col" style="flex:0 1 280px"><div class="stage"><svg id="s3Plot"></svg></div></div>
+  </div>
+  <div class="msg info" id="s3Out"></div>
+  <div class="note"><b>一句话区分 B 和 Beta：</b>写预测方程、解释“每增加 1 万元多存多少钱”用 <b>非标准化系数 B</b>；比较不同量纲的自变量“谁对 y 的相对影响力更大”看 <b>标准化系数 |Beta|</b>（把所有变量都转成 Z 分数后的斜率）。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="逐步回归动画">
+  <div class="kicker">§4 · 教材例 6.7 · 逐步回归</div>
+  <h2>逐步回归：让 SPSS 按 p 值自动“进变量、踢变量”</h2>
+  <p>候选自变量很多、彼此还可能重叠时，可以用<b>逐步回归（Stepwise）</b>自动筛选精简模型。
+    SPSS 默认规则：<b>每一步把模型外 p 值最小且 ≤ 0.05 的变量拉进来；每拉进一个新变量，回头检查模型里有没有旧变量变得不显著（p ≥ 0.10），有就踢出去</b>，直到再无进出为止。</p>
+  <p>下面用 <code>St.ols</code> 实时重现教材<b>例 6.7（24 位数学家工资）</b>的逐步回归全过程。点“下一步”逐步观看：</p>
+  <div class="toolbar">
+    <button class="btn primary small" id="s4Next">下一步 ▶</button>
+    <button class="btn small" id="s4Prev">◀ 上一步</button>
+    <button class="btn small" id="s4Play">自动播放 ⏩</button>
+    <button class="btn ghost small" id="s4Reset">重置</button>
+    <label class="ctl" style="margin-left:8px"><input type="checkbox" id="s4WithNoise"> 加入 2 个随机噪音变量一起筛</label>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 320px"><div class="stage"><svg id="s4Chart"></svg></div></div>
+    <div class="col" style="flex:1 1 460px"><div id="s4Log"></div><div id="s4Table"></div></div>
+  </div>
+  <div class="spss">
+    <div class="menu-path"><span>Analyze</span><span>Regression</span><span>Linear</span></div>
+    把 <code>Method</code> 下拉框从默认的 <b>Enter</b> 改为 <b>Stepwise</b>。点右上角 <b>Options</b> 可以看到默认门槛 <code>Entry = 0.05</code>、<code>Removal = 0.10</code>。
+  </div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="分类变量 → 0/1 哑变量">
+  <div class="kicker">§5 · 教材例 6.9 · 哑变量与参照组</div>
+  <h2>分类变量怎么放进回归？0/1 哑变量与参照组</h2>
+  <p>回归方程只能算数字，遇到<b>地区（东北和中北部 / 南部 / 西部）</b>这样的分类自变量怎么办？
+    千万不能编成 <code>1, 2, 3</code> 直接塞进去——那等于强行假设“西部 − 南部 = 南部 − 东北”！正确做法是把 <b>k 类</b>变成 <b>k − 1 个 0/1 哑变量</b>，没放进去的那一类叫<b>参照组（基准组）</b>。</p>
+  <p>教材<b>例 6.9（表 6.25）</b>：美国 51 个地区公立学校教师平均工资 <code>y</code> 与公共支出 <code>x</code>、所属地区（3 类 → 只需 2 个哑变量）。
+    <b>点击下方按钮切换参照组</b>，观察编码表、回归系数表和三条平行直线怎么变：</p>
+  <div class="toolbar">
+    <span>选择参照组（基准组）：</span>
+    <button class="btn small sel" id="s5RefW">西部（教材默认）</button>
+    <button class="btn small" id="s5RefS">南部</button>
+    <button class="btn small" id="s5RefN">东北和中北部</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 380px">
+      <div id="s5Code"></div>
+      <div class="stage" style="margin-top:10px"><svg id="s5Plot"></svg></div>
+    </div>
+    <div class="col" style="flex:1 1 420px">
+      <div id="s5Table"></div>
+      <div class="msg" id="s5Exp"></div>
+      <div class="msg" id="s5Out"></div>
+    </div>
+  </div>
+  <div class="warnbox"><b>哑变量陷阱（必考）：</b>3 个地区为什么只能放 <b>2 个</b> 0/1 变量，不能放 3 个？因为 <code>D₁ + D₂ + D₃ 恒等于 1</code>，和常数项完全共线性，矩阵不可逆！口诀：<b>k 类变量，放 k − 1 个哑变量；每个哑变量的 B 值，表示“该组比参照组平均高/低多少”</b>。</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="Day 10 周五上机清单">
+  <div class="kicker">§6 · Day 10 周五集中实操</div>
+  <h2>Day 10 周五 SPSS 上机清单（第 2 周总实操）</h2>
+  <p>本周（Day 6–9）学完了方差分析、相关分析、一元及多元线性回归。打开 SPSS 导入一份校园或消费模拟 CSV（可用 Day 2 的 Prompt 模板让 AI 生成 80 行数据，含 1 个三分类地区变量 + 4 个数值变量），按下面 6 步逐项勾掉：</p>
+  <div id="s6Checklist"></div>
+  <div class="msg" id="s6Status"></div>
+
+  <h3>速查：Enter（强行进入）vs Stepwise（逐步回归）怎么选？</h3>
+  <table class="plan-table">
+    <thead><tr><th>方法</th><th>原理</th><th>什么时候用</th><th>注意点</th></tr></thead>
+    <tbody>
+      <tr><td><b>Enter（强行进入）</b></td><td>把选中的所有自变量一次性全部放进模型</td><td><b>验证理论假设</b>（如必须控制性别、年龄等控制变量）</td><td>论文/课程报告最常用；不显著的控制变量也常保留</td></tr>
+      <tr><td><b>Stepwise（逐步回归）</b></td><td>按 p ≤ 0.05 进入、p ≥ 0.10 剔除自动筛选</td><td><b>探索性预测</b>（候选变量很多，想挑精简子集）</td><td>纯数据驱动，共线性强时结果可能不稳定，需结合专业判断</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L7E1" data-nav="读多元回归三张表">
+    <h3><span class="tag">E1</span>读多元回归三张表（随机生成数据）</h3>
+    <p>下面是一份 3 个自变量的多元线性回归 SPSS 输出表。回答三个实战读表题，点“换一份”可反复练习。</p>
+    <div id="e1Tables"></div>
+    <div class="toolbar"><button class="btn small" id="e1New">换一份 🎲</button></div>
+    <div id="e1Q"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L7E2" data-nav="R² 与调整 R²">
+    <h3><span class="tag">E2</span>为什么多元回归要看“调整 R²”？</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L7E3" data-nav="哑变量编码实战">
+    <h3><span class="tag">E3</span>哑变量编码与系数解读</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L7E4" data-nav="判断对错">
+    <h3><span class="tag">E4</span>判断对错</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L7E5" data-nav="代入多元方程预测">
+    <h3><span class="tag">E5</span>用多元回归方程做一次预测</h3>
+    <p>根据教材例 6.6 得到的方程 <code>ŷ = −5.048 + 1.007x₁ − 1.070x₂</code>。若 2016 年销售额 <code>x₁ = 540</code> 万元、流通费用 <code>x₂ = 370</code> 万元，预测利润额 <code>ŷ</code> 约为多少万元？（保留两位小数）</p>
+    <div id="e5Box"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L7E6" data-nav="Day 10 上机选型">
+    <h3><span class="tag">E6</span>Day 10 周五上机场景选型</h3>
+    <p>把下面 8 个数据分析任务拖放到最合适的 SPSS 方法里（涵盖本周 Day 6–9 全部内容）：</p>
+    <div id="e6Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson8.html" style="color:inherit">第 8 课：回归诊断 →</a></h2>
+  <p>刚才在 §2 里你已经亲眼见过“研究成果”和“资助额”放一起时系数失灵的怪事。下一课教你三个实战排雷口诀：<b>VIF 看共线性、残差喇叭口看异方差、DW≈2 看自相关</b>。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson7.js"></script>
+</body>
+</html>

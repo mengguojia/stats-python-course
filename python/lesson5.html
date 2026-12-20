@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 课 · 函数与模块 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="python" data-lesson="5" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L5</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 5 课</div>
+  <h1>函数与模块：把代码装进可复用的工具箱</h1>
+  <p>当你把同一段逻辑复制粘贴三次时，就该把它装进<b>函数（function）</b>了。函数就像一台加工机器：投进原料（<b>参数</b>），内部按固定步骤加工，再吐出成品（<b>返回值</b>）。而<b>模块（module）</b>就是一整箱现成的函数，比如 <code>math</code> 和 <code>random</code>。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 7（Day 10 周五实操）</span>
+    <span class="pill src">📖 讲义 03 函数与模块（精简核心：略 turtle / 复杂递归 / nonlocal）</span>
+    <span class="pill">⏱ 约 2 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="函数机器动画">
+  <div class="kicker">§1 · 定义与调用函数</div>
+  <h2>def / 参数 / return：把函数想象成一台加工机器</h2>
+  <p>用 <code>def 函数名(参数):</code> 造一台机器——注意：<b>定义函数时并不会运行里面的代码</b>，只有真正写下 <code>函数名(实参)</code> 调用时，机器才启动！选一台机器、改一改输入，点 <b>送入机器 ▶</b> 看“输入 → 加工 → 输出”的全过程：</p>
+  <div class="toolbar">
+    <select class="txt" id="fmSel">
+      <option value="c2f">c_to_f(c)：摄氏转华氏</option>
+      <option value="bmi">calc_bmi(w, h)：计算 BMI</option>
+      <option value="leap">is_leap(year)：是否闰年</option>
+      <option value="noret">say_hi(name)：没有 return！</option>
+    </select>
+    <span id="fmInputs" style="display:inline-flex;gap:8px;align-items:center"></span>
+    <button class="btn primary" id="fmGo">送入机器 ▶</button>
+  </div>
+  <div class="stage"><svg id="fmSvg" viewBox="0 0 700 185" width="700" height="185"></svg></div>
+  <div class="msg info" id="fmMsg"></div>
+  <div id="r1"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="print vs return">
+  <div class="kicker">§2 · 返回值的奥秘</div>
+  <h2>print 只是喊一声，return 才把结果递给你</h2>
+  <p>这是新手写函数<b>排名第一的误区</b>：函数里只写了 <code>print</code> 却没写 <code>return</code>，结果一拿返回值去继续算就报 <code>TypeError</code>——因为没有 <code>return</code> 的函数，Python 默认返回 <code>None</code>！点下面两个版本对比一下：</p>
+  <div class="toolbar">
+    <button class="btn sel" id="rpBtn1">版本 A：用 return（能接着算）</button>
+    <button class="btn" id="rpBtn2">版本 B：只用 print（返回 None！）</button>
+  </div>
+  <div class="stage" id="rpStage"></div>
+  <div class="tip"><b>一次返回多个值：</b>Python 函数可以用逗号返回多个值，如 <code>return avg, hi, lo</code>，调用时用 <code>m, mx, mn = stats(data)</code> 一次性拆包接住！</div>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="默认与关键字参数">
+  <div class="kicker">§3 · 灵活传参</div>
+  <h2>位置参数、默认参数与关键字参数</h2>
+  <p>给常用参数设个<b>默认值</b>（如 <code>def power(x, n=2):</code>），调用时就可以少写一个参数；用<b>关键字参数</b>（按名字传）甚至可以不按顺序！点下面不同的调用写法，看每个形参分别收到了什么值：</p>
+  <div class="toolbar" id="pmBtns"></div>
+  <div class="stage" id="pmStage"></div>
+  <div class="row">
+    <div class="col def"><b>两条铁规：</b>① 定义函数时，有默认值的参数必须放在普通参数<b>后面</b>（<code>def f(x, n=2)</code> 对，<code>def f(n=2, x)</code> 错）。② 调用时，位置参数在前，关键字参数在后。</div>
+    <div class="col warnbox"><b>别用空列表做默认值！</b><br>写 <code>def add(x, ls=[]):</code> 时，默认列表只在定义时建一次，多次调用会互相污染。需要空列表时写 <code>ls=None</code>，函数内部再 <code>if ls is None: ls = []</code>。</div>
+  </div>
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="局部与全局变量">
+  <div class="kicker">§4 · 名空间与作用域</div>
+  <h2>局部变量 vs 全局变量：客厅与临时厨房</h2>
+  <p>函数外面定义的变量在<b>全局空间</b>（好比客厅，谁都能看）；函数里面赋值或作为形参的变量在<b>局部空间</b>（好比临时厨房——<b>调用函数时搭建，函数一 return 就拆除</b>）。即使同名，局部赋值也绝不会改写外面的全局变量！逐步执行讲义 3.3.3 的经典例子：</p>
+  <div class="toolbar">
+    <button class="btn primary" id="scNext">执行下一行 ▶</button>
+    <button class="btn ghost" id="scReset">重来</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 290px"><pre class="code" id="scCode"></pre></div>
+    <div class="col">
+      <div class="stage"><svg id="scSvg" viewBox="0 0 460 220" width="460" height="220"></svg></div>
+      <div class="msg info" id="scMsg"></div>
+    </div>
+  </div>
+  <div class="note"><b>工程好习惯：</b>虽然 <code>global n</code> 可以强行在函数里改全局变量，但会让代码极难排查。<b>函数需要什么数据就通过参数传进去，算完的结果通过 <code>return</code> 传出来</b>，尽量不用 <code>global</code>。</div>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="math 与 random 模块">
+  <div class="kicker">§5 · 标准库模块</div>
+  <h2>import math / random：借用 Python 自带的工具箱</h2>
+  <p>不用什么都从零造轮子。Python 自带丰富模块：<code>math</code> 管数学函数，<code>random</code> 管伪随机数（抽样、模拟、蒙特卡洛实验都要用到它）。试试下面的<b>掷骰子模拟器</b>——掷的次数越多，1–6 点的频数是不是越接近红虚线（总次数 ÷ 6）？</p>
+  <div class="toolbar">
+    <button class="btn primary small" id="dRoll1">🎲 掷 1 次</button>
+    <button class="btn small" id="dRoll60">掷 60 次</button>
+    <button class="btn small" id="dRoll600">掷 600 次</button>
+    <button class="btn ghost small" id="dReset">清零</button>
+    <span class="muted" id="dStat" style="font-family:var(--mono);font-size:14px"></span>
+  </div>
+  <div class="stage"><svg id="diceSvg" viewBox="0 0 540 240" width="540" height="240"></svg></div>
+  <div class="row">
+    <div class="col def"><b><code>random</code> 常用 5 个函数：</b><br>
+      <code>random.randint(1, 6)</code>：闭区间 <code>[1, 6]</code> 随机整数（含 6！）<br>
+      <code>random.random()</code>：<code>[0.0, 1.0)</code> 随机小数<br>
+      <code>random.choice(seq)</code>：随机抽 1 个元素<br>
+      <code>random.sample(seq, k)</code>：无放回随机抽 <code>k</code> 个<br>
+      <code>random.seed(42)</code>：固定种子，让随机结果可复现
+    </div>
+    <div class="col note"><b>三种 <code>import</code> 写法：</b><br>
+      ① <code>import random</code> → 用 <code>random.randint(1, 6)</code>（最清晰）<br>
+      ② <code>import math as m</code> → 起短别名（后面 <code>import pandas as pd</code> 就是它！）<br>
+      ③ <code>from math import sqrt, pi</code> → 直接用 <code>sqrt(2)</code>
+    </div>
+  </div>
+  <div id="r5"></div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="函数拆分好习惯">
+  <div class="kicker">§6 · 模块化思维</div>
+  <h2>把大任务拆成几个干净的小函数</h2>
+  <p>数据分析脚本动辄上百行，全堆在一起谁也看不懂。养成一个好习惯：<b>每个函数只做好一件事</b>，起个动词开头的名字（如 <code>calc_mean</code>、<code>calc_std</code>），互相配合调用。运行下面的代码，看看两个小函数怎么合力算出均值和样本标准差：</p>
+  <div id="r6"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">本课包含 Day 10 周五实操核心题：<b>写函数求一组数的均值、最大值、最小值</b>。先自己写并测试多个边界输入！</p>
+
+  <div class="ex" id="e1" data-prog="L5E1" data-nav="函数概念辨析">
+    <h3><span class="tag">E1</span>函数与模块概念快问快答</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L5E2" data-nav="闰年判断函数">
+    <h3><span class="tag">E2</span>讲义例题：封装闰年判断函数 <code>is_leap(year)</code></h3>
+    <p>把第 3 课的闰年判断封装成函数 <code>is_leap(year)</code>：是闰年返回 <code>True</code>，否则返回 <code>False</code>（注意：是 <code>return</code>，不是 <code>print</code>）。</p>
+    <div id="e2Run"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L5E3" data-nav="均值/最值函数（周五题）">
+    <h3><span class="tag">E3</span>Day 10 周五题：求一组数的均值、最大值、最小值</h3>
+    <p>编写函数 <code>stats(nums)</code>，接收一个非空数字列表 <code>nums</code>，一次性返回三个值：<code>(均值, 最大值, 最小值)</code>。提示：可以直接用内置函数 <code>sum()</code>、<code>len()</code>、<code>max()</code>、<code>min()</code>。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L5E4" data-nav="作用域追踪">
+    <h3><span class="tag">E4</span>不运行，先预测下面三段代码的输出</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L5E5" data-nav="掷骰子模拟函数">
+    <h3><span class="tag">E5</span>用 random 模拟掷骰子</h3>
+    <p>导入 <code>random</code> 模块，编写函数 <code>roll_dice(n)</code>：模拟掷 <code>n</code> 次六面骰子（每次用 <code>random.randint(1, 6)</code>），返回这 <code>n</code> 次点数的平均值（浮点数）。</p>
+    <div id="e5Run"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson6.html" style="color:inherit">第 6 课：字符串与文件 →</a></h2>
+  <p>函数和模块学会了，接下来开始和真实世界的“文本与文件”打交道：字符串切片、<code>split / strip / replace</code>、f-string 格式化，以及用 <code>with open</code> 读写本地文件。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson5.js"></script>
+</body>
+</html>

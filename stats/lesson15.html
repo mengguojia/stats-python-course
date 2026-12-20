@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 15 课 · 方法选型与综合实战 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>
+.dtree-path { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0 12px; font-size:13px; }
+.dtree-crumb { background:var(--accent-soft); color:#23336e; border-radius:999px; padding:3px 10px; cursor:pointer; border:1px solid #c5d0fa; }
+.dtree-crumb:hover { background:#d6e0ff; }
+.dtree-q { font-size:18px; font-weight:700; margin:8px 0 12px; }
+.dtree-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.dtree-opt { text-align:left; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); background:#fff; cursor:pointer; transition:border-color .15s, transform .1s; }
+.dtree-opt:hover { border-color:var(--accent); transform:translateY(-1px); background:#fafbff; }
+.dtree-opt b { display:block; font-size:15px; margin-bottom:2px; }
+.dtree-opt span { font-size:13px; color:var(--muted); }
+.mcard-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; margin-top:12px; }
+.mcard { border:1px solid var(--line); border-radius:14px; padding:14px 16px; background:#fffefb; display:flex; flex-direction:column; gap:6px; }
+.mcard .mhead { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.mcard .mcat { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:#23336e; }
+.mcard .mtitle { font-size:16px; font-weight:700; margin:0; }
+.mcard .mmeta { font-size:13px; color:var(--muted); line-height:1.55; }
+.mcard .mkey { font-size:13px; background:var(--gold-soft); color:#6b4500; padding:5px 8px; border-radius:8px; }
+.chk-group { border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; background:#fffefb; }
+.chk-group h3 { margin:0 0 8px; font-size:16px; display:flex; justify-content:space-between; align-items:center; }
+.chk-item { display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-top:1px dashed var(--line); cursor:pointer; font-size:14px; }
+.chk-item input { margin-top:4px; accent-color:var(--true); transform:scale(1.15); }
+.chk-item.done-row { color:var(--muted); text-decoration:line-through; }
+.pbar { height:10px; background:#ebe7dc; border-radius:999px; overflow:hidden; margin:8px 0 12px; }
+.pbar > div { height:100%; background:var(--true); transition:width .25s; }
+</style>
+</head>
+<body data-course="stats" data-lesson="15" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L15</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第四部分 · 第 15 课（收官总复习）</div>
+  <h1>方法选型与综合实战</h1>
+  <p>前面 14 课把整本《多元统计分析与 SPSS 应用》的核心方法逐个拆解完了。真实做课程论文或大创项目时，最让人卡壳的往往不是“软件怎么点”，而是<b>“拿到一份数据，到底该用哪种方法？”</b>
+     这一课用一棵<b>交互式决策树</b>、一套<b>可筛选全书速查卡</b>、一个<b>随机场景闯关器</b>和 <b>Day 20 SPSS 结业上机清单</b>，把全书串成一张随时可查的作战地图。</p>
+  <div class="meta"><span class="pill day">📅 Day 19–20（结业总复习与 SPSS 上机）</span><span class="pill src">📖 全书串联 · 20 天计划 5.1 节</span><span class="pill">⏱ 约 2 小时 + 2 小时上机</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="交互式方法选型决策树">
+  <div class="kicker">§1 · 交互式决策树</div>
+  <h2>回答 2–3 个问题，直接走到最合适的方法</h2>
+  <p>基于《20 天自学计划》第 5.1 节速查表。根据你手头的问题和数据类型一步步点击，系统会实时高亮路径并给出<b>推荐方法、SPSS 操作路径、必盯指标</b>以及对应复习课程链接。</p>
+  <div class="stage"><svg id="s1TreeSvg"></svg></div>
+  <div class="dtree-path" id="s1Crumb"></div>
+  <div id="s1Panel"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="全书方法速查卡">
+  <div class="kicker">§2 · 零基础一页速查（计划 5.1 节）</div>
+  <h2>全书 10 大核心方法速查卡</h2>
+  <p>按类别筛选，或直接输入关键词（如 <code>VIF</code>、<code>KMO</code>、<code>Exp(B)</code>、<code>卡方</code>、<code>无标签</code>）检索对应方法、教材章节与 SPSS 重点数字：</p>
+  <div class="toolbar" id="s2Filters">
+    <button class="btn small sel" data-cat="all">全部 (10)</button>
+    <button class="btn small" data-cat="均值比较">均值比较</button>
+    <button class="btn small" data-cat="相关与回归">相关与回归</button>
+    <button class="btn small" data-cat="分类与分群">分类与分群</button>
+    <button class="btn small" data-cat="降维浓缩">降维浓缩</button>
+    <button class="btn small" data-cat="定性数据">定性数据</button>
+    <input class="txt" id="s2Search" placeholder="搜指标或关键词，如 KMO / VIF..." style="flex:1 1 200px;max-width:280px">
+  </div>
+  <div class="mcard-grid" id="s2Grid"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="易混方法辨析">
+  <div class="kicker">§3 · 避坑对比</div>
+  <h2>最容易选混的 4 组“双胞胎”方法</h2>
+  <p>写分析报告最常踩的坑就是把长得像的方法用反。切换下方 4 个标签，看清它们的一句话分界线：</p>
+  <div class="toolbar" id="s3Tabs">
+    <button class="btn small sel" data-k="0">t 检验 vs 方差分析</button>
+    <button class="btn small" data-k="1">相关分析 vs 线性回归</button>
+    <button class="btn small" data-k="2">聚类分析 vs 判别分析</button>
+    <button class="btn small" data-k="3">PCA vs 因子 vs Logistic</button>
+  </div>
+  <div id="s3Body"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="随机场景闯关">
+  <div class="kicker">§4 · 场景闯关</div>
+  <h2>随机场景题：先选方法，再挑必看指标！</h2>
+  <p>模拟真实课程论文和数学建模场景（共 12 题随机抽取）。每题分两步：① 选对统计方法；② 选出 SPSS 输出里最该盯住的核心数字。</p>
+  <div class="toolbar">
+    <button class="btn primary small" id="s4Next">换一道场景题 🎲</button>
+    <span class="muted" id="s4Score">已闯关 0 题 · 连续全对 0 题</span>
+  </div>
+  <div id="s4Card"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="Day 20 结业上机清单">
+  <div class="kicker">§5 · Day 20 周五集中实操 4</div>
+  <h2>SPSS 结业上机清单（自动保存勾选进度）</h2>
+  <p>对应《20 天自学计划》Day 20 上午 2 小时 SPSS 结业实操。每完成一步就打个勾，进度自动保存在本浏览器中：</p>
+  <div class="toolbar">
+    <b id="s5ProgTxt">已完成 0 / 15 步</b>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn ghost small" id="s5Clear">重置清单</button>
+  </div>
+  <div class="pbar"><div id="s5Bar" style="width:0%"></div></div>
+  <div id="s5List"></div>
+  <div class="note"><b>复盘提醒（三条铁律）：</b>所有均值、p 值、KMO、Exp(B) 和准确率一律由 SPSS 实算；每跑完一个任务，先用自己的话写 2–3 句结论，再交给 AI 核对表述有没有偏差。</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L15E1" data-nav="场景归类挑战">
+    <h3><span class="tag">E1</span>把 8 个现实问题放进正确的方法篮子</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L15E2" data-nav="看 SPSS 数字下结论">
+    <h3><span class="tag">E2</span>看 SPSS 关键数字下结论（三连问）</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L15E3" data-nav="全书排雷判断">
+    <h3><span class="tag">E3</span>全书排雷判断对错</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L15E4" data-nav="综合流程设计">
+    <h3><span class="tag">E4</span>综合实战：多指标预测 0/1 结果</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L15E5" data-nav="Day 20 菜单配对">
+    <h3><span class="tag">E5</span>Day 20 结业上机：菜单路径与核心指标配对</h3>
+    <p>把 Day 20 上机必跑的 4 个方法，与它们的 SPSS 菜单路径及关键读表指标准确对应起来：</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">全书结业</div>
+  <h2>恭喜走完《多元统计分析与 SPSS》全部 15 课！</h2>
+  <p>你已经掌握了从描述统计、t 检验、方差分析、相关回归与诊断，到聚类、判别、PCA、因子分析、卡方检验与二元 Logistic 回归的完整方法体系。
+     接下来别忘了在 <a href="../python/index.html"><b>🐍 Python 课程</b></a> 里用 <code>pandas + statsmodels + scikit-learn</code> 把这些方法亲手复现一遍，做到 SPSS 与 Python 双剑合璧！</p>
+  <div class="toolbar">
+    <a class="btn primary" href="index.html">← 返回统计课程地图</a>
+    <a class="btn" href="../python/index.html">前往 Python 课程 →</a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson15.js"></script>
+</body>
+</html>

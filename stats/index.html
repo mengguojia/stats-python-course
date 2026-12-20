@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多元统计分析与 SPSS · 交互式课程</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="spacer"></span>
+  <a class="other" href="../index.html">⌂ 学习门户</a>
+  <a class="other" href="../python/index.html">🐍 Python 课程 →</a>
+</header>
+<main style="max-width:1100px;margin:0 auto">
+  <div class="hero">
+    <div class="kicker">交互式课程 · 配套《多元统计分析与 SPSS 应用（第二版）》</div>
+    <h1>多元统计分析与 SPSS</h1>
+    <p>从“均值和方差到底在说什么”一路走到聚类、主成分、因子分析与 Logistic 回归。每个方法都只抓四件事：<b>干什么用 · 核心思想 · 前提条件 · SPSS 怎么点、表格怎么看</b>。
+      页面上的每张图都能拖、能调、能点，所有数字都由浏览器实时计算，不靠死记公式。</p>
+    <div class="meta"><span class="pill day">对应 20 天计划的上午统计线</span><span class="pill src">轻推导 · 重直觉 · 重读表</span><span class="pill">进度自动保存在本浏览器</span></div>
+  </div>
+  <svg id="map" viewBox="0 0 1060 120" width="100%" style="margin:10px 0 0"></svg>
+  <div id="parts"></div>
+
+  <section class="card" style="margin-top:30px">
+    <div class="kicker">学习日程</div>
+    <h2>和《20 天自学计划》怎么对应？</h2>
+    <p class="muted">周一到周四上午各学 2 小时统计；周五上午集中在 SPSS 里上机。下表把计划里的每一天映射到本站的课程。</p>
+    <div id="plan"></div>
+  </section>
+</main>
+<script src="../common/core.js"></script>
+<script src="../common/coursemap.js"></script>
+<script>
+CourseMap({ parts: [
+  { title: '第一部分 · 描述与均值比较', sub: '先学会“看”数据，再学会判断差异是不是偶然。', color: '#3b5bdb', ls: [
+    { t: '描述统计与 SPSS 入门', d: '均值、方差、协方差、相关系数；箱线图与散点图；SPSS 变量视图与数据视图。', days: 'Day 3', src: '附录 A + 第 1 章' },
+    { t: '假设检验与 t 检验', d: 'p 值的直觉；单样本、独立样本、配对样本 t 检验及其 SPSS 结果表。', days: 'Day 4–5', src: '第 2 章' },
+    { t: '单因子方差分析', d: '为什么不能反复做 t 检验；组间 vs 组内变异；F 检验与事后多重比较。', days: 'Day 6', src: '第 3 章 3.1–3.2' },
+    { t: '多因子方差分析与协方差分析', d: '主效应与交互作用（折线是否交叉）；“控制干扰因素”的协方差分析。', days: 'Day 7', src: '第 3 章 3.3–3.4' },
+  ]},
+  { title: '第二部分 · 相关与回归', sub: '从“有没有关系”到“关系有多大、能不能预测”。', color: '#2f9e44', ls: [
+    { t: '相关分析', d: 'Pearson 与 Spearman；相关≠因果；偏相关“排除第三变量”。', days: 'Day 8', src: '第 5 章' },
+    { t: '一元线性回归', d: '最小二乘直线、斜率与截距、R²、残差。', days: 'Day 8', src: '第 6 章 6.1' },
+    { t: '多元回归、逐步回归与哑变量', d: '读懂回归三张表：模型汇总、ANOVA、系数表；逐步回归；0/1 哑变量。', days: 'Day 9–10', src: '第 6 章 6.2–6.4' },
+    { t: '回归诊断', d: '三个排雷口诀：VIF 看共线性、残差喇叭口看异方差、DW≈2 看自相关。', days: 'Day 11', src: '第 6 章 6.5' },
+  ]},
+  { title: '第三部分 · 分类与降维', sub: '没有标签就聚类，有标签就判别；指标太多就浓缩。', color: '#f08c00', ls: [
+    { t: '聚类分析', d: '标准化、距离、系统聚类树状图、K-Means 动画。', days: 'Day 12–13', src: '第 7 章' },
+    { t: '判别分析', d: '已知类别建规则，给新样本归类；判别正确率表；聚类 vs 判别。', days: 'Day 13', src: '第 8 章' },
+    { t: '主成分分析', d: '把十几个相关指标浓缩成 2–3 个综合得分；累计贡献率与碎石图。', days: 'Day 14–15', src: '第 9 章' },
+    { t: '因子分析', d: 'KMO 与 Bartlett 门槛；因子旋转让载荷“黑白分明”；给因子命名。', days: 'Day 16–17', src: '第 10 章' },
+  ]},
+  { title: '第四部分 · 定性数据与总复习', sub: '因变量是分类变量时怎么办？最后把全书方法串成一张选型图。', color: '#ae3ec9', ls: [
+    { t: '列联表与卡方检验', d: '两个分类变量有没有关联；期望频数；对应分析、典型相关速览。', days: 'Day 18', src: '第 13 章 13.2 · 第 11–12 章引言' },
+    { t: '二元 Logistic 回归', d: '0/1 因变量；S 形曲线；Exp(B) 优势比；分类正确率。', days: 'Day 19', src: '第 13 章 13.4' },
+    { t: '方法选型与综合实战', d: '一张决策树选对方法；场景闯关；结业上机清单。', days: 'Day 19–20', src: '全书' },
+  ]},
+]});
+PlanTable($('#plan'), [
+  { day: 'Day 1–2', text: 'AI 辅助学习前置课（见 Python 站第 1 课）：三条铁律、四套提问模板、装好 SPSS。', ls: [] },
+  { day: 'Day 3', text: '附录 A SPSS 界面与数据录入 + 第 1 章描述统计。', ls: [1] },
+  { day: 'Day 4', text: '第 2 章 均值的比较检验：p 值直觉，三种 t 检验。', ls: [2] },
+  { day: 'Day 5', fri: true, text: 'SPSS 上机：排序筛选、箱线图/散点图、跑通 3 种 t 检验并写结论。', ls: [1, 2] },
+  { day: 'Day 6', text: '第 3 章 单因子方差分析。', ls: [3] },
+  { day: 'Day 7', text: '第 3 章 多因子方差分析与协方差分析。', ls: [4] },
+  { day: 'Day 8', text: '第 5 章 相关分析 + 第 6.1 节 一元线性回归。', ls: [5, 6] },
+  { day: 'Day 9', text: '第 6.2–6.4 节 多元回归、逐步回归与哑变量。', ls: [7] },
+  { day: 'Day 10', fri: true, text: 'SPSS 上机：方差分析、相关、一元及多元回归（含哑变量、逐步回归）。', ls: [3, 4, 5, 6, 7] },
+  { day: 'Day 11', text: '第 6.5 节 回归诊断：VIF、残差图、DW。', ls: [8] },
+  { day: 'Day 12', text: '第 7 章 系统聚类。', ls: [9] },
+  { day: 'Day 13', text: '第 7 章 K-Means + 第 8 章 判别分析。', ls: [9, 10] },
+  { day: 'Day 14', text: '第 9 章 主成分分析。', ls: [11] },
+  { day: 'Day 15', fri: true, text: 'SPSS 上机：共线性与残差诊断、层次聚类与 K-Means、判别分析。', ls: [8, 9, 10] },
+  { day: 'Day 16', text: '第 10 章 因子分析（上）：基本思想、KMO 与 Bartlett。', ls: [12] },
+  { day: 'Day 17', text: '第 10 章 因子分析（下）：旋转与命名、因子得分。', ls: [12] },
+  { day: 'Day 18', text: '第 13.2 节 列联表卡方检验 + 第 11、12 章引言速览。', ls: [13] },
+  { day: 'Day 19', text: '第 13.4 节 二元 Logistic 回归 + 全书方法选型表。', ls: [14, 15] },
+  { day: 'Day 20', fri: true, text: 'SPSS 结业上机：PCA 综合评价、因子分析、卡方检验、Logistic 回归。', ls: [11, 12, 13, 14, 15] },
+]);
+</script>
+</body>
+</html>

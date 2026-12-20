@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 与多元统计分析 · 20 天交互式学习门户</title>
+<link rel="stylesheet" href="common/style.css">
+</head>
+<body data-course="portal">
+<header class="top">
+  <a class="home" href="index.html">⌂ 20 天学习门户</a>
+  <span class="spacer"></span>
+  <a class="other" href="stats/index.html">Σ 多元统计</a>
+  <a class="other" href="python/index.html">🐍 Python</a>
+</header>
+<main style="max-width:1100px;margin:0 auto">
+  <div class="hero">
+    <div class="kicker">零基础本科生 · 每天 4 小时 · 共 20 个工作日</div>
+    <h1>Python 程序设计与多元统计分析</h1>
+    <p>上午学统计与 SPSS，下午学 Python；每周五集中上机。两门课各有一个交互式网站，你可以在网页里拖动数据点、调参数、读 SPSS 结果表、直接运行 Python 代码。</p>
+  </div>
+  <div class="portal">
+    <a href="stats/index.html"><div class="door" style="border-top:5px solid #3b5bdb">
+      <div class="ico" style="color:#3b5bdb">Σ</div>
+      <h2 style="margin:6px 0">多元统计分析与 SPSS</h2>
+      <p class="muted">15 课 · 配套《多元统计分析与 SPSS 应用（第二版）》。t 检验、方差分析、相关与回归、聚类、判别、主成分、因子分析、卡方检验、Logistic 回归。</p>
+      <span class="pill day">每天上午 2 小时</span> <span class="pill" id="pStats"></span>
+    </div></a>
+    <a href="python/index.html"><div class="door" style="border-top:5px solid #2f9e44">
+      <div class="ico" style="color:#2f9e44">🐍</div>
+      <h2 style="margin:6px 0">Python 程序设计与数据分析</h2>
+      <p class="muted">14 课 · 配套《计算机程序设计基础（Python）》讲义 00–06 章，再衔接 pandas、statsmodels、scikit-learn。</p>
+      <span class="pill day">每天下午 2 小时</span> <span class="pill" id="pPy"></span>
+    </div></a>
+  </div>
+
+  <section class="card">
+    <div class="kicker">四条执行原则</div>
+    <h2>怎么用这两个网站</h2>
+    <div class="row">
+      <div class="col def"><b>① 4 小时双线切换。</b>周一至周四：上午 2 小时统计 + 下午 2 小时 Python，学科交替避免疲劳。</div>
+      <div class="col note"><b>② 每周五集中实操。</b>上午 SPSS 上机，下午 Python 独立编程，把当周内容“踩实”。</div>
+    </div>
+    <div class="row">
+      <div class="col tip"><b>③ 统计“四步法”。</b>干什么用 → 核心思想 → 前提条件 → SPSS 怎么点、表格怎么看。不死磕矩阵推导。</div>
+      <div class="col warnbox"><b>④ AI 是助教不是枪手。</b>代码先自己写 10–15 分钟再问；统计数字一律软件实算，AI 只负责解释。</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="kicker">全景</div>
+    <h2>20 天总览</h2>
+    <table class="plan-table">
+      <thead><tr><th>周</th><th>上午 · 多元统计</th><th>下午 · Python</th></tr></thead>
+      <tbody>
+        <tr><td><b>第 1 周</b></td><td>Day 1–2 AI 前置课 → <a href="stats/lesson1.html">L1 描述统计</a> · <a href="stats/lesson2.html">L2 t 检验</a></td><td><a href="python/lesson1.html">L1 引言与 AI 助教</a> → <a href="python/lesson2.html">L2 基本语法</a> · <a href="python/lesson3.html">L3 分支</a></td></tr>
+        <tr><td><b>第 2 周</b></td><td><a href="stats/lesson3.html">L3</a>–<a href="stats/lesson4.html">L4 方差分析</a> · <a href="stats/lesson5.html">L5 相关</a> · <a href="stats/lesson6.html">L6</a>–<a href="stats/lesson7.html">L7 回归</a></td><td><a href="python/lesson4.html">L4 循环</a> · <a href="python/lesson5.html">L5 函数</a> · <a href="python/lesson6.html">L6 字符串与文件</a> · <a href="python/lesson7.html">L7 列表</a></td></tr>
+        <tr><td><b>第 3 周</b></td><td><a href="stats/lesson8.html">L8 回归诊断</a> · <a href="stats/lesson9.html">L9 聚类</a> · <a href="stats/lesson10.html">L10 判别</a> · <a href="stats/lesson11.html">L11 主成分</a></td><td><a href="python/lesson8.html">L8 字典</a> · <a href="python/lesson9.html">L9 OOP 概念</a> · <a href="python/lesson10.html">L10</a>–<a href="python/lesson11.html">L11 pandas</a> · <a href="python/lesson12.html">L12 statsmodels</a></td></tr>
+        <tr><td><b>第 4 周</b></td><td><a href="stats/lesson12.html">L12 因子分析</a> · <a href="stats/lesson13.html">L13 卡方</a> · <a href="stats/lesson14.html">L14 Logistic</a> · <a href="stats/lesson15.html">L15 选型总复习</a></td><td><a href="python/lesson13.html">L13</a>–<a href="python/lesson14.html">L14 scikit-learn 与三包串联</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script src="common/core.js"></script>
+<script>
+const cnt = key => { const raw = localStorage.getItem(key); return raw ? Object.keys(JSON.parse(raw)).length : 0; };
+$('#pStats').textContent = `已完成练习 ${cnt('stats-progress')} 道`;
+$('#pPy').textContent = `已完成练习 ${cnt('python-progress')} 道`;
+</script>
+</body>
+</html>

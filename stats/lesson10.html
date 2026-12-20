@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 课 · 判别分析 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="10" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L10</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 10 课</div>
+  <h1>判别分析</h1>
+  <p>银行已经掌握几千个历史客户“违约 / 正常”的记录，现在新来一位贷款申请人，怎么根据他的收入、负债率等指标，自动判断他会属于哪一类？
+     这就是<b>判别分析（Discriminant Analysis）</b>——先用<b>已有标签</b>的样本建规则，再给<b>新样本</b>归类。本课跳过 8.5 逐步判别与矩阵推导，聚焦图形直觉、分类正确率表、SPSS 实战，以及<b>聚类 vs 判别</b>的彻底区分。</p>
+  <div class="meta"><span class="pill day">📅 Day 13（含 Day 15 周五上机清单）</span><span class="pill src">📖 第 8 章 判别分析 p.173–190</span><span class="pill">⏱ 约 1.5 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="已有标签→建规则→归类">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>先学“标准答案”，再给新样本贴标签</h2>
+  <p>和上一课的聚类不同，判别分析是<b>有监督分类</b>：手里已经有一批<b>知道真实类别</b>的历史样本（训练集），我们先从中总结出“怎么区分不同类别”的规则，再拿这条规则去预测<b>未知类别的新样本</b>。</p>
+  <p>下图取自<b>教材例 8.1（p.183）</b>的 13 个已知省（已分为<b>第 1 类</b>和<b>第 2 类</b>），展示其中最直观的两个指标：<b>总资产贡献率 x₂</b> 与 <b>成本费用利润率 x₅</b>。
+     点击下方三个“待判新省份”按钮，看看它们落在了哪一片区域、应该判归哪一类。</p>
+  <div class="toolbar">
+    <button class="btn small" data-prov="0">测试新样本：山东</button>
+    <button class="btn small" data-prov="1">测试新样本：河南</button>
+    <button class="btn small" data-prov="2">测试新样本：湖北</button>
+    <button class="btn ghost small" id="s1Clear">清除新样本</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="s1Plot"></svg></div></div>
+    <div class="col">
+      <div class="msg info" id="s1Msg"></div>
+      <div class="def"><b>三步走流程：</b><br>① <b>已有标签</b>（历史样本：每条记录都有明确类别）；<br>② <b>建立判别函数</b>（算出每类的线性打分公式 F₁, F₂, …）；<br>③ <b>新样本归类</b>（把新样本指标代入各公式，<b>哪类得分最高就判入哪类</b>）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="判别边界可视化">
+  <div class="kicker">§2 · 核心思想</div>
+  <h2>判别边界：在类别之间画出“分界线”</h2>
+  <p>线性判别分析（LDA / Fisher 判别）的核心思想非常直观：找一个投影方向和分界线，让<b>不同类的重心离得尽量远，同一类内部尽量紧凑</b>。在二维平面上，判别规则就是几条直线，把平面切成若干块“领地”。</p>
+  <p><b>动手玩：</b>切换<b>两类</b>或<b>三类</b>场景，<b>点击画布任意位置放置一个“待判新样本 ★”</b>，实时查看它在每类 Fisher 线性分类函数上的得分和归类结果；你也可以<b>拖动任意已有样本点</b>，看判别边界如何随之偏转！</p>
+  <div class="toolbar">
+    <button class="btn sel" id="s2Mode2">两类场景（银行风控：正常 vs 违约）</button>
+    <button class="btn" id="s2Mode3">三类场景（畅销 vs 平销 vs 滞销）</button>
+    <button class="btn ghost small" id="s2Reset">恢复默认点</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="s2Plot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">浅色底纹 = 各类判别领地；✚ = 各组重心；点击空白处放置待判新样本 ★</p></div>
+    <div class="col">
+      <div class="msg info" id="s2Msg"></div>
+      <div id="s2Scores"></div>
+    </div>
+  </div>
+  <div class="tip"><b>为什么边界是直线？</b>因为经典 LDA 假设各类数据的协方差结构（团块形状）大致相同，所以两条分类函数 F₁(x) = F₂(x) 相等的地方正好是一条直线。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="混淆矩阵与正确率">
+  <div class="kicker">§3 · 效果评价</div>
+  <h2>怎么知道判得准不准？——混淆矩阵与交叉验证</h2>
+  <p>规则建好了，怎么检验它好不好用？把样本代入规则，统计“实际是 A 类、被判成 B 类”的个数，就得到<b>分类结果表（混淆矩阵，Confusion Matrix）</b>。主对角线（左上到右下）是判对的，对角线以外都是判错的。</p>
+  <p>拖动下方滑块改变两类样本的<b>重叠程度</b>，观察判错的点（红圈标出）以及两种正确率的变化：</p>
+  <div class="toolbar">
+    <label class="ctl">两类重叠程度 <input type="range" id="s3Overlap" min="0.4" max="2.4" step="0.1" value="1.0"><b id="s3OverlapV">1.0</b></label>
+    <button class="btn small" id="s3Resample">换一批样本 🎲</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 430px"><div class="stage"><svg id="s3Plot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">空心红圈标出被判错的样本（自身验证）</p></div>
+    <div class="col">
+      <div id="s3Tables"></div>
+      <div class="msg" id="s3Msg"></div>
+    </div>
+  </div>
+  <div class="warnbox"><b>千万别只看 Original（自身验证）！</b>自身验证是用建规则的数据回测自己，相当于<b>“拿刚背过的原题考试”</b>，分数往往虚高。实战一定要同时看 <b>Cross-validated（留一交叉验证）</b>——每次藏起 1 个样本，用剩下 n−1 个建规则来考它，更接近面对真正新样本的水平！</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="SPSS 例 8.1 读表">
+  <div class="kicker">§4 · 教材例 8.1 & SPSS 实战</div>
+  <h2>SPSS 怎么点？Classification Results 表怎么看？</h2>
+  <p>下面完整复现<b>教材例 8.1（p.183–190）</b>：13 个已知类别的省市（第 1 类 6 个，第 2 类 7 个）+ 3 个待判省（山东、河南、湖北），共 7 项经济效益指标（x₁–x₇），全部由本页 <code>St.lda</code> 实时计算，数值与教材表 8.3、表 8.5 逐位吻合。
+     <b>点击黄色格子</b>可查看每一格的解读。</p>
+  <div class="spss">
+    <div class="menu-path"><span>Analyze 分析</span><span>Classify 分类</span><span>Discriminant 判别分析</span></div>
+    ① 把已知类别变量 <code>group</code> 选入 <b>Grouping Variable</b>，点 Define Range 输入最小值 <b>1</b>、最大值 <b>2</b>（待判样本的 group 留空）；<br>
+    ② 把 <code>x1 ~ x7</code> 选入 <b>Independents</b>（默认 Enter independents together）；<br>
+    ③ 点 <b>Statistics</b> 勾选 <b>Fisher's</b>（输出分类函数系数）；<br>
+    ④ 点 <b>Classify</b> 勾选 <b>Summary table</b>（自身验证）和 <b>Leave-one-out classification</b>（留一交叉验证，必勾！）；<br>
+    ⑤ 点 <b>Save</b> 勾选 Predicted group membership，把每个省（含待判省）的预测类别存回数据表。
+  </div>
+
+  <div class="row">
+    <div class="col" style="flex:1 1 460px">
+      <div id="s4ClassTable"></div>
+      <div class="msg" id="s4ClassExp"></div>
+    </div>
+    <div class="col" style="flex:1 1 360px">
+      <div id="s4NewTable"></div>
+      <div class="note" style="margin-top:10px"><b>例 8.1 的“反面教材”提醒：</b>本例只有 13 个训练样本却塞进了 7 个自变量，结果自身验证高达 <b>100.0%</b>，一做留一交叉验证就跌到 <b>69.2%</b>（第 1 类更是只有 50%）——这是典型的<b>样本太少、指标太多导致的过拟合</b>。</div>
+    </div>
+  </div>
+  <div class="def"><b>前提条件（记住两条）：</b>① 各组自变量近似服从多元正态分布、各组协方差矩阵大致相等（SPSS 可看 Box's M 检验）；② <b>每组样本量最好明显大于自变量个数</b>（否则就像例 8.1 一样，自身验证虚高、交叉验证大跳水）。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="聚类 vs 判别">
+  <div class="kicker">§5 · 对比总结</div>
+  <h2>聚类分析 vs 判别分析：一表彻底分清</h2>
+  <p>这两章都叫“分类”，初学者最容易混在一起。抓住一个最简单的问题：<b>动手之前，你手里有没有现成的“类别标签”？</b></p>
+  <table class="plan-table">
+    <thead><tr><th>对比维度</th><th>聚类分析（第 7 章）</th><th>判别分析（第 8 章）</th></tr></thead>
+    <tbody>
+      <tr><td><b>有没有事先标签？</b></td><td><b>没有</b>（无监督学习）</td><td><b>有</b>（有监督学习）</td></tr>
+      <tr><td><b>干什么用？</b></td><td>探索数据结构，让相似样本自动抱团</td><td>总结已有分类规律，给<b>新样本</b>预测归类</td></tr>
+      <tr><td><b>需要提前知道分几类吗？</b></td><td>系统聚类不需要；K-Means 需要指定 k</td><td>类别数由已知标签直接决定</td></tr>
+      <tr><td><b>怎么评价好不好？</b></td><td>看树状图、类内紧凑度、业务可解释性</td><td>看混淆矩阵的<b>判别正确率</b>（尤其交叉验证）</td></tr>
+      <tr><td><b>实战黄金组合</b></td><td colspan="2">先用<b>聚类</b>把历史客户分成几群（贴上标签），再用<b>判别分析</b>检验分群稳不稳，并给以后新注册的客户自动归类！</td></tr>
+    </tbody>
+  </table>
+  <h3 style="margin-top:18px">小测试：把 8 个场景分进正确的盒子里</h3>
+  <div id="s5Sort"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L10E1" data-nav="聚类还是判别？">
+    <h3><span class="tag">E1</span>什么时候该用判别分析，而不是聚类分析？</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L10E2" data-nav="读混淆矩阵表">
+    <h3><span class="tag">E2</span>读 SPSS 分类结果表（随机生成）</h3>
+    <p>下面是一份随机生成的判别分析 <code>Classification Results</code> 表（Cross-validated 留一交叉验证计数）。计算整体正确率并找出最容易被错判的类别。点“换一份”可以反复练。</p>
+    <div id="e2Table"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L10E3" data-nav="判断对错">
+    <h3><span class="tag">E3</span>判断对错</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L10E4" data-nav="代入分类函数归类">
+    <h3><span class="tag">E4</span>用 Fisher 分类函数给新样本归类</h3>
+    <p>某判别分析得到两类 Fisher 线性分类函数：<br>
+       <code>F₁ = 2x₁ + x₂ − 5</code>　　<code>F₂ = x₁ + 3x₂ − 8</code><br>
+       现在来了一个新样本，测得 <code>x₁ = 4, x₂ = 2</code>。请分别算出 F₁ 和 F₂，判断该样本应归入第几类？（填 <b>1</b> 或 <b>2</b>）</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L10E5" data-nav="Day 15 周五上机清单">
+    <h3><span class="tag">E5</span>Day 15 周五 SPSS 集中上机打卡清单</h3>
+    <p>对应《20 天自学计划》第 3 周周五上午的 2 小时 SPSS 上机任务（覆盖第 8、9、10 课）。在你的 SPSS 里依次跑通下面 4 项实操，每完成一项并核对关键指标后勾选，全部完成即可打卡过关！</p>
+    <div id="e5List"></div>
+    <div class="toolbar">
+      <button class="btn primary" id="e5Done" disabled>全部完成，打卡过关 ✓</button>
+      <span class="muted" id="e5Prog">已完成 0 / 4 项</span>
+    </div>
+    <div class="msg" id="e5Msg"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson11.html" style="color:inherit">第 11 课：主成分分析 →</a></h2>
+  <p>刚才在例 8.1 里我们看到，如果一次塞进太多高度相关的指标，模型反而容易过拟合。怎么把十几个相关指标浓缩成 2–3 个互不相关的“综合得分”？下一课带你学主成分分析（PCA）。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson10.js"></script>
+</body>
+</html>

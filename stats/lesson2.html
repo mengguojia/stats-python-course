@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 课 · 假设检验与 t 检验 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="2" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L2</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第一部分 · 第 2 课</div>
+  <h1>假设检验与 t 检验</h1>
+  <p>男员工平均工资 43.9 千美元，女员工 26.1 千美元——差了这么多，能说明“男女工资真的不同”吗？还是只是恰好抽到了这 20 个人？
+     这一课用三个可以拖动的实验，让你看清 <b>p 值</b> 到底在算什么，再学会三种 t 检验和它们的 SPSS 结果表。</p>
+  <div class="meta"><span class="pill day">📅 Day 4（Day 5 周五上机）</span><span class="pill src">📖 第 2 章 均值的比较检验 p.16–30</span><span class="pill">⏱ 约 2 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="差异是真是假？">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>差异是真的，还是“抽样运气”？</h2>
+  <p>我们永远拿不到全部员工（<b>总体</b>），只能抽一部分（<b>样本</b>）。问题在于：<b>即使总体平均工资恰好是 36 千美元，随机抽 20 个人算出来的平均数也几乎不会正好等于 36</b>。
+    下面这个“抽样机”里，总体的真实均值就是 36。多抽几次，看看样本均值能偏离多远。</p>
+  <div class="toolbar">
+    <button class="btn primary" id="smpOne">抽 1 次（20 人）</button>
+    <button class="btn" id="smpMany">连抽 100 次 ⚡</button>
+    <button class="btn ghost" id="smpReset">清空</button>
+    <span class="muted" id="smpInfo"></span>
+  </div>
+  <div class="row">
+    <div class="col"><div class="stage"><svg id="smpDots"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">本次抽到的 20 人（竖线 = 本次样本均值，虚线 = 真实均值 36）</p></div>
+    <div class="col"><div class="stage"><svg id="smpHist"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">所有样本均值的分布（越抽越像一座“小山”）</p></div>
+  </div>
+  <div class="note"><b>关键发现：</b>样本均值会围着真实值左右晃动，晃动的幅度叫<b>标准误</b>（Std. Error Mean = S/√n）。
+    所以单看“差了几千美元”没有意义，要看<b>差距相当于几个标准误</b>——这个比值就是 <b>t 值</b>。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="p 值的直觉">
+  <div class="kicker">§2 · 核心思想</div>
+  <h2>p 值：如果“没有差异”是真的，看到这么大差距的概率有多大？</h2>
+  <p>假设检验像法庭审判：先<b>假定被告无罪</b>（原假设 H₀：没有差异），再看证据（样本数据）有多“离谱”。
+    如果在“无罪”的前提下，出现这么离谱的证据的概率（<b>p 值</b>）小于 0.05，我们就<b>拒绝 H₀</b>，判定“差异显著”。</p>
+  <div class="def"><b>t 值</b> = （样本均值 − 假设值）÷ 标准误　　<b>p 值</b> = 在 H₀ 为真时，|t| 至少这么大的概率（下图两侧阴影面积之和）</div>
+  <div class="toolbar">
+    <label class="ctl">样本均值 x̄ <input type="range" id="pvMean" min="28" max="46" step="0.1" value="40"><b id="pvMeanV"></b></label>
+    <label class="ctl">标准差 S <input type="range" id="pvSd" min="4" max="30" step="0.5" value="18"><b id="pvSdV"></b></label>
+    <label class="ctl">样本量 n <input type="range" id="pvN" min="3" max="80" step="1" value="20"><b id="pvNV"></b></label>
+  </div>
+  <div class="stage"><svg id="pvPlot"></svg></div>
+  <div class="msg" id="pvOut"></div>
+  <div class="row">
+    <div class="col tip"><b>试一试：</b>保持均值不动，把 n 从 20 拉到 80。t 变大、p 变小——同样的差距，样本越多越有说服力。</div>
+    <div class="col note"><b>再试：</b>把 S 调大。数据越分散，标准误越大，同样的差距就越可能是“运气”。</div>
+  </div>
+  <div class="warnbox"><b>最常见的误解：</b>p = 0.03 <b>不是</b>“H₀ 为真的概率是 3%”，也<b>不是</b>“结论有 97% 的把握”。它只是说：<i>如果</i> H₀ 为真，出现这么极端的数据的概率是 3%。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="单样本 t 检验">
+  <div class="kicker">§3 · 例 2.1</div>
+  <h2>单样本 t 检验：平均工资是 36 千美元吗？</h2>
+  <p>教材例 2.1：随机抽 20 名员工的工资（单位：千美元）。检验总体平均工资是否等于某个已知值 μ₀。拖动 μ₀，看 SPSS 输出如何变化。<b>点击表格里的黄色格子</b>可以看它的含义。</p>
+  <div class="toolbar"><label class="ctl">检验值 Test Value μ₀ <input type="range" id="t1Mu" min="20" max="55" step="0.5" value="36"><b id="t1MuV"></b></label></div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="t1Plot"></svg></div></div>
+    <div class="col"><div id="t1Table"></div><div class="msg" id="t1Exp"></div></div>
+  </div>
+  <div class="msg" id="t1Out"></div>
+  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Compare Means 比较均值</span><span>One-Sample T Test 单样本 T 检验</span></div>
+    把“工资水平”选入 Test Variable(s)，在 Test Value 填入 36，点 OK。输出两张表：One-Sample Statistics（描述统计）和 One-Sample Test（检验结果）。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="独立样本 t 检验">
+  <div class="kicker">§4 · 例 2.2</div>
+  <h2>独立样本 t 检验：男女员工工资有差异吗？</h2>
+  <p>两组<b>互不相干</b>的人（男性 12 人、女性 8 人）比较均值。SPSS 会先做 <b>Levene 方差齐性检验</b>，再给出<b>两行</b> t 检验结果——读哪一行，取决于 Levene 的 Sig.。
+    <b>上下拖动任意一个点</b>，看看两行结果和“该读哪行”如何变化。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 400px"><div class="stage"><svg id="indPlot"></svg></div>
+      <div class="toolbar"><button class="btn small" id="indReset">恢复教材数据</button><button class="btn small" id="indSpread">让女性组更分散</button><button class="btn small" id="indClose">把两组拉近</button></div></div>
+    <div class="col"><div id="indTable"></div><div class="msg" id="indExp"></div><div class="msg" id="indOut"></div></div>
+  </div>
+  <div class="def"><b>两步读表法：</b>① 先看 Levene 检验的 Sig.：<b>≥ 0.05</b> → 方差齐，读第一行 <i>Equal variances assumed</i>；<b>&lt; 0.05</b> → 方差不齐，读第二行 <i>Equal variances not assumed</i>。② 再看该行的 Sig.(2-tailed)，&lt; 0.05 则两组均值差异显著。</div>
+  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Compare Means</span><span>Independent-Samples T Test</span></div>
+    “工资水平”选入 Test Variable(s)，“性别”选入 Grouping Variable，点 Define Groups 输入两组的编码（如 0 和 1）。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="配对样本 t 检验">
+  <div class="kicker">§5 · 例 2.3</div>
+  <h2>配对样本 t 检验：同一批人，前后对比</h2>
+  <p>同 20 名员工的<b>初始工资</b>和<b>目前工资</b>。每个人自己和自己比，形成 20 个<b>差值</b>，再检验“差值的均值是否为 0”。
+    切换下面两种视角，体会为什么<b>配对数据必须用配对 t 检验</b>。</p>
+  <div class="toolbar">
+    <button class="btn sel" id="prView1">配对视角：每人一条线</button>
+    <button class="btn" id="prView2">差值视角：只看 d = 目前 − 初始</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="prPlot"></svg></div></div>
+    <div class="col"><div id="prTable"></div><div class="msg" id="prExp"></div></div>
+  </div>
+  <div class="note"><b>为什么不能当成两组独立样本？</b>员工之间工资本来就差别很大（有人 100 千、有人 20 千），这种“个体差异”会淹没前后变化。
+    配对检验先做减法，把个体差异抵消掉，只留下“变化量”，所以更灵敏。表 2.11 中前后工资的相关系数高达 0.837，正说明数据是成对相关的。</div>
+  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Compare Means</span><span>Paired-Samples T Test</span></div>
+    把“工资水平”和“初始工资水平”分别选入 Variable1 和 Variable2。输出三张表：配对统计量、配对相关系数、配对检验。</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="三种 t 检验怎么选">
+  <div class="kicker">§6 · 前提条件与选型</div>
+  <h2>三种 t 检验怎么选？</h2>
+  <table class="plan-table">
+    <thead><tr><th>方法</th><th>数据长什么样</th><th>原假设 H₀</th><th>前提</th></tr></thead>
+    <tbody>
+      <tr><td><b>单样本</b></td><td>一组数 + 一个已知标准值</td><td>μ = μ₀</td><td>数据近似正态</td></tr>
+      <tr><td><b>独立样本</b></td><td>两组<b>不同的人</b>，一个分组变量 + 一个数值变量</td><td>μ₁ = μ₂</td><td>两组各自近似正态；看 Levene 决定读哪行</td></tr>
+      <tr><td><b>配对样本</b></td><td><b>同一批对象</b>的两次测量（前后、左右、夫妻…）</td><td>差值均值 = 0</td><td>差值近似正态</td></tr>
+    </tbody>
+  </table>
+  <div id="sortGame" style="margin-top:14px"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L2E1" data-nav="p 值的含义">
+    <h3><span class="tag">E1</span>p 值的含义</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L2E2" data-nav="读哪一行？">
+    <h3><span class="tag">E2</span>读哪一行？（随机生成的数据）</h3>
+    <p>下面是一份随机生成的独立样本 t 检验结果。先判断该读哪一行，再给出结论。点“换一份”可以反复练。</p>
+    <div id="e2Table"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L2E3" data-nav="判断对错">
+    <h3><span class="tag">E3</span>判断对错</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L2E4" data-nav="手算 t 值">
+    <h3><span class="tag">E4</span>手算一次 t 值（只此一次！）</h3>
+    <p>某班 16 名同学的平均睡眠时间 x̄ = 6.5 小时，标准差 S = 1.2 小时。检验平均睡眠是否等于 7 小时。t = (x̄ − μ₀) / (S/√n) = ？（保留两位小数）</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L2E5" data-nav="写出结论">
+    <h3><span class="tag">E5</span>用一句话写结论</h3>
+    <p>配对样本检验结果：Mean = 20.977，t = 6.397，df = 19，Sig.(2-tailed) = .000。哪一句结论最规范？</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson3.html" style="color:inherit">第 3 课：单因子方差分析 →</a></h2>
+  <p>如果要比较的不是 2 组而是 3 组、4 组呢？两两做 t 检验会让“冤案率”飙升。下一课用一个可以拖动的“组间 vs 组内”实验，看懂 F 检验。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson2.js"></script>
+</body>
+</html>

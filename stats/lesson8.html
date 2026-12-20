@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 课 · 回归诊断 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="8" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L8</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 8 课</div>
+  <h1>回归诊断：三个排雷口诀</h1>
+  <p>回归方程跑出来了，R² 也挺高——先别急着写结论！最小二乘法有几条“默认前提”，一旦被打破，系数、标准误、p 值都可能骗人。
+     这一课只记三句口诀：<b>共线看 VIF（&gt; 10 要警惕）</b>、<b>异方差看残差图是不是喇叭口</b>、<b>自相关看 DW 是否接近 2</b>。每一条都配一个可以拉动的实验，再加上教材例题的真实 SPSS 输出。</p>
+  <div class="meta"><span class="pill day">📅 Day 11（Day 15 周五上机）</span><span class="pill src">📖 第 6 章 6.5 回归常见问题 p.127–140</span><span class="pill">⏱ 约 2 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="给回归做体检">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>给回归方程做一次“体检”</h2>
+  <p>普通最小二乘（OLS）就像一台精密天平，它默认：① 自变量之间<b>不要</b>高度相关；② 误差的波动幅度处处<b>一样大</b>；③ 前后误差<b>互不影响</b>。
+    下面这台“体检仪”有三盏指示灯。点不同的“病例”，看看哪盏灯会变红，残差图又长什么样。</p>
+  <div class="toolbar" id="ovBtns">
+    <button class="btn sel" data-case="ok">健康模型</button>
+    <button class="btn" data-case="col">病例 A</button>
+    <button class="btn" data-case="het">病例 B</button>
+    <button class="btn" data-case="ac">病例 C</button>
+    <button class="btn ghost" id="ovNew">换一批数据 🎲</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 480px"><div class="stage"><svg id="ovPlot"></svg></div>
+      <p class="muted" style="font-size:13px;margin:4px 0">横轴：标准化预测值 ZPRED；纵轴：标准化残差 ZRESID（SPSS 最常用的残差图）</p></div>
+    <div class="col"><div id="ovLights"></div><div class="msg" id="ovOut"></div></div>
+  </div>
+  <div class="def"><b>三个排雷口诀：</b>① <b>多重共线性</b> → 看系数表里的 <b>VIF</b>，≥ 10 严重；② <b>异方差</b> → 看 ZRESID–ZPRED 残差图，<b>喇叭口</b>就有问题；③ <b>自相关</b> → 看模型汇总表里的 <b>Durbin-Watson</b>，接近 2 才放心。</div>
+  <div class="note"><b>为什么要关心？</b>这三种“病”通常<b>不会</b>让系数整体跑偏太多，但会让<b>标准误算错</b>——于是 t 值、p 值、置信区间统统不可信，可能把不显著的变量“误判为显著”（教材 p.128、p.133）。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="共线性：VIF 飙升">
+  <div class="kicker">§2 · 口诀① 多重共线性</div>
+  <h2>两个自变量“长得太像”，系数就会乱跳</h2>
+  <p>真实模型是 <b>y = 10 + 2·x₁ + 2·x₂ + 误差</b>（两个真系数都是 +2）。拖动滑块让 x₁ 和 x₂ 越来越相关，然后点“重复抽样 40 次”，看看 40 次估计出来的 b₁、b₂ 散成什么样。</p>
+  <div class="toolbar">
+    <label class="ctl">x₁ 与 x₂ 的相关程度 ρ <input type="range" id="colRho" min="0" max="0.995" step="0.005" value="0.3"><b id="colRhoV"></b></label>
+    <button class="btn primary" id="colMany">重复抽样 40 次 ⚡</button>
+    <button class="btn" id="colOne">换一批样本</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 330px"><div class="stage"><svg id="colXY"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">本次样本：x₁ 对 x₂ 的散点</p></div>
+    <div class="col" style="flex:0 1 430px"><div class="stage"><svg id="colB"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">每个点 = 一次抽样估计的 (b₁, b₂)；★ = 真值 (2, 2)；红框外 = 符号翻成负的</p></div>
+  </div>
+  <div id="colTable"></div>
+  <div class="msg" id="colExp"></div>
+  <div class="msg" id="colOut"></div>
+  <div class="def"><b>VIF（方差膨胀因子）</b> = 1 / (1 − R²ⱼ)，其中 R²ⱼ 是“拿第 j 个自变量去对其他自变量做回归”的 R²。<b>Tolerance（容差）</b> = 1 / VIF。
+    只有两个自变量时 R²ⱼ 就是 r²，所以 r = 0.95 → VIF ≈ 10.3。经验门槛：<b>VIF ≥ 10（容差 ≤ 0.1）为严重共线</b>（教材 p.139）。</div>
+  <div class="warnbox"><b>共线性的三个典型症状：</b>① 整个方程 F 检验高度显著、R² 很高，但单个系数却都不显著；② 系数的<b>符号</b>和常识相反；③ 删掉/加入一个变量，其他系数大幅变化。看到这些，第一时间去查 VIF。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="例 6.14 数学家工资">
+  <div class="kicker">§3 · 教材例 6.14（数据：例 5.1）</div>
+  <h2>真实案例：24 位数学家的年工资</h2>
+  <p>因变量：年工资额 y；自变量：研究成果质量 x₁、工作时间 x₂、获得资助指标 x₃。三个变量一起 Enter 进入方程，“资助额”的系数居然是<b>负的</b>——难道拿资助越多工资越低？
+    勾选/取消下面的自变量，SPSS 系数表会实时重算。<b>点击黄色格子</b>看解释。</p>
+  <div class="toolbar" id="mathVars">
+    <label class="ctl"><input type="checkbox" value="0" checked> x₁ 研究成果</label>
+    <label class="ctl"><input type="checkbox" value="1" checked> x₂ 工作时间</label>
+    <label class="ctl"><input type="checkbox" value="2" checked> x₃ 资助额</label>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 300px"><div class="stage"><svg id="mathXY"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">x₁（研究成果）对 x₃（资助额）：几乎一条直线</p></div>
+    <div class="col"><div id="mathTable"></div><div class="msg" id="mathExp"></div></div>
+  </div>
+  <div class="msg" id="mathOut"></div>
+  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Linear 线性</span><span>Statistics… 统计</span><span>☑ Collinearity diagnostics 共线性诊断</span></div>
+    勾选后，Coefficients 表最右边会多出 <b>Tolerance</b> 和 <b>VIF</b> 两列（另有一张 Collinearity Diagnostics 表，看特征值与条件指数，初学可先略过）。</div>
+  <div class="tip"><b>SPSS 处理思路（教材 p.139–140）：</b>① <b>剔除</b>不重要或重复的变量（本例两者 r = 0.992，留一个即可）；② 用<b>逐步回归</b>（Method 选 Stepwise）让软件自动挑变量；③ 把高度相关的变量<b>合成</b>一个综合指标（如第 11 课的主成分）；④ 增大样本量。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="异方差：喇叭口">
+  <div class="kicker">§4 · 口诀② 异方差</div>
+  <h2>残差图从“均匀带”变成“喇叭口”</h2>
+  <p>例 6.10 的道理：低收入家庭只买必需品，消费差别小；高收入家庭可选的多，消费差别大——误差的波动随 x 增大而变大，这就是<b>异方差</b>。
+    拖动滑块，看残差图怎样从一条<b>均匀的带子</b>张开成<b>喇叭口</b>。</p>
+  <div class="toolbar">
+    <button class="btn sel" id="hetSim">模拟数据</button>
+    <button class="btn" id="hetBook">教材例 6.12（31 地区城镇居民消费）</button>
+    <label class="ctl" id="hetCtl">喇叭张开程度 <input type="range" id="hetG" min="0" max="3" step="0.05" value="0"><b id="hetGV"></b></label>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="hetPlot"></svg></div></div>
+    <div class="col"><div id="hetTable"></div><div class="msg" id="hetExp"></div><div class="msg" id="hetOut"></div></div>
+  </div>
+  <div class="def"><b>怎么诊断：</b>① <b>看图</b>（最常用）：残差点应该像一条宽度不变的带子随机散布在 0 线两侧；一头窄一头宽（喇叭口）就是异方差。
+    ② <b>怀特（White）检验</b>：用残差平方 e² 对 x、x² 等做辅助回归，nR² 服从 χ²，p &lt; 0.05 说明存在异方差（教材式 6.73–6.74）。</div>
+  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Regression</span><span>Linear</span><span>Plots… 图</span><span>Y: *ZRESID　X: *ZPRED</span></div>
+    输出的散点图就是上面这张。<b>处理思路：</b>① <b>加权最小二乘 WLS</b>：<span class="m">Analyze → Regression → Weight Estimation</span>，让波动大的观测权重小（例 6.12 加权后 R² 从 0.931 升到 0.998）；② 对 y 取<b>对数</b>等变换，常能把喇叭口“收拢”；③ 使用稳健标准误（SPSS 的 GLM 里可选，初学了解即可）。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="自相关：DW≈2">
+  <div class="kicker">§5 · 口诀③ 自相关</div>
+  <h2>前后误差“手拉手”：DW 从 2 走向 0 或 4</h2>
+  <p>时间序列数据（逐年 GDP、逐月销量……）里，今年的误差常常和去年的误差相关，这叫<b>自相关</b>。拖动自相关系数 ρ，观察残差折线和 DW 值。</p>
+  <div class="toolbar">
+    <button class="btn sel" id="acSim">模拟数据（n = 40）</button>
+    <button class="btn" id="acBook">教材例 6.13（进口 vs GDP）</button>
+    <button class="btn" id="acFix">例 6.13 德宾两步法修正后</button>
+    <label class="ctl" id="acCtl">误差自相关系数 ρ <input type="range" id="acRho" min="-0.95" max="0.95" step="0.05" value="0"><b id="acRhoV"></b></label>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 480px"><div class="stage"><svg id="acLine"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">残差 eₜ 随时间变化（蓝 = 正，红 = 负）</p></div>
+    <div class="col" style="flex:0 1 280px"><div class="stage"><svg id="acLag"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">eₜ 对 eₜ₋₁ 的散点</p></div>
+  </div>
+  <div class="stage" style="margin-top:10px"><svg id="acGauge"></svg></div>
+  <div class="msg" id="acOut"></div>
+  <div class="def"><b>DW 统计量</b> ≈ 2(1 − ρ̂)：ρ̂ = 0 → DW = 2（无自相关）；ρ̂ → 1 → DW → 0（正自相关）；ρ̂ → −1 → DW → 4（负自相关）。
+    严格判断要查 DW 表得到下限 d<sub>L</sub> 和上限 d<sub>U</sub>（上面色条）：DW &lt; d<sub>L</sub> 正自相关；d<sub>U</sub> &lt; DW &lt; 4 − d<sub>U</sub> 无自相关；落在 d<sub>L</sub>～d<sub>U</sub> 之间“无法判定”。</div>
+  <div class="row">
+    <div class="col tip"><b>看图口诀：</b>残差折线<b>一长段一长段</b>同号 → 正自相关；<b>锯齿状</b>频繁变号 → 负自相关。eₜ–eₜ₋₁ 散点大多落在 Ⅰ、Ⅲ 象限 → 正自相关。</div>
+    <div class="col note"><b>处理思路：</b>先想想是不是<b>漏了重要变量</b>或函数形式错了；再用<b>广义差分</b>（如德宾两步法：先估计 ρ̂，再对 yₜ − ρ̂yₜ₋₁、xₜ − ρ̂xₜ₋₁ 做回归）。截面数据（不同地区/不同人）一般不必看 DW。</div>
+  </div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="SPSS 一次勾齐">
+  <div class="kicker">§6 · SPSS 怎么点 & 诊断看哪里</div>
+  <h2>一次回归，三项诊断全部勾齐</h2>
+  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Regression</span><span>Linear</span></div>
+    ① <b>Statistics…</b> 勾 <b>Collinearity diagnostics</b>（共线性）和 <b>Durbin-Watson</b>（自相关）；② <b>Plots…</b> 把 <b>*ZRESID</b> 放 Y、<b>*ZPRED</b> 放 X（异方差）；③ OK。
+    下面是教材例 6.13（进口 m 对 GDP，1996–2014）的 Model Summary，<b>点黄色格子</b>看该读什么。</div>
+  <div id="dwTable"></div>
+  <div class="msg" id="dwExp"></div>
+  <table class="plan-table" style="margin-top:12px">
+    <thead><tr><th>问题</th><th>诊断看哪里</th><th>判断门槛</th><th>SPSS 处理思路</th></tr></thead>
+    <tbody>
+      <tr><td><b>多重共线性</b></td><td>Coefficients 表最右两列</td><td>VIF ≥ 10（Tolerance ≤ 0.1）严重</td><td>剔除变量 / Stepwise 逐步回归 / 主成分合成</td></tr>
+      <tr><td><b>异方差</b></td><td>ZRESID–ZPRED 残差散点图</td><td>喇叭口、扇形 → 有问题</td><td>Weight Estimation 加权最小二乘 / 对 y 取对数</td></tr>
+      <tr><td><b>自相关</b></td><td>Model Summary 表的 Durbin-Watson</td><td>接近 2 无自相关；明显偏向 0 或 4 有问题</td><td>补漏掉的变量 / 广义差分（德宾两步法）</td></tr>
+    </tbody>
+  </table>
+  <h3 style="margin-top:16px">诊断小游戏：症状 → 哪种问题？</h3>
+  <div id="sortGame"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L8E1" data-nav="三个口诀">
+    <h3><span class="tag">E1</span>三个口诀对对碰</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L8E2" data-nav="读诊断输出">
+    <h3><span class="tag">E2</span>读一份诊断输出（随机生成）</h3>
+    <p>下面是一次三元回归的 SPSS 输出（时间序列数据，n = 50）。判断它有没有共线性和自相关问题。点“换一份”可以反复练。</p>
+    <div id="e2Table"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L8E3" data-nav="认残差图">
+    <h3><span class="tag">E3</span>认一认残差图</h3>
+    <p>下面四张 ZRESID–ZPRED 残差图中，哪一张是典型的“喇叭口”异方差？</p>
+    <div class="row" id="e3Plots"></div>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L8E4" data-nav="算一个 VIF">
+    <h3><span class="tag">E4</span>算一个 VIF</h3>
+    <p>把“广告费”对方程中其余自变量做回归，得到 R² = 0.92。广告费的 VIF = ？（保留一位小数）</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L8E5" data-nav="判断对错">
+    <h3><span class="tag">E5</span>判断对错</h3>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson9.html" style="color:inherit">第 9 课：聚类分析 →</a></h2>
+  <p>从“预测 y”转到“给样本分组”：没有任何标签，怎样让数据自己“物以类聚”？下一课你可以亲手点出数据点，看系统聚类一步步合并、树状图一节节长高。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson8.js"></script>
+</body>
+</html>

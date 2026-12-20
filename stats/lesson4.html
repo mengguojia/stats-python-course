@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课 · 多因子方差分析与协方差分析 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="4" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L4</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第一部分 · 第 4 课</div>
+  <h1>多因子方差分析与协方差分析</h1>
+  <p>超市销售额不只看“竞争者数量”，还要看“开在商业区、居民区还是写字楼”——当两个因素同时起作用时，它们还可能<b>互相配合</b>（交互作用）。
+    另外，如果遇到人为控制不了的连续干扰因素（比如员工入职时的初始工资），就需要用<b>协方差分析</b>“拉平起跑线”。</p>
+  <div class="meta"><span class="pill day">📅 Day 7（Day 10 周五上机）</span><span class="pill src">📖 第 3 章 3.3–3.4 p.38–57</span><span class="pill">⏱ 约 2 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="主效应与交互作用">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>一次看两个因素：什么是主效应，什么是交互作用？</h2>
+  <p>双因子方差分析同时考察因子 A 和因子 B 对结果 y 的影响，能拆出三件事：
+    <b>A 的主效应</b>（单看 A 的影响）、<b>B 的主效应</b>（单看 B 的影响），以及最容易被漏掉的<b>交互作用 A × B</b>（A 的效果是否取决于 B 处于什么水平）。
+    切换下面两张教材原表（表 3.6 与表 3.7），看懂“平行 vs 交叉”。</p>
+  <div class="toolbar">
+    <button class="btn sel" id="ixEx1">教材表 3.6：无交互作用（折线平行）</button>
+    <button class="btn" id="ixEx2">教材表 3.7：有交互作用（折线交叉）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 420px"><div class="stage"><svg id="ixDemoPlot"></svg></div></div>
+    <div class="col">
+      <div id="ixDemoTable"></div>
+      <div class="msg info" id="ixDemoMsg"></div>
+    </div>
+  </div>
+  <div class="def"><b>一句话看图口诀：</b>画交互折线图时，两条线<b>大致平行 → 无交互作用</b>；两条线<b>明显不平行甚至交叉 → 有交互作用</b>（说明两个因素要“搭配”着看）。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="交互作用实验室">
+  <div class="kicker">§2 · 核心思想</div>
+  <h2>交互作用实验室：拖动各格均值，看 F 值实时变化</h2>
+  <p>下面是一个 2 × 2 均衡设计（每格 6 个观测值），由浏览器用 <code>St.anova2</code> 实时计算双因子方差分析表。
+    拖动四个格子的均值滑块，或点击预设场景，观察主效应与交互项的 <b>F 值和 Sig.</b> 如何响应。</p>
+  <div class="toolbar">
+    <button class="btn small" id="labP1">仅 A 主效应（平行）</button>
+    <button class="btn small" id="labP2">A、B 均有主效应，无交互</button>
+    <button class="btn small" id="labP3">纯交叉交互（主效应≈0！）</button>
+    <button class="btn small" id="labP4">协同增强交互（不交叉但不平行）</button>
+  </div>
+  <div class="toolbar">
+    <label class="ctl">A₁B₁ <input type="range" id="c00" min="10" max="90" step="1" value="30"><b id="c00V"></b></label>
+    <label class="ctl">A₁B₂ <input type="range" id="c01" min="10" max="90" step="1" value="50"><b id="c01V"></b></label>
+    <label class="ctl">A₂B₁ <input type="range" id="c10" min="10" max="90" step="1" value="55"><b id="c10V"></b></label>
+    <label class="ctl">A₂B₂ <input type="range" id="c11" min="10" max="90" step="1" value="75"><b id="c11V"></b></label>
+    <label class="ctl">组内噪音 σ <input type="range" id="cSd" min="2" max="20" step="1" value="6"><b id="cSdV"></b></label>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 400px"><div class="stage"><svg id="labPlot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">蓝线 = A₁，红线 = A₂；淡色圆点 = 每格 6 个样本</p></div>
+    <div class="col">
+      <div id="labTable"></div>
+      <div class="msg" id="labOut"></div>
+    </div>
+  </div>
+  <div class="warnbox"><b>经典陷阱（点“纯交叉交互”试一试）：</b>当两条线呈 X 形交叉时，A 和 B 的主效应可能都<b>不显著</b>（正负一平均互相抵消了！），但 <b>A × B 交互作用极显著</b>。所以读双因子方差分析表，<b>一定要先看交互项 A × B 的 Sig.</b>！</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="双因子表（例 3.3）">
+  <div class="kicker">§3 · 教材例 3.3（表 3.15 &amp; 表 3.23）</div>
+  <h2>读懂 SPSS 双因子结果表：竞争者数量 × 超市位置</h2>
+  <p>教材例 3.3 把例 3.1 扩展为双因子：<b>位置</b>（商业区、居民区、写字楼）× <b>竞争者数量</b>（0 个、1 个、2 个、3 个以上），每格抽 3 家超市，共 36 家。
+    可以切换横轴视角观察折线图，并<b>点击表格里的黄色格子</b>读懂 SPSS 输出。</p>
+  <div class="toolbar">
+    <button class="btn sel" id="ex33X1">横轴 = 竞争者数量（3 条位置折线）</button>
+    <button class="btn" id="ex33X2">横轴 = 超市位置（4 条竞争者折线）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 440px"><div class="stage"><svg id="ex33Plot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">各格均值（与教材表 3.26 边际均值完全一致）</p></div>
+    <div class="col">
+      <div id="ex33Table"></div>
+      <div class="msg" id="ex33Exp"></div>
+    </div>
+  </div>
+  <div class="note"><b>交互显著后怎么找最优组合？</b>表中 <code>竞争者 * 地区</code> 的 Sig. = .017 &lt; 0.05，说明竞争者的影响在不同位置不一样（商业区和居民区在“2 个竞争者”时大涨，写字楼几乎没涨）。此时不能只看各自边际均值，要直接看组合格子的边际均值：<b>商业区 + 2 个竞争者（均值 526.7）</b>销售额最高！</div>
+  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>General Linear Model 一般线性模型</span><span>Univariate 单变量</span></div>
+    将“销售额”放入 <b>Dependent Variable</b>，“竞争者”与“地区”放入 <b>Fixed Factor(s)</b>；Model 默认 <i>Full factorial</i>（同时算主效应 + 交互作用）；点 <b>Plots</b> 把两因子分别选入 Horizontal Axis 与 Separate Lines 可画出交互折线图；若只有每格 1 个数（如教材例 3.2），则无法估计交互项，需在 Model 里选 Custom → Main effects。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="协方差分析（例 3.4）">
+  <div class="kicker">§4 · 协方差分析（教材例 3.4，懂思想即可）</div>
+  <h2>协方差分析：先把“干扰因素”拉平，再比较组间差异</h2>
+  <p>教材例 3.4：抽取 24 名员工，比较 3 个工作类别（<b>职员、保管员、经理</b>）目前的工资水平。
+    但经理们入职时的<b>初始工资（salbegin）</b>本来就比职员和保管员高得多！如果不控制初始工资，就分不清“目前工资高”究竟是因为岗位不同，还是因为起薪本来就高。
+    切换下方两种分析模式，直观感受协方差分析（ANCOVA）如何用回归线把大家拉到<b>同一起跑线</b>（初始工资总均值 22.2 千美元）再比较。</p>
+  <div class="toolbar">
+    <button class="btn" id="ancRaw">不控制初始工资（普通单因子 ANOVA）</button>
+    <button class="btn sel" id="ancAdj">控制初始工资（协方差分析 ANCOVA）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 440px"><div class="stage"><svg id="ancPlot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">横轴 = 初始工资（协变量），纵轴 = 目前工资；方块 = 组均值（原始或调整后）</p></div>
+    <div class="col">
+      <div id="ancTable"></div>
+      <div class="msg" id="ancExp"></div>
+      <div class="msg info" id="ancOut"></div>
+    </div>
+  </div>
+  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>General Linear Model 一般线性模型</span><span>Univariate 单变量</span></div>
+    和双因子 ANOVA 进同一个对话框！把“目前工资”放入 <b>Dependent Variable</b>，“工作类别”放入 <b>Fixed Factor(s)</b>，再把连续干扰变量“初始工资”放入 <b>Covariate(s)（协变量）</b>框，点 OK。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="t 检验 vs 方差分析">
+  <div class="kicker">§5 · 总结对比</div>
+  <h2>一张表分清：t 检验 vs 方差分析</h2>
+  <table class="plan-table">
+    <thead>
+      <tr><th>方法</th><th>比较几组</th><th>自变量 / 干扰因素</th><th>核心统计量</th><th>SPSS 菜单</th><th>显著后要不要事后比较？</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>独立 / 配对 t 检验</b></td><td>2 组</td><td>1 个二分类分组变量（或同一批人前后测）</td><td>t 值（2 组时 F = t²）</td><td>Compare Means → T Test</td><td>不需要（只有 2 组，直接看均值谁大）</td></tr>
+      <tr><td><b>单因子 ANOVA</b></td><td>≥ 3 组</td><td>1 个分类因子</td><td>F 值（MSB / MSW）</td><td>Compare Means → One-Way ANOVA</td><td><b>需要</b>（LSD / Bonferroni / Tukey）</td></tr>
+      <tr><td><b>双因子 ANOVA</b></td><td>r × s 格</td><td>2 个分类因子（可看交互 A × B）</td><td>F<sub>A</sub>、F<sub>B</sub>、F<sub>A×B</sub></td><td>General Linear Model → Univariate</td><td>交互显著看组合均值；不显著看主效应事后比较</td></tr>
+      <tr><td><b>协方差分析 ANCOVA</b></td><td>≥ 2 组</td><td>分类因子 + <b>连续协变量</b>（控制干扰）</td><td>调整后 F 值（协变量 &amp; 因子）</td><td>GLM → Univariate（填入 Covariate）</td><td>因子显著时可比较调整后边际均值</td></tr>
+    </tbody>
+  </table>
+  <div id="sortGame" style="margin-top:14px"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L4E1" data-nav="看折线判交互">
+    <h3><span class="tag">E1</span>看懂交互折线图</h3>
+    <p>某电商测试“弹窗样式（A₁ 简约 / A₂ 醒目）”和“访问时段（B₁ 白天 / B₂ 夜间）”对点击率的影响，得到下面这张交互折线图。哪种解读最准确？</p>
+    <div class="stage" style="max-width:420px"><svg id="e1Plot"></svg></div>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L4E2" data-nav="读双因子 ANOVA 表">
+    <h3><span class="tag">E2</span>读懂双因子方差分析表（随机生成）</h3>
+    <p>下面是一份随机生成的 2 × 2 双因子方差分析结果（Tests of Between-Subjects Effects）。先看交互作用，再看主效应。点“换一份”可反复练习。</p>
+    <div id="e2Table"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L4E3" data-nav="判断对错">
+    <h3><span class="tag">E3</span>判断对错</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L4E4" data-nav="选对分析方法">
+    <h3><span class="tag">E4</span>场景选型：该用哪种方法？</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L4E5" data-nav="协方差分析解读">
+    <h3><span class="tag">E5</span>读懂协方差分析表（对应周五 SPSS 上机）</h3>
+    <p>教材例 3.4 的 SPSS 协方差分析表显示：<code>salbegin</code>（初始工资）：F = 43.465，Sig. = .000；<code>jobcat</code>（工作类别）：F = 9.909，Sig. = .001；R² = 0.918。哪一句解读最准确？</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson5.html" style="color:inherit">第 5 课：相关分析 →</a></h2>
+  <p>方差分析的自变量是“分类变量”（组别）。如果两个变量都是<b>连续数值</b>（比如学习时长和考试分数），怎么衡量它们有没有关系？下一课进入第二部分：相关与回归！</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson4.js"></script>
+</body>
+</html>

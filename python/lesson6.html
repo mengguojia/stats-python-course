@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 课 · 字符串与文件 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>
+  .cells { display: flex; flex-wrap: wrap; gap: 3px; font-family: var(--mono); }
+  .cells span { min-width: 26px; height: 34px; line-height: 34px; text-align: center; border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 6px; font-weight: 700; padding: 0 4px; }
+  .cells span.sp { color: #b8b3a5; border-style: dashed; }
+  .cells span.nl { color: var(--pink); }
+  .lst { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--mono); }
+  .lst .it { padding: 3px 9px; border: 1.5px solid var(--gold); background: var(--gold-soft); border-radius: 8px; white-space: pre; }
+  .stg { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
+  .stg .ex-code { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 230px; }
+  .mbtn { display: inline-flex; align-items: center; gap: 2px; border: 1.5px solid var(--line); border-radius: 10px; padding: 2px 4px 2px 8px; background: #fff; font-family: var(--mono); font-size: 14px; }
+  .mbtn input { width: 46px; font-family: var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 1px 4px; }
+  .mbtn button { margin-left: 4px; }
+  .specpart { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 8px; font-size: 13px; }
+  .filebox { font-family: var(--mono); white-space: pre; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 90px; }
+  .filebox .cur { background: var(--gold-soft); outline: 2px solid var(--gold); border-radius: 4px; }
+  .vars td { font-family: var(--mono); }
+</style>
+</head>
+<body data-course="python" data-lesson="6" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L6</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 6 课</div>
+  <h1>字符串与文件：处理文字，读写文本</h1>
+  <p>数据分析的第一步，往往是对付一堆“文字”：表格里的姓名带着多余空格、一行数据用逗号连在一起、结果要整整齐齐地打印或存进文件……
+     这一课学会四件事：<b>下标与切片</b>取出想要的那几个字、<b>字符串方法</b>清洗文字、<b>f-string</b> 排版数字、<b>with open</b> 读写文件。</p>
+  <div class="meta"><span class="pill day">📅 Day 8</span><span class="pill src">📖 讲义 04 文本处理（精简核心：略 % 格式化与密码服务）</span><span class="pill">⏱ 约 2 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="下标尺与切片">
+  <div class="kicker">§1 · 子字符串</div>
+  <h2>下标尺：正着数从 0 开始，倒着数从 −1 开始</h2>
+  <p>字符串是一串<b>有顺序</b>的字符（讲义：Python 没有单独的“字符”类型，一个字也是字符串；<b>中文、英文都按 1 个字符计</b>）。
+    每个字符都有两个门牌号：<b>正向下标</b> 0, 1, 2, …, n−1，以及<b>反向下标</b> −1, −2, …, −n。拖动下面的滑块，看 <code>s[start:stop:step]</code> 选中了哪些字（橙色数字是“被取出的先后顺序”）。</p>
+  <div class="toolbar">
+    <label class="ctl">s = <input class="txt" id="slS" value="Python程序设计" style="width:200px"></label>
+    <span class="muted" id="slLen"></span>
+  </div>
+  <div class="toolbar">
+    <label class="ctl">start <input type="range" id="slA"> <b id="slAv"></b> <label><input type="checkbox" id="slAo"> 留空</label></label>
+    <label class="ctl">stop <input type="range" id="slB"> <b id="slBv"></b> <label><input type="checkbox" id="slBo"> 留空</label></label>
+    <label class="ctl">step <input type="range" id="slC" min="-3" max="3" value="1"> <b id="slCv"></b></label>
+  </div>
+  <div class="stage"><svg id="slSvg" width="760" height="190" viewBox="0 0 760 190"></svg></div>
+  <div class="msg info" id="slMsg"></div>
+  <div class="toolbar" id="slPresets"><span class="muted" style="font-size:14px">讲义里的例子：</span></div>
+  <div class="row">
+    <div class="col def"><b>切片规则：</b><code>s[m:n]</code> 取下标 m 到 n 的子串，<b>包含 m、不包含 n</b>（“含头不含尾”），所以长度 = n − m。
+      省略 m 表示从头开始，省略 n 表示一直到尾；<code>s[:]</code> 是整个字符串。正负下标可以混用。</div>
+    <div class="col note"><b>step 步长：</b><code>s[::2]</code> 隔一个取一个；<b>step 为负数时倒着走</b>，<code>s[::-1]</code> 把字符串反转。
+      切片永远不会越界报错，取不到就得到空串 <code>''</code>；但单个下标 <code>s[20]</code> 越界会 <code>IndexError</code>。</div>
+  </div>
+  <div id="r1"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="拼接、查找与有常">
+  <div class="kicker">§2 · 字符串操作符</div>
+  <h2>加号拼接、乘号重复、in 查找——字符串是“有常”的</h2>
+  <p>讲义的三个操作符：<code>x + y</code> 拼接（不会自动加空格）、<code>x * 3</code> 重复、<code>x in y</code> 判断 x 是否是 y 的子串。再配上三个查找工具：
+    <code>y.find(x)</code>（第一次出现的下标，找不到返回 −1）、<code>y.count(x)</code>（出现次数）、<code>len(y)</code>（长度）。改一改下面两个框试试。</p>
+  <div class="toolbar">
+    <label class="ctl">y = <input class="txt" id="fdY" value="Fall leaves as soon as leaves fall." style="width:330px"></label>
+    <label class="ctl">x = <input class="txt" id="fdX" value="leaves" style="width:110px"></label>
+  </div>
+  <div class="stage"><div class="cells" id="fdCells"></div></div>
+  <div id="fdTable"></div>
+  <div class="warnbox"><b>字符串是有常（不可变）对象：</b><code>s[0] = "p"</code> 会报 <code>TypeError: 'str' object does not support item assignment</code>。
+    所有字符串方法（下一节）都<b>不改原字符串，而是返回一个新字符串</b>，所以一定要接住结果：<code>s = s.strip()</code>，光写 <code>s.strip()</code> 等于白干。</div>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="方法演示台">
+  <div class="kicker">§3 · 字符串方法</div>
+  <h2>方法演示台：strip / split / replace / join 串成流水线</h2>
+  <p>真实数据常常长这样：<code>"  张三, 85 ,女,  北京 "</code>。下面是一条“清洗流水线”：每点一个按钮，就对<b>当前结果</b>再调用一次方法，左边同步写出等价的 Python 表达式。
+    <span class="muted">（灰点 · 代表空格；黄色小块表示列表里的元素。）</span></p>
+  <div class="toolbar">
+    <label class="ctl">原始字符串 s = <input class="txt" id="plS" value="  张三, 85 ,女,  北京 " style="width:260px"></label>
+    <button class="btn ghost small" id="plUndo">撤销一步</button><button class="btn ghost small" id="plReset">重来</button>
+  </div>
+  <div class="toolbar" id="plBtns"></div>
+  <div class="stage" id="plStages"></div>
+  <div class="row">
+    <div class="col def"><b>四个最常用的方法：</b><br>
+      <code>s.strip()</code> 去掉两头空白（<code>lstrip/rstrip</code> 只去左/右）；<br>
+      <code>s.split(",")</code> 按逗号切成<b>列表</b>；不给参数时按任意空白切，并自动丢掉空串；<br>
+      <code>s.replace("旧", "新")</code> 全部替换；<br>
+      <code>"-".join(列表)</code> 用 "-" 把列表里的字符串粘起来——注意 join 是<b>分隔符</b>的方法。</div>
+    <div class="col tip"><b>读 CSV 一行的标准姿势：</b><code>line.strip().split(",")</code>——先去掉行尾的换行符，再按逗号切开。第 7 课的 csv 模块会帮你自动做这件事。</div>
+  </div>
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="f-string 实验台">
+  <div class="kicker">§4 · 字符串格式化</div>
+  <h2>f-string 实验台：保留几位小数、占多宽、千分位</h2>
+  <p>在字符串前加 <code>f</code>，花括号里放变量，冒号后面写“格式说明”：<code>f"{x:格式}"</code>。格式说明的完整顺序是
+    <code>[填充][对齐][符号][0][宽度][,][.精度][类型]</code>，每一部分都可以省略。选一个值、点一个格式（或自己写），看结果占了几个格子。</p>
+  <div class="toolbar">
+    <label class="ctl">x = <select class="txt" id="fsVal"></select></label>
+    <label class="ctl">或自己输入 <input class="txt" id="fsCustom" placeholder="如 3.14159" style="width:120px"></label>
+  </div>
+  <div class="toolbar" id="fsPresets"></div>
+  <div class="toolbar"><label class="ctl">格式说明 <input class="txt" id="fsSpec" value=".2f" style="width:120px;font-family:var(--mono)"></label></div>
+  <div class="stage">
+    <div style="font-family:var(--mono);font-size:17px;margin-bottom:8px" id="fsCode"></div>
+    <div class="cells" id="fsCells"></div>
+    <div id="fsParts" style="margin-top:8px"></div>
+  </div>
+  <div class="msg" id="fsMsg"></div>
+  <div class="row">
+    <div class="col def"><b>三个必会：</b><br><code>:.2f</code> 保留 2 位小数（四舍五入）；<br><code>:>8</code> 右对齐、占 8 格（<code>&lt;</code> 左对齐，<code>^</code> 居中）；<br><code>:,</code> 加千分位逗号，<code>:,.2f</code> 两者合用。</div>
+    <div class="col note"><b>还有两个常用：</b><code>:.1%</code> 把 0.8567 显示成 <code>85.7%</code>；<code>:08.2f</code> 不够宽时前面补 0。
+      数字默认右对齐，字符串默认左对齐。</div>
+  </div>
+  <div class="warnbox">对齐时中文字符在屏幕上约占两个英文字符宽，所以含中文的列会看起来“歪”一点——这不是代码错了，宽度是按<b>字符个数</b>算的。</div>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="with open 读文件">
+  <div class="kicker">§5 · 文件（上）</div>
+  <h2>with open 读文件：一行一行地处理</h2>
+  <p>本页已经为你准备好一个虚拟文件 <code>scores.txt</code>（每行“姓名 分数”）。读文件三步：<b>打开 → 读 → 关闭</b>。
+    用 <code>with open(...) as f:</code> 写法时，离开缩进块就<b>自动关闭</b>文件，不会忘。逐步执行下面的程序，盯住每一行末尾那个看不见的 <code>\n</code>。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 420px">
+      <pre class="code" id="rdCode"></pre>
+      <div class="toolbar"><button class="btn primary" id="rdNext">执行下一步 ▶</button><button class="btn ghost" id="rdReset">重来</button></div>
+    </div>
+    <div class="col">
+      <div class="muted" style="font-size:13px">文件 scores.txt 的内容（↵ 表示换行符 \n）</div>
+      <div class="filebox" id="rdFile"></div>
+      <div id="rdVars" style="margin-top:8px"></div>
+      <div class="msg info" id="rdMsg"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col def"><b>三种读法：</b><code>f.read()</code> 一次读成一个大字符串；<code>f.readlines()</code> 读成“每行一个元素”的列表；
+      <code>for line in f:</code> 一行一行读（最省内存，最常用）。</div>
+    <div class="col warnbox"><b>中文文件记得写 <code>encoding="utf-8"</code></b>，否则在 Windows 上容易出现 <code>UnicodeDecodeError</code> 或乱码。</div>
+  </div>
+  <div id="r5"></div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="写文件与模式">
+  <div class="kicker">§6 · 文件（下）</div>
+  <h2>写文件："w" 会清空，"a" 接着写</h2>
+  <p><code>open</code> 的第二个参数是<b>模式</b>：<code>"r"</code> 读（默认）、<code>"w"</code> 写（<b>先清空</b>再写，文件不存在就新建）、<code>"a"</code> 追加（写在末尾）。
+    点下面的按钮，看文件 <code>out.txt</code> 的变化。</p>
+  <div class="toolbar">
+    <label class="ctl">要写入的文字 <input class="txt" id="wmText" value="第一行" style="width:120px"></label>
+    <button class="btn" id="wmW">open("out.txt", "w") 写入</button>
+    <button class="btn" id="wmA">open("out.txt", "a") 追加</button>
+    <button class="btn" id="wmR">open("out.txt", "r") 读取</button>
+    <button class="btn ghost small" id="wmDel">删除文件</button>
+  </div>
+  <div class="row">
+    <div class="col"><div class="muted" style="font-size:13px">磁盘上的 out.txt</div><div class="filebox" id="wmFile"></div></div>
+    <div class="col"><div class="muted" style="font-size:13px">执行过的代码</div><pre class="code" id="wmLog" style="min-height:90px"></pre></div>
+  </div>
+  <div class="msg" id="wmMsg"></div>
+  <div class="tip"><b>要点：</b><code>f.write()</code> <b>不会自动换行</b>，要自己写 <code>"\n"</code>；它只接受字符串，数字要先 <code>str()</code> 或用 f-string。
+    下面的程序把成绩统计结果写进新文件 <code>report.txt</code>，再读回来检查。</div>
+  <div id="r6"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">编程题由浏览器里的 Python 自动判题。<b>先自己写 10–15 分钟</b>，卡住了再点“看答案”或把报错发给 AI（用“不代写纠错”模板）。</p>
+
+  <div class="ex" id="e1" data-prog="L6E1" data-nav="切片预测">
+    <h3><span class="tag">E1</span>不运行，先预测切片结果</h3>
+    <p><code>s = "Python程序设计"</code></p>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L6E2" data-nav="随机切片">
+    <h3><span class="tag">E2</span>随机切片题</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L6E3" data-nav="清洗名单">
+    <h3><span class="tag">E3</span>清洗一份脏名单</h3>
+    <p>同学们用逗号报名，但空格乱七八糟。把 <code>raw</code> 变成干净的列表 <code>names</code>（每个名字两头不能有空格，空名字要去掉），再用 <code>"、".join()</code> 打印 <code>张三、李四、王五、赵六</code>。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L6E4" data-nav="价目表对齐">
+    <h3><span class="tag">E4</span>用 f-string 排一张价目表</h3>
+    <p>对每件商品打印一行：商品名<b>左对齐占 6 格</b>，单价<b>右对齐占 10 格、保留 2 位小数、带千分位</b>。例如第一行应该是 <code>laptop  5,999.00</code>（"laptop" 后补到 6 格，价格占 10 格）。</p>
+    <div id="e4Run"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L6E5" data-nav="读文件写报告">
+    <h3><span class="tag">E5</span>读 scores.txt，写 result.txt</h3>
+    <p>读取本页提供的 <code>scores.txt</code>（每行“姓名 分数”），算出人数 <code>n</code> 和平均分 <code>avg</code>，然后把一行 <code>人数: 6, 平均分: 82.50</code> 这样的文字（平均分保留 2 位）写入新文件 <code>result.txt</code>。判题程序会去读 result.txt。</p>
+    <div id="e5Run"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L6E6" data-nav="判断对错">
+    <h3><span class="tag">E6</span>判断对错</h3>
+    <div id="e6Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson7.html" style="color:inherit">第 7 课：列表、元组与 CSV →</a></h2>
+  <p>字符串只能装文字，而且不能改。下一课学“能装任何东西、还能随时增删”的列表，并用 csv 模块把一整张成绩表读进来做统计。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson6.js"></script>
+</body>
+</html>

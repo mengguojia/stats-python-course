@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 课 · 一元线性回归 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="6" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L6</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 6 课</div>
+  <h1>一元线性回归</h1>
+  <p>上一课的相关分析告诉我们“收入和消费有关联”，但没回答更实际的问题：<b>收入每多 100 元，消费平均多花多少？如果收入是 300 元，大概会消费多少？</b>
+    这一课先让你亲手拖动直线找“最贴合数据的那一条”，看清<b>最小二乘、R²、残差</b>的图形直觉，再学会读懂 SPSS 的回归三张核心表。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 8（Day 10 周五上机）</span>
+    <span class="pill src">📖 第 6 章 6.1 一元线性回归 p.95–107</span>
+    <span class="pill">⏱ 约 1.5 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="手动拟合 vs 最小二乘">
+  <div class="kicker">§1 · 干什么用 & 核心思想</div>
+  <h2>画一条“最贴合”数据的直线：最小二乘法</h2>
+  <p>教材<b>例 6.1</b>：某社区 10 户家庭每周可支配收入 <code>x</code> 和消费支出 <code>y</code>。我们想画一条直线 <code>ŷ = b₀ + b₁x</code> 来概括它们的规律。
+    怎样才算“最贴合”？每个点到直线的竖直距离叫做<b>残差</b> <code>e = y − ŷ</code>。<b>普通最小二乘法（OLS）</b>挑出的直线，让所有<b>残差的平方和（SSE）最小</b>。</p>
+  <p>试试拖动下面的滑块，或者直接<b>拖动图上蓝线的两个圆手柄</b>，看看能不能把你的残差平方和降到最小，再点“一键对齐最小二乘解”对比一下！</p>
+  <div class="toolbar">
+    <label class="ctl">截距 b₀ <input type="range" id="s1B0" min="-40" max="90" step="0.5" value="50"><b id="s1B0V"></b></label>
+    <label class="ctl">斜率 b₁ <input type="range" id="s1B1" min="-0.2" max="1.0" step="0.005" value="0.35"><b id="s1B1V"></b></label>
+    <button class="btn primary small" id="s1Snap">一键对齐最小二乘解 ✨</button>
+    <button class="btn small" id="s1ToggleOls">显示/隐藏最优解</button>
+    <button class="btn ghost small" id="s1Reset">打乱重来</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 480px"><div class="stage"><svg id="s1Plot"></svg></div></div>
+    <div class="col" style="flex:0 1 280px"><div class="stage"><svg id="s1Bar"></svg></div></div>
+  </div>
+  <div class="msg" id="s1Out"></div>
+  <div class="note"><b>为什么是“平方和”而不是直接相加？</b>因为点在直线上方残差为正、在下方为负，直接相加会正负抵消。平方既消除正负号，又惩罚特别离谱的大偏差。而且最小二乘直线<b>必定穿过样本重心 (x̄, ȳ)</b>。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="拖点看斜率与 R²">
+  <div class="kicker">§2 · 参数直觉</div>
+  <h2>拖动数据点：斜率、截距与 R² 怎么变？</h2>
+  <p><b>直接拖动图上的任意一个点</b>（或在空白处点击添加一个新点），观察回归直线、斜率 <code>b₁</code>、截距 <code>b₀</code> 和 <code>R²</code> 如何实时响应。也可以切换几个典型预设。</p>
+  <div class="toolbar">
+    <button class="btn small sel" id="s2P1">例 6.1 数据</button>
+    <button class="btn small" id="s2P2">强正相关</button>
+    <button class="btn small" id="s2P3">负相关</button>
+    <button class="btn small" id="s2P4">几乎无关系</button>
+    <button class="btn small" id="s2P5">边缘异常点</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 500px"><div class="stage"><svg id="s2Plot"></svg></div></div>
+    <div class="col" style="flex:0 1 280px" id="s2Stats"></div>
+  </div>
+  <div class="row">
+    <div class="col tip"><b>试一试：</b>把最右边的点（x=260）猛地往下拖，再复原后把中间的点（x=160）往下拖。你会发现<b>边缘点（杠杆点）</b>对斜率的撬动远大于中间点！</div>
+    <div class="col note"><b>小规律：</b>在一元线性回归里，判定系数 <code>R²</code> 恰好等于 Pearson 相关系数的平方 <code>r²</code>。</div>
+  </div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="R²：解释了多少变异？">
+  <div class="kicker">§3 · 拟合优度 R²</div>
+  <h2>R² 到底在说什么？总变异的“切蛋糕”</h2>
+  <p>假设完全不用 <code>x</code>，只用 <code>y</code> 的平均数 <code>ȳ</code> 来猜每个人的消费，总误差（总平方和 <b>SST</b>）会很大。引入回归直线后，总变异被拆成两块：<b>回归解释掉的（SSR）+ 还没解释的残差（SSE）</b>，即 <code>SST = SSR + SSE</code>。</p>
+  <div class="def"><b>判定系数 R² = SSR / SST</b> = 回归直线“解释了 y 总变异的百分之多少”，取值 0 到 1。越接近 1，点越紧贴直线。</div>
+  <div class="toolbar">
+    <label class="ctl">数据噪声 σ <input type="range" id="s3Noise" min="2" max="45" step="1" value="8"><b id="s3NoiseV"></b></label>
+    <button class="btn small sel" id="s3ShowRes">显示残差 e = y − ŷ</button>
+    <button class="btn small" id="s3ShowReg">显示回归解释 ŷ − ȳ</button>
+    <button class="btn small" id="s3ShowTot">显示总离差 y − ȳ</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 470px"><div class="stage"><svg id="s3Plot"></svg></div></div>
+    <div class="col" style="flex:0 1 300px"><div class="stage"><svg id="s3Bar"></svg></div></div>
+  </div>
+  <div class="msg" id="s3Out"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="残差与前提条件">
+  <div class="kicker">§4 · 残差与前提门槛</div>
+  <h2>残差图：给回归直线做“体检”</h2>
+  <p><b>残差 eᵢ = 真实值 yᵢ − 预测值 ŷᵢ</b> 是模型“没猜准的那一部分”。如果直线模型真的合适，残差应该像随机杂音一样，<b>均匀、无规律地散布在 0 线上下</b>。切换下面 3 种场景，看残差图如何帮我们排雷：</p>
+  <div class="toolbar">
+    <button class="btn small sel" id="s4M1">① 线性良好（例 6.1）</button>
+    <button class="btn small" id="s4M2">② 其实是曲线（弯弓形）</button>
+    <button class="btn small" id="s4M3">③ 异方差（喇叭口）</button>
+  </div>
+  <div class="row">
+    <div class="col"><div class="stage"><svg id="s4Left"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">原始散点图与最小二乘直线</p></div>
+    <div class="col"><div class="stage"><svg id="s4Right"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">残差图（横轴：预测值 ŷ，纵轴：残差 e）</p></div>
+  </div>
+  <div class="msg" id="s4Out"></div>
+  <div class="def"><b>一元线性回归的两个核心前提：</b>① <b>线性关系</b>——画散点图看是不是大致一条直线，残差不能呈明显弯弓；② <b>误差同方差且独立</b>——残差在 0 线上下宽度大致一致，不能越往右散得越开（喇叭口）。第 8 课会专门展开诊断！</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="读懂 SPSS 回归三张表">
+  <div class="kicker">§5 · 教材例 6.5 · SPSS 输出详解</div>
+  <h2>读懂 SPSS 回归三张核心表</h2>
+  <p>教材<b>例 6.5（表 6.1）</b>：我国 2000–2015 年（共 16 年）城镇居民人均可支配收入 <code>x</code> 与人均消费支出 <code>y</code>。
+    SPSS 跑完回归后，重点只看下面<b>三张表</b>（你也可以切换成<b>例 6.1</b> 对比）。<b>点击表格里的黄色格子</b>查看逐项解读！</p>
+  <div class="toolbar">
+    <button class="btn small sel" id="s5Ex65">例 6.5：城镇收入与消费（n=16）</button>
+    <button class="btn small" id="s5Ex61">例 6.1：10 户家庭周收入（n=10）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 340px"><div class="stage"><svg id="s5Plot"></svg></div></div>
+    <div class="col" style="flex:1 1 460px"><div id="s5Tables"></div><div class="msg" id="s5Exp"></div></div>
+  </div>
+  <div class="spss">
+    <div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Linear 线性</span></div>
+    把因变量 <code>y</code>（人均消费支出）选入 <b>Dependent</b>，自变量 <code>x</code>（人均可支配收入）选入 <b>Independent(s)</b>，Method 保持 <b>Enter</b>。点 <b>Statistics</b> 可勾选 Confidence intervals（95% 置信区间）和 Casewise diagnostics（残差诊断），点 OK。
+  </div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="预测区间与外推陷阱">
+  <div class="kicker">§6 · 教材例 6.4 · 预测与避坑</div>
+  <h2>用回归方程做预测：点预测、区间预测与外推风险</h2>
+  <p>方程显著通过检验后，就能代入新的 <code>x₀</code> 预测 <code>y</code>。在教材<b>例 6.4</b>（基于例 6.1）中，收入 <code>x₀ = 300</code> 时，点预测为 <code>ŷ₀ = 24.45 + 0.509×300 = 177.18</code>。
+    但实际值不会正好落在直线上，所以 SPSS 还能给出两种 95% 区间：较窄的<b>均值置信区间</b>（平均水平在哪）和较宽的<b>个体预测区间</b>（单个家庭可能落在哪）。拖动 <code>x₀</code> 试试看：</p>
+  <div class="toolbar">
+    <label class="ctl">给定每周收入 x₀ <input type="range" id="s6X0" min="60" max="360" step="5" value="300"><b id="s6X0V"></b></label>
+    <button class="btn small" id="s6Center">回到均值 x̄ = 170</button>
+    <button class="btn small" id="s6Ex64">教材例 6.4（x₀ = 300）</button>
+  </div>
+  <div class="stage"><svg id="s6Plot"></svg></div>
+  <div class="msg" id="s6Out"></div>
+  <div class="warnbox"><b>外推陷阱（Extrapolation）：</b>仔细看图——<code>x₀</code> 离样本中心 <code>x̄ = 170</code> 越远，区间越宽！如果远远超出样本观测范围（本例是 80–260），线性规律可能早已失效，拿回归直线硬算会非常不可靠。</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L6E1" data-nav="最小二乘与残差">
+    <h3><span class="tag">E1</span>最小二乘与残差</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L6E2" data-nav="读回归三张表">
+    <h3><span class="tag">E2</span>读回归三张表（随机生成数据）</h3>
+    <p>下面是一份随机生成的一元线性回归 SPSS 输出表。回答三个核心问题，点“换一份”可以反复练。</p>
+    <div id="e2Tables"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L6E3" data-nav="用方程做预测">
+    <h3><span class="tag">E3</span>代入方程算一次预测值</h3>
+    <p>教材例 6.1 的回归方程为 <code>ŷ = 24.47 + 0.509x</code>。当某户每周可支配收入 <code>x = 200</code> 元时，模型预测的消费支出 <code>ŷ</code> 是多少元？（保留两位小数）</p>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L6E4" data-nav="判断对错">
+    <h3><span class="tag">E4</span>判断对错</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L6E5" data-nav="写出规范结论">
+    <h3><span class="tag">E5</span>用一句话写回归结论</h3>
+    <p>根据教材例 6.5（城镇居民人均可支配收入 x 与人均消费支出 y，n=16）的 SPSS 输出：<code>R² = 0.999</code>，<code>F(1, 14) = 25061.26</code>，<code>Sig. = .000</code>，<code>B₀ = 941.31</code>，<code>B₁ = 0.656</code>（<code>t = 158.31, Sig. = .000</code>）。哪一句结论最规范？</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson7.html" style="color:inherit">第 7 课：多元回归、逐步回归与哑变量 →</a></h2>
+  <p>现实里影响消费、利润或工资的原因往往不止一个。下一课进入多元回归：看懂调整 R² 与标准化 Beta、体验逐步回归自动挑变量，并学会把分类变量变成 0/1 哑变量。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson6.js"></script>
+</body>
+</html>

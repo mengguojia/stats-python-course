@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 课 · pandas（一）：读表与概览 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>
+  .dfv th.ix { background: #f6f4ec; color: var(--muted); font-weight: 600; text-align: right; }
+  .dfv td.sel, .dfv th.sel { background: var(--gold-soft); box-shadow: inset 0 0 0 1px #e6c766; color: var(--ink); }
+  .dfv .pos { color: var(--accent); font-size: 11px; font-weight: 400; }
+  .dfv th.pos { background: transparent; border-bottom: none; }
+  .codeline { background: #1e222d; color: #d8dee9; border-radius: 10px; padding: 8px 14px; font-family: var(--mono); font-size: 15px; display: inline-block; min-width: 260px; margin: 6px 0; }
+</style>
+</head>
+<body data-course="python" data-lesson="10" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L10</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 10 课</div>
+  <h1>pandas（一）：读表与概览</h1>
+  <p>上一课用 <code>csv</code> 模块读表格，要自己写循环、自己转类型。<b>pandas</b> 是 Python 里的“智能 Excel / SPSS 数据视图”：一行 <code>pd.read_csv()</code> 把整张表读进来，
+     再用 <code>head</code>、<code>info</code>、<code>describe</code> 一眼看清数据长什么样，用 <code>[ ]</code>、<code>loc</code>、<code>iloc</code> 想取哪块取哪块。
+     本页用一份<b>校园调查数据</b>（80 名学生的性别、年级、专业、月消费、学习时长、成绩）贯穿始终。</p>
+  <div class="meta"><span class="pill day">📅 Day 12（下午后 1 小时）</span><span class="pill src">📖 pandas 官方入门 · 衔接讲义 06 面向对象</span><span class="pill">⏱ 约 1.5 小时</span></div>
+  <div class="note" style="max-width:780px">本页代码框用到 <b>pandas</b>，第一次运行会额外下载约 20MB，请耐心等待（之后就快了）。§2–§6 的代码框<b>共享变量</b>（像 Jupyter 的单元格），请<b>从上往下按顺序</b>运行。</div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="DataFrame 是什么">
+  <div class="kicker">§1 · 两个核心对象</div>
+  <h2>DataFrame = 一张表，Series = 一列</h2>
+  <p>pandas 里只有两个主角：<b>DataFrame</b>（数据框，一整张二维表）和 <b>Series</b>（序列，一列带标签的数）。
+    用第 9 课的话说：<code>DataFrame</code> 是“图纸”（类），<code>df</code> 是照图纸造出来的“具象”（对象）；
+    <code>df.shape</code> 是它的<b>属性</b>，<code>df.head()</code> 是它的<b>方法</b>。点下面的按钮，看一张表由哪几部分组成。</p>
+  <div class="toolbar" id="anaBtns"></div>
+  <div class="row">
+    <div class="col" style="flex:1 1 520px"><div class="stage" id="anaTable"></div></div>
+    <div class="col" style="flex:0 1 330px">
+      <div class="codeline" id="anaCode"></div>
+      <div class="msg info" id="anaMsg"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col def"><b>和 SPSS 对照：</b>DataFrame 的<b>一行 = 一个个案</b>（一个被调查者），<b>一列 = 一个变量</b>；行索引就是 SPSS 数据视图最左边的个案号，列名就是变量视图里的“名称”。</div>
+    <div class="col note"><b>为什么不用列表套列表？</b>列表只能用 <code>data[3][6]</code> 这样的数字下标找数据，读代码的人根本不知道“第 6 列”是什么。DataFrame 让你写 <code>df.loc[3, '成绩']</code>，一看就懂。</div>
+  </div>
+  <p>先用一个<b>字典</b>亲手造一张小表（键 = 列名，值 = 该列数据）：</p>
+  <div id="r1"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="read_csv 读表">
+  <div class="kicker">§2 · 读入数据</div>
+  <h2>pd.read_csv：一行代码把 CSV 变成表</h2>
+  <p>CSV 是“用逗号分隔的纯文本表格”，Excel 和 SPSS 都能导出。左边是 <code>campus.csv</code> 文件的原始文字，右边是 pandas 读进来之后的样子。
+    拖动滑块，看 <code>head(n)</code> / <code>tail(n)</code> 分别显示哪几行。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 380px">
+      <div class="muted" style="font-size:13px">📄 campus.csv（原始文本）</div>
+      <pre class="code" id="rawCsv" style="font-size:12.5px"></pre>
+    </div>
+    <div class="col" style="flex:1 1 460px">
+      <div class="toolbar">
+        <select class="txt" id="headMode"><option value="head">head：看开头</option><option value="tail">tail：看结尾</option></select>
+        <label class="ctl">n = <b id="headNv">5</b> <input type="range" id="headN" min="1" max="10" value="5"></label>
+      </div>
+      <div class="codeline" id="headCode"></div>
+      <div class="stage" id="headTable"></div>
+    </div>
+  </div>
+  <div class="tip"><b>拿到任何数据，第一件事就是 <code>df.head()</code></b>：看列名对不对、中文有没有乱码、数字是不是被读成了文字。<code>head()</code> 不写数字时默认显示 5 行。</div>
+  <div id="r2"></div>
+  <div class="warnbox"><b>常见坑：</b>① 文件名写错或文件不在当前文件夹 → <code>FileNotFoundError</code>；② 用 Excel 另存的中文 CSV 可能是 GBK 编码，读出乱码或报 <code>UnicodeDecodeError</code>，加参数 <code>pd.read_csv("x.csv", encoding="gbk")</code>；③ Excel 文件用 <code>pd.read_excel("x.xlsx")</code>。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="概览：shape/info/describe">
+  <div class="kicker">§3 · 数据概览</div>
+  <h2>shape、dtypes、info、describe：四个“体检”命令</h2>
+  <div class="row">
+    <div class="col def"><code>df.shape</code> → <code>(80, 7)</code>：80 行、7 列。<b>属性，不加括号</b>。</div>
+    <div class="col def"><code>df.dtypes</code>：每列是什么类型。<b>属性</b>。</div>
+    <div class="col def"><code>df.info()</code>：列名 + 非空个数 + 类型，一次看全。<b>方法</b>。</div>
+    <div class="col def"><code>df.describe()</code>：数值列的均值、标准差、分位数。<b>方法</b>。</div>
+  </div>
+  <h3>点一点：每列是什么类型？</h3>
+  <div class="chips" id="dtChips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  <div class="msg" id="dtMsg"></div>
+  <h3>describe() 的每个数字是什么意思？</h3>
+  <p>下表由本页数据实时算出。<b>点击黄色格子</b>看解释；右边是 SPSS 里 <span class="menu-path" style="display:inline-flex"><span>Analyze</span><span>Descriptive Statistics</span><span>Descriptives</span></span> 给出的同一批数字。</p>
+  <div class="row">
+    <div class="col"><div id="descTable"></div><div class="msg" id="descMsg"></div></div>
+    <div class="col"><div id="spssDesc"></div><div class="note" style="font-size:14px">mean、std、min、max 两边完全一致。pandas 还多给了四分位数；SPSS 要在 Explore（探索）或 Frequencies 里才能看到。</div></div>
+  </div>
+  <div id="r3"></div>
+  <div class="warnbox"><b>describe() 只管数值列</b>：性别、年级这些 <code>object</code>（文字）列不会出现。想看文字列，用 <code>df.describe(include="object")</code>（给出类别数、最多的类别），或者用 §6 的 <code>value_counts()</code>。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="选列 df[...]">
+  <div class="kicker">§4 · 选列</div>
+  <h2>df['列名'] 取一列，df[['a', 'b']] 取几列</h2>
+  <p>点选下面的列名（可多选），看代码怎么写、得到的是什么。只选一列时，再试试“双层括号”按钮。</p>
+  <div class="chips" id="colChips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  <div class="toolbar"><button class="btn ghost small" id="colDbl">试试双层括号 [[ ]]</button></div>
+  <div class="codeline" id="colCode"></div>
+  <div class="stage" id="colOut"></div>
+  <div class="msg" id="colKind"></div>
+  <div id="r4"></div>
+  <div class="note"><b>记忆法：</b>外层 <code>[ ]</code> 的意思是“取”；里面放<b>一个名字</b> → 取出一列（Series）；里面放<b>一个列表</b> <code>['a', 'b']</code> → 取出一张小表（DataFrame）。所以双层括号并不神秘，内层就是第 7 课的列表。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="loc / iloc 选行">
+  <div class="kicker">§5 · 行列选择器</div>
+  <h2>loc 按“标签”，iloc 按“位置”</h2>
+  <p>想同时选行和列，用 <code>df.loc[行, 列]</code> 或 <code>df.iloc[行, 列]</code>。两者的区别只有一个：<b>loc 认名字（标签），iloc 认座位号（从 0 数的位置）</b>。
+    调整下面的选择器，黄色区域就是会被选中的部分（蓝色小字是位置编号）。再勾选“用学号做行索引”，体会两者为什么不一样。</p>
+  <div class="toolbar">
+    <label class="ctl">方式 <select class="txt" id="selMode"><option value="loc">loc（按标签）</option><option value="iloc">iloc（按位置）</option></select></label>
+    <label class="ctl"><input type="checkbox" id="selId"> 用学号做行索引（set_index）</label>
+  </div>
+  <div class="toolbar">
+    <label class="ctl"><span id="rsLab"></span> <select class="txt" id="rs"></select></label>
+    <label class="ctl"><span id="reLab"></span> <select class="txt" id="re"></select></label>
+    <label class="ctl"><span id="csLab"></span> <select class="txt" id="cs"></select></label>
+    <label class="ctl"><span id="ceLab"></span> <select class="txt" id="ce"></select></label>
+  </div>
+  <div class="codeline" id="selCode"></div>
+  <div class="msg" id="selMsg"></div>
+  <div class="stage" id="selGrid"></div>
+  <div class="row">
+    <div class="col def"><b>loc[起:止]</b>：按标签，<b>包含</b>“止”。行索引是 0,1,2… 时，<code>df.loc[2:5]</code> 取 2、3、4、5 共 4 行。</div>
+    <div class="col def"><b>iloc[起:止]</b>：按位置，<b>不包含</b>“止”，和列表切片一样。<code>df.iloc[2:5]</code> 取位置 2、3、4 共 3 行。</div>
+  </div>
+  <div id="r5"></div>
+  <div class="tip">只写行不写列时，列默认“全要”：<code>df.loc[2:5]</code> 等价于 <code>df.loc[2:5, :]</code>。冒号 <code>:</code> 单独出现就是“全部”。</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="value_counts 计数">
+  <div class="kicker">§6 · 分类变量计数</div>
+  <h2>value_counts：一行代码做“频率表”</h2>
+  <p>对性别、年级这种<b>分类变量</b>，最常问的问题是“每类各有多少人”。这正是 SPSS 的 <span class="menu-path" style="display:inline-flex"><span>Analyze</span><span>Descriptive Statistics</span><span>Frequencies</span></span>。</p>
+  <div class="toolbar">
+    <label class="ctl">列 <select class="txt" id="vcCol"><option>年级</option><option>性别</option><option>专业</option></select></label>
+    <label class="ctl"><input type="checkbox" id="vcNorm"> normalize=True（显示比例）</label>
+    <label class="ctl">排序 <select class="txt" id="vcSort"><option value="count">按次数（默认）</option><option value="index">按类别名 .sort_index()</option></select></label>
+  </div>
+  <div class="codeline" id="vcCode"></div>
+  <div class="stage"><svg id="vcSvg" viewBox="0 0 560 200" width="560" height="200"></svg></div>
+  <div id="r6"></div>
+  <div class="note">value_counts 返回的是一个 <b>Series</b>：行索引是类别名，值是次数。所以它也能接着 <code>.sort_index()</code>、<code>.plot.bar()</code>……这种“一个点接一个点”的写法叫<b>链式调用</b>，pandas 里非常常见。</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">编程题自带 <code>import</code>，可以单独运行。<b>先自己写 10 分钟</b>，卡住了再点“看答案”，或把报错信息连同代码发给 AI（第 1 课的“不代写纠错”模板）。</p>
+
+  <div class="ex" id="e1" data-prog="L10E1" data-nav="概念快问">
+    <h3><span class="tag">E1</span>概念快问</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L10E2" data-nav="Series 还是 DataFrame">
+    <h3><span class="tag">E2</span>分一分：得到的是 Series 还是 DataFrame？</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L10E3" data-nav="读表体检">
+    <h3><span class="tag">E3</span>读表 + 体检</h3>
+    <p>读入 <code>campus.csv</code>，用 <code>shape</code> 拿到行数与列数，再算出平均学习时长。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L10E4" data-nav="iloc 取块">
+    <h3><span class="tag">E4</span>用 iloc 取一块数据</h3>
+    <div id="e4Run"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L10E5" data-nav="读 describe">
+    <h3><span class="tag">E5</span>读懂 describe 输出</h3>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson11.html" style="color:inherit">第 11 课：pandas（二）：筛选、清洗与分组 →</a></h2>
+  <p>真实数据总是“脏”的：有缺失、有重复、有填错的值。下一课学会筛选、排序、处理缺失值、去重、做哑变量，以及最有用的 <code>groupby</code> 分组汇总。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson10.js"></script>
+</body>
+</html>

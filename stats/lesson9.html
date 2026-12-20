@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 课 · 聚类分析 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="9" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L9</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 9 课</div>
+  <h1>聚类分析</h1>
+  <p>手里有全国 31 个省市的 6 项经济指标，却没有任何事先给定的“发达 / 中等 / 欠发达”标签——怎么让数据自己“物以类聚”？
+     这一课带你亲手体验<b>无监督分群</b>：看清为什么<b>必须先标准化</b>、两种主流聚类（<b>系统聚类</b>与 <b>K-Means</b>）是怎么一步步工作的，以及怎么读懂 SPSS 的聚类表、树状图和最终聚类中心。</p>
+  <div class="meta"><span class="pill day">📅 Day 12–13（Day 15 周五上机）</span><span class="pill src">📖 第 7 章 聚类分析 p.142–156, 161–171</span><span class="pill">⏱ 约 3 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="无监督思想">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>没有标准答案，怎么“物以类聚”？</h2>
+  <p>前面学的回归分析有明确的“因变量 Y”（标准答案），但现实中很多任务<b>事先没有标签</b>：比如把电商客户分成几类以便精准营销，或者把 31 个省市按经济水平分档。
+     <b>聚类分析（Cluster Analysis）</b>就是典型的<b>无监督学习</b>——只看样本自身的特征，把“长得像”的归到一堆，把“差得远”的分开。</p>
+  <p>下面是用教材例 7.4 中 12 个代表省市的两项经济指标画出的散点图。拖动滑块改变你想分的类数 <b>k</b>，感受聚类最核心的特点：<b>没有唯一的“标准类数”，分几类取决于你要解释到多细</b>。</p>
+  <div class="toolbar">
+    <label class="ctl">分成几类 k <input type="range" id="s1K" min="2" max="5" step="1" value="3"><b id="s1KV">3</b></label>
+    <span class="muted" id="s1Info"></span>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 540px"><div class="stage"><svg id="s1Plot"></svg></div></div>
+    <div class="col"><div id="s1Groups"></div></div>
+  </div>
+  <div class="def"><b>两种聚类对象：</b>对“样本（行）”分组叫 <b>Q 型聚类</b>（最常用，如给省市、顾客分群）；对“变量（列）”分组叫 <b>R 型聚类</b>（看哪些指标变化步调一致）。本课重点学 Q 型聚类，跳过教材 7.5 节有序聚类。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="为什么要标准化？">
+  <div class="kicker">§2 · 前提条件</div>
+  <h2>换个单位，聚类结果全变了！——为什么必须标准化？</h2>
+  <p>聚类全靠<b>距离</b>说话。假如我们要把 8 位顾客按“年收入”和“每月网购次数”分成 2 群：年收入动辄几万、十几万（单位：元），而网购次数只有 2 到 22 次。
+     点下面三个按钮切换尺度，观察<b>同 8 个人</b>的分群结果和距离占比如何剧烈变化。</p>
+  <div class="toolbar">
+    <button class="btn sel" id="stdRaw">① 原始单位（元 vs 次）</button>
+    <button class="btn" id="stdWan">② 把收入改成“万元”</button>
+    <button class="btn" id="stdZ">③ Z-score 标准化（推荐）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 480px"><div class="stage"><svg id="stdPlot"></svg></div></div>
+    <div class="col">
+      <div id="stdTable"></div>
+      <div class="msg" id="stdMsg"></div>
+    </div>
+  </div>
+  <div class="warnbox"><b>铁律：</b>只要参与聚类的指标<b>单位不同或量级悬殊</b>（比如人均 GDP 几万元 vs 人口几千万人 vs 增长率 6%），聚类前<b>必须先做 Z-score 标准化</b>（把每个变量都变成均值 0、标准差 1），否则数值大的变量会一票否决所有其他指标！</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="距离怎么算？">
+  <div class="kicker">§3 · 核心思想</div>
+  <h2>点到点、类到类：距离怎么量？</h2>
+  <p>两个样本点之间最常用<b>欧氏距离</b>（平面上就是直线距离；SPSS 系统聚类默认用它的平方“平方欧氏距离”）。
+     那<b>两个已经抱成团的“类”之间</b>怎么量距离？教材 7.3 节介绍了几种常见定义，点下方按钮切换，并<b>拖动任意一个圆点</b>，看看不同方法“盯着哪几根线”算距离。</p>
+  <div class="toolbar">
+    <button class="btn sel" data-link="single">最短距离 Single</button>
+    <button class="btn" data-link="complete">最长距离 Complete</button>
+    <button class="btn" data-link="average">类平均 Average</button>
+    <button class="btn" data-link="ward">Ward 离差平方和法</button>
+    <button class="btn ghost small" id="linkReset">恢复位置</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 500px"><div class="stage"><svg id="linkPlot"></svg></div></div>
+    <div class="col">
+      <div class="msg info" id="linkMsg"></div>
+      <div class="note" id="linkTip"></div>
+    </div>
+  </div>
+  <div class="tip"><b>实战怎么选？</b>最短距离容易拉出细长的“链条”；<b>Ward 法（离差平方和法）</b>和<b>类平均法（Between-groups linkage）</b>最稳健，倾向于分出紧凑、大小较均匀的团块，是 SPSS 里最常选的两种。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="系统聚类与树状图">
+  <div class="kicker">§4 · 系统聚类（Hierarchical Cluster）</div>
+  <h2>一步步合并 + 同步生长的树状图</h2>
+  <p>系统聚类的做法很朴素：一开始<b>每个点自成一类</b>，每次挑<b>距离最近的两类合并</b>，直到所有点合成一个大类。
+     把合并顺序和合并距离画成一棵倒挂（或横放）的树，就是<b>树状图（Dendrogram）</b>。</p>
+  <p><b>动手玩：</b>在左图空白处<b>点击可添加新点</b>，<b>拖动任意点</b>可移动位置。点“下一步合并”看树状图如何同步生长；合并完后，拖动右侧的“切一刀分 k 类”滑块，体验树状图“一图顶所有分类方案”的威力。</p>
+  <div class="toolbar">
+    <label class="ctl">连接方式
+      <select class="txt" id="hcMethod" style="font-size:13px;padding:3px 8px">
+        <option value="ward">Ward 法（离差平方和）</option>
+        <option value="average">类平均法（Average）</option>
+        <option value="single">最短距离（Single）</option>
+        <option value="complete">最长距离（Complete）</option>
+      </select>
+    </label>
+    <button class="btn small" id="hcPrev">◀ 上一步</button>
+    <button class="btn primary small" id="hcNext">下一步合并 ▶</button>
+    <button class="btn small" id="hcPlay">自动播放</button>
+    <button class="btn small" id="hcAll">全部合并</button>
+    <button class="btn ghost small" id="hcReset">恢复默认点</button>
+    <button class="btn ghost small" id="hcClear">清空重画</button>
+  </div>
+  <div class="toolbar">
+    <label class="ctl">在树状图上切一刀 → 分成 <input type="range" id="hcCut" min="1" max="8" step="1" value="3"><b id="hcCutV">3 类</b></label>
+    <span class="muted" id="hcStatus"></span>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 360px"><div class="stage"><svg id="hcScatter"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">左图：样本空间（点击空白加点，拖动点可实时重算）</p></div>
+    <div class="col" style="flex:1 1 380px"><div class="stage"><svg id="hcDendro"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">右图：树状图（纵轴 = 合并距离，红虚线 = 当前切割位置）</p></div>
+  </div>
+  <div class="msg" id="hcMsg"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="K-Means 动画">
+  <div class="kicker">§5 · K-Means 快速聚类</div>
+  <h2>先定 k，再反复“分配 → 更新”</h2>
+  <p>样本有几千、几万个时，系统聚类两两算距离会慢到卡死。这时改用 <b>K-Means（K 均值聚类）</b>：先由你指定分成 <b>k 类</b>，再不断重复两步：
+     <b>① 分配</b>（每个点归到离自己最近的中心）；<b>② 更新</b>（每个中心移动到本类所有点的平均位置）——直到中心不再移动就收敛。</p>
+  <p><b>动手操作：</b>先在画布上<b>点击放置 k 个初始中心（★）</b>（也可以点按钮自动放置），再一步步观察“分配 → 更新”动画。</p>
+  <div class="toolbar">
+    <label class="ctl">类数 k
+      <select class="txt" id="kmK" style="font-size:13px;padding:3px 8px">
+        <option value="2">k = 2</option>
+        <option value="3" selected>k = 3</option>
+        <option value="4">k = 4</option>
+      </select>
+    </label>
+    <button class="btn small" id="kmRand">随机放中心 🎲</button>
+    <button class="btn small" id="kmBad">把中心放得很近（看坑）</button>
+    <button class="btn primary small" id="kmStep" disabled>下一步 ▶</button>
+    <button class="btn small" id="kmPlay" disabled>自动播放</button>
+    <button class="btn ghost small" id="kmReset">清空中心</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="kmPlot"></svg></div></div>
+    <div class="col">
+      <div class="msg info" id="kmMsg"></div>
+      <div id="kmStats"></div>
+      <div class="note"><b>小实验：</b>点“把中心放得很近”再跑完，对比随机放中心时的<b>类内平方和 WSS</b>。你会发现：K-Means 的最终结果<b>受初始中心影响</b>，有时会卡在不够好的局部最优里，所以实战常多跑几次取 WSS 最小的。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="读懂 SPSS 聚类表">
+  <div class="kicker">§6 · 教材例 7.4 & 例 7.5</div>
+  <h2>SPSS 怎么点？三张核心输出怎么看？</h2>
+  <p>下面用的是<b>教材例 7.4 与例 7.5（p.161–171）的真实数据</b>：2015 年我国 31 个省市自治区的 6 项经济指标（人均 GDP、财政收入、固定资产投资、年末总人口、人均消费支出、社会消费品零售总额），全部由本页实时做 Z-score 标准化并计算。
+     切换下方标签，分别查看<b>系统聚类</b>与 <b>K-Means</b> 的 SPSS 菜单路径与结果表。<b>点击黄色格子</b>可查看解读。</p>
+  <div class="toolbar">
+    <button class="btn sel" id="tabHC">系统聚类输出（例 7.4 · Ward 法）</button>
+    <button class="btn" id="tabKM">K-Means 输出（例 7.5 · k = 4）</button>
+  </div>
+
+  <!-- Tab 1: Hierarchical -->
+  <div id="panelHC">
+    <div class="spss">
+      <div class="menu-path"><span>Analyze 分析</span><span>Classify 分类</span><span>Hierarchical Cluster 系统聚类</span></div>
+      ① 把 6 项经济指标选入 Variables，“地区”选入 Label Cases by；② 点 <b>Method</b>：Cluster Method 选 <b>Ward's method</b>，Measure 保持 Squared Euclidean distance，在 Transform Values › Standardize 勾选 <b>Z scores</b>（必选！）；③ 点 <b>Plots</b> 勾选 <b>Dendrogram</b>（树状图）；④ 点 <b>Save</b> 可保存分 2–4 类的结果变量。
+    </div>
+    <div class="row">
+      <div class="col" style="flex:1 1 420px">
+        <div id="s6AggTable"></div>
+        <div class="msg" id="s6AggExp"></div>
+      </div>
+      <div class="col" style="flex:1 1 420px">
+        <div class="toolbar" style="margin-top:0">
+          <label class="ctl">切割树状图 → 分 <input type="range" id="s6Cut" min="2" max="5" step="1" value="4"><b id="s6CutV">4 类</b></label>
+        </div>
+        <div class="stage"><svg id="s6Dendro"></svg></div>
+        <div id="s6Members" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: K-Means -->
+  <div id="panelKM" style="display:none">
+    <div class="spss">
+      <div class="menu-path"><span>Analyze</span><span>Descriptive Statistics</span><span>Descriptives</span></div>
+      <b>第 1 步（先标准化！）：</b>K-Means 对话框里没有自带标准化按钮，必须先在 Descriptives 里勾选 <b>Save standardized values as variables</b>，生成 <code>Z人均GDP</code> 等 6 个新变量。
+      <div class="menu-path" style="margin-top:6px"><span>Analyze</span><span>Classify</span><span>K-Means Cluster</span></div>
+      <b>第 2 步：</b>把 6 个 <code>Z...</code> 变量选入 Variables，“地区”选入 Label Cases by，Number of Clusters 填 <b>4</b>，在 Save 里勾选 Cluster membership，在 Options 里勾选 Initial cluster centers 和 ANOVA table。
+    </div>
+    <div id="s6KmTable"></div>
+    <div class="msg" id="s6KmExp"></div>
+    <div id="s6KmMembers"></div>
+  </div>
+
+  <h3>系统聚类 vs K-Means：什么时候用哪个？</h3>
+  <table class="plan-table">
+    <thead><tr><th>对比项</th><th>系统聚类（Hierarchical）</th><th>K-Means（快速聚类）</th></tr></thead>
+    <tbody>
+      <tr><td><b>需要提前定类数 k 吗？</b></td><td>不需要，先画树状图再看切几类</td><td><b>必须</b>提前指定 k</td></tr>
+      <tr><td><b>适合样本量</b></td><td>中小样本（几十到几百，画树状图才看得清）</td><td>大样本（几千到几十万都很快）</td></tr>
+      <tr><td><b>结果是否固定</b></td><td>确定方法后结果唯一</td><td>受初始中心影响，建议多试几次</td></tr>
+      <tr><td><b>黄金搭档</b></td><td colspan="2">样本不大时先用系统聚类看树状图决定 k，或先抽样做系统聚类定 k，再对全量数据跑 K-Means。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L9E1" data-nav="为什么要标准化">
+    <h3><span class="tag">E1</span>聚类前为什么要做数据标准化？</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L9E2" data-nav="读聚类进度表">
+    <h3><span class="tag">E2</span>读 Agglomeration Schedule 决定分几类</h3>
+    <p>下面是一份 20 个样本做系统聚类后，最后 6 步的聚类进度表（Coefficients 越大表示强行把差距很大的两类合在一起）。观察系数的突然跳变，选出最合理的类数。点“换一份”可以反复练。</p>
+    <div id="e2Table"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L9E3" data-nav="手算欧氏距离">
+    <h3><span class="tag">E3</span>手算一次欧氏距离</h3>
+    <p>样本 A 的坐标是 (1, 2)，样本 B 的坐标是 (4, 6)。它们之间的欧氏距离 d = √[(x₁ − x₂)² + (y₁ − y₂)²] = ？</p>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L9E4" data-nav="判断对错">
+    <h3><span class="tag">E4</span>判断对错（避开聚类常见误区）</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L9E5" data-nav="给聚类画像">
+    <h3><span class="tag">E5</span>看最终聚类中心表，给群体“画画像”</h3>
+    <p>根据例 7.5（31 省市 Z-score 标准化后的 K-Means 最终聚类中心），下表展示其中一类的中心均值。这一类最符合哪组省市的特征？</p>
+    <table class="spss-out">
+      <caption>某类别的 Final Cluster Center（Z-score）</caption>
+      <tr><th>人均 GDP</th><th>财政收入</th><th>固定资产投资</th><th>年末总人口</th><th>人均消费支出</th><th>社零总额</th></tr>
+      <tr><td><b>+2.27</b></td><td>+0.76</td><td>−0.80</td><td>−0.84</td><td><b>+2.43</b></td><td>−0.14</td></tr>
+    </table>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson10.html" style="color:inherit">第 10 课：判别分析 →</a></h2>
+  <p>聚类是在“没有标签”时自己找群；那如果手里<b>已经有明确的分类标签</b>（比如历史违约客户 vs 正常客户），想建一条规则给新来的人自动贴标签呢？下一课用可点击的判别边界带你学判别分析，并把聚类 vs 判别彻底分清。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson9.js"></script>
+</body>
+</html>

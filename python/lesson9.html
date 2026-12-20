@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 课 · 面向对象：只求看懂 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="python" data-lesson="9" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L9</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 9 课</div>
+  <h1>面向对象：只求看懂</h1>
+  <p>从明天起就要进入数据分析三件套（<code>pandas</code>、<code>statsmodels</code>、<code>scikit-learn</code>），代码里会频繁出现 <code>df.shape</code>、<code>df.head()</code>、<code>model.fit(X)</code>、<code>model.labels_</code>。
+     这一课花 1 小时用大白话讲透<b>类、对象、属性、方法</b>四个词——<b>本课不要求你手写 <code>class</code></b>，只要能一眼看懂别人的代码就完全达标！</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 12（前半，1 小时）</span>
+    <span class="pill src">📖 讲义 06 面向对象编程（概念导读，免实操）</span>
+    <span class="pill">⏱ 约 1 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="类与对象">
+  <div class="kicker">§1 · 四个大白话比喻</div>
+  <h2>类 = 图纸，对象 = 实物，属性 = 特征，方法 = 动作</h2>
+  <p>讲义说“<b>类</b>用于构造<b>具象</b>（对象实例）”。打个比方：<b>类（class）</b>就像一张“学生档案图纸”，规定了每个学生都有姓名、专业、成绩这些<b>属性（特征）</b>，都能打招呼、查是否及格这些<b>方法（动作）</b>；
+     而用这张图纸填出具体信息后，造出来的每一个真实学生，就是一个<b>对象（object）</b>。</p>
+
+  <div class="toolbar">
+    <label class="ctl">姓名 <input class="txt" id="stName" value="林晓" style="width:86px"></label>
+    <label class="ctl">专业 <input class="txt" id="stMajor" value="统计" style="width:86px"></label>
+    <label class="ctl">成绩 <input class="txt" id="stScore" value="91" style="width:66px"></label>
+    <button class="btn primary small" id="btnMake">按图纸造一个对象 ▶</button>
+    <button class="btn small" id="btnMake3">一键造 3 位同学</button>
+    <button class="btn ghost small" id="btnClearObj">清空</button>
+  </div>
+  <div class="stage">
+    <svg id="bpSvg" viewBox="0 0 740 245" width="740" height="245"></svg>
+  </div>
+  <div class="msg info" id="bpMsg">点击“按图纸造一个对象 ▶”，看同一份 <code>Student</code> 图纸如何造出彼此独立的对象；造出来后，还可以点对象上的 <code>greet()</code> / <code>is_pass()</code> 按钮让它执行动作！</div>
+
+  <p>下面是用 Python 写出的极简 <code>class Student</code>（只有 10 行）。<b>你不需要自己写这种代码</b>，只要点“运行”看懂每一行在干什么：</p>
+  <div id="r1"></div>
+  <div class="note"><b>看懂这三处就行：</b>① <code>class Student:</code> 定义图纸；② <code>__init__(self, ...)</code> 在造对象时自动运行，用来把参数存成属性（<code>self</code> 就是“这个对象自己”）；③ <code>s1 = Student("林晓", "统计", 91)</code> 按图纸造出一个具体对象。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="属性 vs 方法">
+  <div class="kicker">§2 · 最实用的一招</div>
+  <h2>一眼分清：<code>对象.属性</code> vs <code>对象.方法()</code></h2>
+  <p>在 Python 里，点号 <code>.</code> 读作“<b>的</b>”。点号后面<b>不带括号</b>的是<b>属性</b>（读取它自带的特征），<b>带括号 <code>()</code></b> 的是<b>方法</b>（让它做一个动作）。点击下方任意表达式查看拆解：</p>
+
+  <div class="toolbar" id="dotChips"></div>
+  <div class="stage" id="dotCard" style="min-height:110px"></div>
+
+  <div class="row">
+    <div class="col tip"><b>口诀：</b><br>
+      • <b>属性（名词，无括号）</b>：它“是什么 / 有多大”——如 <code>s1.name</code>、<code>df.shape</code>、<code>df.columns</code>。<br>
+      • <b>方法（动词，有括号）</b>：让它“做什么”——如 <code>s1.greet()</code>、<code>df.head(3)</code>、<code>df.describe()</code>。</div>
+    <div class="col warnbox"><b>括号写错会怎样？</b><br>
+      • 属性多写了括号（如 <code>df.shape()</code>）：报错 <code>TypeError: 'tuple' object is not callable</code>。<br>
+      • 方法漏写了括号（如 <code>df.head</code>）：不会执行动作，只打印一行 <code>&lt;bound method ...&gt;</code>。</div>
+  </div>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="早就用过对象">
+  <div class="kicker">§3 · 凡物皆对象</div>
+  <h2>其实你从第 2 课起就一直在用对象！</h2>
+  <p>面向对象听起来高大上，但你早就写过几十遍了：字符串、列表、字典、文件全都是对象。点下面每一行以前学过的代码，看看它们背后都是同一个套路：<code>对象.方法(参数)</code>。</p>
+
+  <div class="toolbar" id="pastBtns"></div>
+  <div class="stage" id="pastStage" style="min-height:90px"></div>
+
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="衔接 pandas">
+  <div class="kicker">§4 · 衔接第 10 课 pandas</div>
+  <h2>实战预览：<code>df.shape</code>（属性）vs <code>df.head()</code>（方法）</h2>
+  <p>下一课学 <code>pandas</code> 时，<code>df = pd.read_csv("students.csv")</code> 会返回一个 <b>DataFrame（数据表）对象</b>，习惯起名叫 <code>df</code>。
+     点击下面 5 个最常用的命令，提前感受一下“属性无括号、方法有括号”在真实数据分析里的样子：</p>
+
+  <div class="toolbar" id="pdBtns">
+    <button class="btn small sel" data-pd="shape">df.shape（属性）</button>
+    <button class="btn small" data-pd="columns">df.columns（属性）</button>
+    <button class="btn small" data-pd="dtypes">df.dtypes（属性）</button>
+    <button class="btn small" data-pd="head">df.head(3)（方法）</button>
+    <button class="btn small" data-pd="describe">df.describe()（方法）</button>
+  </div>
+  <div class="stage" id="pdPreview" style="min-height:130px"></div>
+  <div class="msg info" id="pdMsg"></div>
+
+  <p>现在在浏览器里的真 Python 中运行 <code>pandas</code>（首次运行会额外加载 pandas，约 15–40 秒，请稍候）：</p>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="剧透三件套">
+  <div class="kicker">§5 · 为什么今天要懂这个</div>
+  <h2>提前剧透：<code>scikit-learn</code> 与 <code>statsmodels</code> 也是同一套语法</h2>
+  <p>第 12–14 课用 <code>statsmodels</code> 跑回归、用 <code>scikit-learn</code> 跑聚类/降维/分类时，代码长得都像下面这样。点击每一步卡片，看看它对应今天的哪个概念：</p>
+
+  <div class="row" id="pipeCards">
+    <div class="col zone d" data-step="0" style="cursor:pointer">
+      <h4>① 造对象（按图纸实例化）</h4>
+      <code>model = KMeans(n_clusters=3)</code>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">按 KMeans 图纸造出一个“分成 3 类的聚类器对象”。</p>
+    </div>
+    <div class="col zone c" data-step="1" style="cursor:pointer">
+      <h4>② 调方法（让对象干活）</h4>
+      <code>model.fit(X)</code>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">带括号！让聚类器对象读取数据 <code>X</code> 并完成计算。</p>
+    </div>
+    <div class="col zone a" data-step="2" style="cursor:pointer">
+      <h4>③ 读属性（取走结果特征）</h4>
+      <code>model.labels_</code>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">不带括号！直接读取算完后存在对象里的分组标签。</p>
+    </div>
+  </div>
+  <div class="msg info" id="pipeMsg">点击上面三张卡片，对照 <code>statsmodels</code> 和 <code>scikit-learn</code> 的真实写法。</div>
+
+  <p>下面用一个 10 行的迷你版 <code>AverageModel</code> 体验“造对象 → <code>.fit()</code> → 读属性”的完整流程（无需加载 sklearn，秒运行）：</p>
+  <div id="r5"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了（免手写 class，只练“看懂与会用”）</h2>
+  <p class="muted">按学习计划，面向对象不考手写类定义。完成下面 5 道轻练习，确保你能一眼分清属性和方法。</p>
+
+  <div class="ex" id="e1" data-prog="L9E1" data-nav="属性还是方法">
+    <h3><span class="tag">E1</span>分类游戏：哪些是属性，哪些是方法？</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L9E2" data-nav="概念判断">
+    <h3><span class="tag">E2</span>面向对象大白话判断</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L9E3" data-nav="读代码猜输出">
+    <h3><span class="tag">E3</span>只看不写：读懂下面的代码片段</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L9E4" data-nav="括号纠错">
+    <h3><span class="tag">E4</span>帮同学修掉一个常见报错</h3>
+    <p>某同学用 pandas 读入数据表 <code>df</code> 后，想查看它有几行几列，写了 <code>df.shape()</code>，结果报错：<br>
+       <code>TypeError: 'tuple' object is not callable</code>。<br>
+       请问正确的写法应该是什么？</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L9E5" data-nav="初试 pandas 对象">
+    <h3><span class="tag">E5</span>初试 pandas：读属性 + 调方法</h3>
+    <p>虚拟文件 <code>students.csv</code> 已就绪。请你用 <code>pd.read_csv("students.csv")</code> 读入到 <code>df</code>，然后：<br>
+       ① 用<b>属性</b> <code>df.shape</code> 把表的（行数, 列数）存到变量 <code>shape</code>；<br>
+       ② 用<b>方法</b> <code>df.head(3)</code> 把前 3 行存到变量 <code>top3</code>；<br>
+       ③ 打印 <code>shape</code> 和 <code>top3</code>。</p>
+    <div id="e5Run"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson10.html" style="color:inherit">第 10 课：pandas（一）：读表与概览 →</a></h2>
+  <p>恭喜完成 Python 基础篇！从下一课开始，正式进入第三部分“数据分析三件套”，用 <code>pandas</code> 像玩智能 Excel 一样轻松驾驭数据表。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson9.js"></script>
+</body>
+</html>

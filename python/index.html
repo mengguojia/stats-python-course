@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 程序设计与数据分析 · 交互式课程</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="python">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="spacer"></span>
+  <a class="other" href="../index.html">⌂ 学习门户</a>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程 →</a>
+</header>
+<main style="max-width:1100px;margin:0 auto">
+  <div class="hero">
+    <div class="kicker">交互式课程 · 配套《计算机程序设计基础（Python）》讲义</div>
+    <h1>Python 程序设计与数据分析</h1>
+    <p>零基础起步：从 <code>print("Hello")</code> 到用 <code>pandas</code>、<code>statsmodels</code>、<code>scikit-learn</code> 复现多元统计课里的回归、聚类、降维与分类。
+      每页都有<b>可以直接在浏览器里运行的代码框</b>，改一改、点“运行”就能看到结果；还有自动判题的练习。</p>
+    <div class="meta"><span class="pill day">对应 20 天计划的下午 Python 线</span><span class="pill src">OOP 只理解概念，不考手写</span><span class="pill">进度自动保存在本浏览器</span></div>
+    <div class="note" style="max-width:780px">代码框由 <b>Pyodide</b>（浏览器里的 Python）驱动：<b>第一次点“运行”需要联网下载约 10MB</b>，之后同一页面内秒开。用到 pandas / scikit-learn 时会再额外加载几十 MB，请耐心等待进度提示。</div>
+  </div>
+  <svg id="map" viewBox="0 0 1060 120" width="100%" style="margin:10px 0 0"></svg>
+  <div id="parts"></div>
+
+  <section class="card" style="margin-top:30px">
+    <div class="kicker">学习日程</div>
+    <h2>和《20 天自学计划》怎么对应？</h2>
+    <p class="muted">周一到周四下午各学 2 小时 Python；周五下午集中独立编程。下表把计划里的每一天映射到本站的课程。</p>
+    <div id="plan"></div>
+  </section>
+</main>
+<script src="../common/core.js"></script>
+<script src="../common/coursemap.js"></script>
+<script>
+CourseMap({ parts: [
+  { title: '第一部分 · 起步', sub: '先把 AI 用成助教、把环境搭好，再学会让程序做判断、做重复。', color: '#3b5bdb', ls: [
+    { t: '引言：程序、Python 与 AI 助教', d: '程序是什么；三条 AI 学习铁律；四套提问模板；环境自检。', days: 'Day 1–2', src: '00 引言' },
+    { t: '基本语法元素', d: '变量与赋值、整数/小数/字符串、四则运算、print 与 input。', days: 'Day 3', src: '01 基本语法元素' },
+    { t: '布尔与分支', d: 'True/False、比较与逻辑运算、if / elif / else。', days: 'Day 4–5', src: '02 程序控制结构（上）' },
+    { t: '循环与基础防错', d: 'for + range、while、break/continue、try-except 入门。', days: 'Day 6', src: '02 程序控制结构（下）' },
+  ]},
+  { title: '第二部分 · 组织代码与数据', sub: '把代码装进函数，把数据装进列表、字典和文件。', color: '#2f9e44', ls: [
+    { t: '函数与模块', d: 'def、参数与返回值、局部与全局变量、import math / random。', days: 'Day 7', src: '03 函数与模块' },
+    { t: '字符串与文件', d: '索引切片、strip/split/replace、f-string、with open 读写文件。', days: 'Day 8', src: '04 文本处理' },
+    { t: '列表、元组与 CSV', d: '列表增删改查与遍历、元组、用 csv 模块读表格。', days: 'Day 9–10', src: '05 复合数据处理（上）' },
+    { t: '字典与集合', d: '键值对、.get()、遍历；集合去重；词频统计。', days: 'Day 11', src: '05 复合数据处理（下）' },
+    { t: '面向对象：只求看懂', d: '类=图纸、对象=实物、属性=特征、方法=动作；读懂 df.shape 与 df.head()。', days: 'Day 12', src: '06 面向对象编程' },
+  ]},
+  { title: '第三部分 · 数据分析三件套', sub: 'pandas 管数据，statsmodels 出统计报告，scikit-learn 做分群、降维与预测。', color: '#f08c00', ls: [
+    { t: 'pandas（一）：读表与概览', d: 'DataFrame 与 Series；read_csv；head/info/describe；选列选行。', days: 'Day 12', src: 'pandas' },
+    { t: 'pandas（二）：筛选、清洗与分组', d: '条件筛选、排序、缺失值、去重、get_dummies、groupby。', days: 'Day 13–15', src: 'pandas' },
+    { t: 'statsmodels：回归与统计报告', d: 'smf.ols 公式写法；summary 逐项对照 SPSS；VIF；smf.logit。', days: 'Day 14–15 · 19', src: 'statsmodels' },
+    { t: 'scikit-learn（一）：套路、聚类与降维', d: '创建 → fit → transform/predict；StandardScaler；KMeans；PCA。', days: 'Day 16–17', src: 'scikit-learn' },
+    { t: 'scikit-learn（二）：分类与三包串联', d: 'train_test_split；LDA 与 LogisticRegression；混淆矩阵；结业项目。', days: 'Day 18–20', src: 'scikit-learn' },
+  ]},
+]});
+PlanTable($('#plan'), [
+  { day: 'Day 1', text: '认识 AI 的边界与三条学习铁律；装好 Anaconda / VS Code / Jupyter。', ls: [1] },
+  { day: 'Day 2', text: '练熟四套提问模板；“生成数据 → 打开数据 → 问 AI 排错”演练。', ls: [1] },
+  { day: 'Day 3', text: '00 引言（速览）+ 01 基本语法元素。', ls: [2] },
+  { day: 'Day 4', text: '02 程序控制结构（上）：布尔与分支。', ls: [3] },
+  { day: 'Day 5', fri: true, text: '独立完成：存款利息计算、成绩等级判断、闰年判断。', ls: [2, 3] },
+  { day: 'Day 6', text: '02 程序控制结构（下）：循环与基础防错。', ls: [4] },
+  { day: 'Day 7', text: '03 函数与模块（精简核心）。', ls: [5] },
+  { day: 'Day 8', text: '04 文本处理（精简核心）。', ls: [6] },
+  { day: 'Day 9', text: '05 复合数据处理（上）：列表、元组、csv。', ls: [7] },
+  { day: 'Day 10', fri: true, text: '独立完成：九九乘法表、均值/最值函数、读 CSV 统计行数与总和。', ls: [4, 5, 7] },
+  { day: 'Day 11', text: '05 复合数据处理（下）：字典与集合。', ls: [8] },
+  { day: 'Day 12', text: '06 面向对象概念导读（1h）+ pandas 起步（1h）。', ls: [9, 10] },
+  { day: 'Day 13', text: 'pandas 核心：筛选、清洗与汇总。', ls: [11] },
+  { day: 'Day 14', text: 'statsmodels 入门：跑回归、读报告。', ls: [12] },
+  { day: 'Day 15', fri: true, text: '用 pandas 清洗数据，再用 statsmodels 跑回归，与 SPSS 输出逐项核对。', ls: [11, 12] },
+  { day: 'Day 16', text: 'scikit-learn（一）：三步套路与预处理。', ls: [13] },
+  { day: 'Day 17', text: 'scikit-learn（二）：KMeans 聚类与 PCA 降维。', ls: [13] },
+  { day: 'Day 18', text: 'scikit-learn（三）：LDA、LogisticRegression 与混淆矩阵。', ls: [14] },
+  { day: 'Day 19', text: 'smf.logit vs LogisticRegression；整理三包代码模板卡片。', ls: [12, 14] },
+  { day: 'Day 20', fri: true, text: '结业上机：pandas + scikit-learn + statsmodels 复现聚类、PCA 与 Logistic 回归。', ls: [14] },
+]);
+</script>
+</body>
+</html>

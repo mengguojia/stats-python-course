@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 课 · 列联表与卡方检验 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>
+  table.ct { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+  table.ct th, table.ct td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  table.ct th { background: #faf8f2; font-weight: 600; }
+  table.ct td.cell { min-width: 118px; transition: background .25s; }
+  table.ct td.cell .o { font-size: 20px; font-weight: 700; }
+  table.ct td.cell .e { font-size: 12px; color: var(--muted); }
+  table.ct td.cell .c { font-size: 12px; font-family: var(--mono); }
+  table.ct td.cell .pm { display: flex; gap: 4px; justify-content: center; margin-top: 2px; }
+  table.ct td.cell .pm button { width: 26px; height: 22px; padding: 0; line-height: 18px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 700; }
+  table.ct td.cell .pm button:hover { background: var(--accent-soft); }
+  table.ct td.low { outline: 3px solid var(--false); outline-offset: -3px; }
+  table.ct td.tot { color: var(--muted); font-weight: 600; }
+  .bars .bar { display: flex; height: 30px; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+  .bars .bar div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 600; transition: flex-basis .3s; white-space: nowrap; overflow: hidden; }
+  .bars .lab { font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-block; margin-right: 12px; font-size: 13px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .dataview { border-collapse: collapse; font-size: 13px; font-family: var(--mono); }
+  .dataview th, .dataview td { border: 1px solid #c9c9c9; padding: 3px 10px; }
+  .dataview th { background: #eef1f6; }
+  .dataview td.w { background: var(--gold-soft); }
+</style>
+</head>
+<body data-course="stats" data-lesson="13" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L13</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第四部分 · 第 13 课</div>
+  <h1>列联表与卡方检验</h1>
+  <p>调查了 1989 位饮酒者：男性里 53% 爱喝黑啤，女性里只有 33%。这说明“性别”和“啤酒偏好”<b>有关联</b>吗？还是只是抽样的偶然？
+     前面学的 t 检验、回归都需要<b>数值</b>变量，这一课处理两个<b>分类</b>变量——用一张可以随手改的交叉表，看懂<b>期望频数</b>、<b>χ² 统计量</b>和 SPSS 的 Crosstabs 输出。最后速览两个“亲戚”：对应分析与典型相关。</p>
+  <div class="meta"><span class="pill day">📅 Day 18</span><span class="pill src">📖 第 13 章 13.2 p.264–270 · 第 11–12 章引言</span><span class="pill">⏱ 约 2 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="两个分类变量有关吗？">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>两个分类变量，有没有关联？</h2>
+  <p>性别（男/女）、啤酒偏好（淡/普通/黑）都只能“分类”，不能加减乘除。把它们交叉计数，就得到一张<b>列联表</b>（交叉表）。教材表 13.1 就是一张 2×3 列联表。</p>
+  <p><b>判断有没有关联的直觉：</b>把每一行换成百分比，比一比各行的“构成”是否一样。如果男女的偏好构成完全一样，说明知道性别对猜偏好毫无帮助——两变量<b>独立</b>；构成差得越多，<b>关联</b>越强。
+    拖动下面的滑块，在“完全独立的世界”和“教材真实数据”之间来回切换。</p>
+  <div class="toolbar">
+    <label class="ctl">关联强度 <input type="range" id="mixT" min="0" max="1.5" step="0.01" value="1"><b id="mixTV"></b></label>
+    <button class="btn small" id="mix0">完全独立</button><button class="btn small" id="mix1">教材真实数据</button><button class="btn small" id="mix15">更强的关联</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 440px"><div id="mixTable"></div></div>
+    <div class="col"><div class="bars" id="mixBars"></div><div class="legend" id="mixLegend"></div></div>
+  </div>
+  <div class="msg" id="mixOut"></div>
+  <div class="note"><b>关键发现：</b>当男女两条百分比条完全一样时，χ² = 0；两条差得越多，χ² 越大。<b>χ² 就是“现实”与“假如独立”之间差距的总分</b>。下一节我们拆开看这个总分是怎么一格一格算出来的。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="期望频数与 χ²">
+  <div class="kicker">§2 · 核心思想</div>
+  <h2>观测频数 O vs 期望频数 E：一格一格比差距</h2>
+  <p>假如两个变量真的独立（H₀），每一格<b>应该</b>有多少人？答案是<b>期望频数</b>：</p>
+  <div class="def"><b>期望频数</b> E = 行合计 × 列合计 ÷ 总数　　<b>每格贡献</b> = (O − E)² / E　　<b>χ²</b> = 所有格子的贡献相加　　<b>df</b> = (行数 − 1) × (列数 − 1)</div>
+  <p>下面的交叉表可以随便改：点格子里的 <b>+ / −</b> 改频数，也可以增删行列。每格显示：<b>大字 = 观测 O</b>，小字 = 期望 E 和贡献值。格子底色越深，贡献越大（<span style="color:#e03131;font-weight:700">红 = 比期望多</span>，<span style="color:#3b5bdb;font-weight:700">蓝 = 比期望少</span>）；<span style="color:var(--false)">红框</span> = 期望频数小于 5。</p>
+  <div class="toolbar">
+    <button class="btn small sel" data-preset="beer">教材例 13.1 啤酒偏好</button>
+    <button class="btn small" data-preset="indep">完全独立的表</button>
+    <button class="btn small" data-preset="small">小样本（示意）</button>
+    <span class="muted">｜</span>
+    <span class="muted" style="font-size:13px">每次加减</span>
+    <button class="btn small" data-step="1">1</button><button class="btn small" data-step="10">10</button><button class="btn small sel" data-step="50">50</button>
+  </div>
+  <div class="toolbar">
+    <button class="btn small ghost" id="ctAddR">＋ 行</button><button class="btn small ghost" id="ctDelR">－ 行</button>
+    <button class="btn small ghost" id="ctAddC">＋ 列</button><button class="btn small ghost" id="ctDelC">－ 列</button>
+    <button class="btn small ghost" id="ctX10">全部 ×10</button><button class="btn small ghost" id="ctD10">全部 ÷10</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 560px"><div id="ctTable" style="overflow-x:auto"></div></div>
+    <div class="col" style="flex:0 1 300px"><div id="ctStats"></div></div>
+  </div>
+  <div class="msg" id="ctWarn"></div>
+  <div class="row">
+    <div class="col tip"><b>试一试：</b>点“完全独立的表”，再把任意一格加 50——只有这一格附近的格子变色，χ² 从 0 开始上涨。</div>
+    <div class="col note"><b>再试：</b>回到教材数据，点“全部 ÷10”。各行的<b>百分比构成没变</b>，χ² 却缩小到约 1/10——样本越大，同样的差异越“显著”。</div>
+  </div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="χ² 分布与 p 值">
+  <div class="kicker">§3 · 核心思想（续）</div>
+  <h2>χ² 有多大才算“大”？看 χ² 分布的右尾</h2>
+  <p>即使两变量真的独立，抽样误差也会让 χ² 略大于 0。H₀ 为真时 χ² 服从自由度为 df 的 <b>χ² 分布</b>。我们算出的 χ² 落在右尾越远，<b>p 值</b>（红色阴影面积）越小。卡方检验<b>只看右尾</b>：差距只可能“大”，不会“负”。</p>
+  <div class="toolbar">
+    <label class="ctl">自由度 df <input type="range" id="cqDf" min="1" max="12" step="1" value="2"><b id="cqDfV"></b></label>
+    <label class="ctl">χ² 值 <input type="range" id="cqX" min="0" max="30" step="0.05" value="4"><b id="cqXV"></b></label>
+    <button class="btn small primary" id="cqFrom">带入 §2 当前表格的 χ² 与 df</button>
+  </div>
+  <div class="stage"><svg id="cqPlot"></svg></div>
+  <div class="msg" id="cqOut"></div>
+  <div class="note">教材 p.267：表 13.1 的 χ² = 90.685，df = (2−1)×(3−1) = 2，α = 0.05 时临界值 χ²₀.₉₅(2) = <b>5.991</b>。90.685 远远大于 5.991，所以拒绝“性别与啤酒偏好独立”的原假设。拖动 df 看看：<b>自由度越大，曲线越往右移，临界值也越大</b>——格子越多，“偶然的差距总分”本来就越大。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="前提：期望频数 ≥ 5">
+  <div class="kicker">§4 · 前提条件</div>
+  <h2>唯一要盯的门槛：期望频数别太小</h2>
+  <p>χ² 分布只是一个<b>近似</b>，期望频数太小时近似就不准了，p 值不可信。SPSS 会在 Chi-Square Tests 表下面用一行<b>脚注 a</b> 自动提醒你。保持教材数据的百分比构成不变，只改总样本量 N，看看脚注怎么变。</p>
+  <div class="toolbar"><label class="ctl">总样本量 N <input type="range" id="lowN" min="20" max="2000" step="1" value="1989"><b id="lowNV"></b></label>
+    <button class="btn small" id="lowN1989">N = 1989（教材）</button><button class="btn small" id="lowN60">N = 60</button><button class="btn small" id="lowN25">N = 25</button></div>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div id="lowTable"></div></div>
+    <div class="col"><div id="lowFoot"></div></div>
+  </div>
+  <div class="def"><b>经验法则：</b>① 期望频数 &lt; 5 的格子<b>不超过 20%</b>；② 没有任何格子期望频数 &lt; 1。不满足时：合并相近的类别（如“普通”并入“淡”），或对 2×2 表改看 <b>Fisher's Exact Test</b>（SPSS 对 2×2 表会自动给出）。</div>
+  <div class="warnbox"><b>常见误区：</b>门槛说的是<b>期望</b>频数 E，不是观测频数 O。某格观测到 0 人也可以，只要它的期望频数够大。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="SPSS：Crosstabs">
+  <div class="kicker">§5 · SPSS 怎么点 &amp; 结果表怎么看</div>
+  <h2>例 13.1：Weight Cases → Crosstabs → Chi-square</h2>
+  <p>教材把表 13.1 录成 6 行“汇总数据”：每行是一种组合，外加一列<b>频数</b>。这样录入<b>必须先做 Weight Cases（个案加权）</b>，告诉 SPSS“这一行代表 352 个人”。教材特别强调：忘了这一步，命令<b>照样能执行，但结果是错的</b>。切换开关亲眼看看。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 330px">
+      <table class="dataview" id="dvTable"></table>
+      <div class="toolbar"><button class="btn small sel" id="wOn">✓ 已执行 Weight Cases</button><button class="btn small" id="wOff">✗ 忘了 Weight Cases</button></div>
+      <div class="spss" style="margin-top:6px"><div class="menu-path"><span>Data 数据</span><span>Weight Cases 个案加权</span></div>选 Weight cases by，把“频数”放入 Frequency Variable，OK。</div>
+      <div class="spss"><div class="menu-path"><span>Analyze</span><span>Descriptive Statistics</span><span>Crosstabs 交叉表</span></div>“性别”→ Row(s)，“啤酒偏好”→ Column(s)；点 <b>Statistics</b> 勾选 <b>Chi-square</b>（可再勾 Phi and Cramer's V）；点 <b>Cells</b> 勾选 Expected 与 Row 百分比（可选）。OK。</div>
+    </div>
+    <div class="col"><div id="spssOut"></div><div class="msg" id="spssExp"></div></div>
+  </div>
+  <div class="msg" id="spssOutMsg"></div>
+  <div class="def"><b>读表三步：</b>① 看脚注 a：期望频数 &lt; 5 的格子是否不超过 20%（门槛）；② 看 <b>Pearson Chi-Square</b> 那一行的 <b>Asymp. Sig.</b>：&lt; 0.05 → 两变量有关联；③ 回到交叉表看百分比，说清楚“谁更偏好什么”。（可选）Cramer's V 衡量关联强弱：0 ~ 1，越大越强。</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="速览：对应分析">
+  <div class="kicker">§6 · 速览第 11 章</div>
+  <h2>对应分析：把一张大交叉表画成一张“地图”</h2>
+  <p>卡方检验只回答“有没有关联”。当两个分类变量的类别很多时（比如 5 种学历 × 3 位候选人），我们还想知道<b>哪些类别彼此“靠得近”</b>。对应分析（Correspondence Analysis）把交叉表的<b>行和列画在同一张平面图上</b>：行点靠近某个列点，说明这一行在该列上“比平均更多”。</p>
+  <p>教材第 11 章开头的例子：1992 年美国大选，研究学历与投票倾向的关系。下面是一份<b>仿照该例虚构的示意数据</b>（不是真实数据）。<b>点击任意一个学历点</b>，看它的“投票构成”与平均构成的差异，以及它在图上靠近谁。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="caPlot"></svg></div></div>
+    <div class="col"><div id="caTable"></div><div class="bars" id="caBars"></div><div class="msg" id="caOut"></div></div>
+  </div>
+  <div class="row">
+    <div class="col note"><b>它的定位：</b>描述性的“可视化工具”，<b>不给 p 值</b>，不能说明关联是否显著（教材 p.237 列出的第一个缺点）。所以实际中常常<b>先做卡方检验确认有关联，再用对应分析画图解读</b>。</div>
+    <div class="col tip"><b>SPSS：</b><span class="m">Analyze → Dimension Reduction → Correspondence Analysis</span>。同样要先 Weight Cases。重点看两维的累计惯量（Inertia，类似“累计贡献率”）和那张对应图。</div>
+  </div>
+</section>
+
+<!-- ============ S7 ============ -->
+<section class="card" id="s7" data-nav="速览：典型相关">
+  <div class="kicker">§7 · 速览第 12 章</div>
+  <h2>典型相关：一组变量 ↔ 另一组变量</h2>
+  <p>回忆相关的“家族”：两个变量用简单相关 r；一个变量对多个变量用复相关 R；那<b>一组变量和另一组变量</b>（比如 3 个“创新投入”指标与 3 个“创新产出”指标）之间的整体关系呢？这就是<b>典型相关分析</b>（Canonical Correlation）。点下面的按钮逐级升级。</p>
+  <div class="toolbar">
+    <button class="btn small sel" data-cc="1">简单相关：1 ↔ 1</button>
+    <button class="btn small" data-cc="2">复相关：多 → 1</button>
+    <button class="btn small" data-cc="3">典型相关：多 ↔ 多</button>
+  </div>
+  <div class="stage"><svg id="ccPlot"></svg></div>
+  <div class="msg info" id="ccOut"></div>
+  <div class="note"><b>一句话记住：</b>典型相关 = “双管的主成分分析”（教材 p.250）。在每组里各造一个综合变量（U 与 V），让 U 和 V 的相关<b>尽可能大</b>，这个最大相关就是第一典型相关系数。例 12.1 用它研究上市公司“获利能力指标组”与其他财务指标组的关系。本课程只要求知道<b>干什么用</b>。</div>
+  <h3 style="margin-top:18px">小游戏：这个问题该用谁？</h3>
+  <div id="ccSort"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L13E1" data-nav="算一个期望频数">
+    <h3><span class="tag">E1</span>算一个期望频数</h3>
+    <p>表 13.1 中，女性合计 636 人，淡啤酒合计 645 人，总数 1989 人。若性别与偏好独立，“女性 × 淡啤酒”这一格的期望频数是多少？（保留两位小数）</p>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L13E2" data-nav="读 Chi-Square Tests">
+    <h3><span class="tag">E2</span>读 Chi-Square Tests（随机生成的数据）</h3>
+    <p>某校调查了“年级”与“每周运动频率”。先看脚注判断检验是否可信，再下结论。点“换一份”可以反复练。</p>
+    <div id="e2Table"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L13E3" data-nav="判断对错">
+    <h3><span class="tag">E3</span>判断对错</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L13E4" data-nav="自由度">
+    <h3><span class="tag">E4</span>自由度</h3>
+    <p>研究“4 个专业”与“5 种毕业去向”是否有关联，交叉表是 4×5 的。Pearson χ² 检验的自由度 df = ？</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L13E5" data-nav="Weight Cases">
+    <h3><span class="tag">E5</span>SPSS 操作陷阱</h3>
+    <div id="e5Box"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L13E6" data-nav="选对方法">
+    <h3><span class="tag">E6</span>选对方法</h3>
+    <div id="e6Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson14.html" style="color:inherit">第 14 课：二元 Logistic 回归 →</a></h2>
+  <p>卡方检验只能看两个分类变量“有没有关系”。如果想用年龄、性别、收入等<b>多个</b>因素去<b>预测</b>一个“是/否”结果呢？下一课用一条可以拖动的 S 形曲线，看懂 Logistic 回归和 Exp(B)。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson13.js"></script>
+</body>
+</html>

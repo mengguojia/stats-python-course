@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 课 · 列表、元组与 CSV · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="python" data-lesson="7" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L7</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 7 课</div>
+  <h1>列表、元组与 CSV</h1>
+  <p>前面我们一次只存一个数字或一句话；真正做数据分析时，手里动辄是几百个成绩、几千行表格。
+     这一课学会用<b>列表（list）</b>把一堆数据排成一队、随时增删改查，认识不可修改的<b>元组（tuple）</b>，并用标准库 <code>csv</code> 读进真实的表格数据。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 9–10（Day 10 周五实操）</span>
+    <span class="pill src">📖 讲义 05 复合数据处理（上，略 bytes 与栈队列）</span>
+    <span class="pill">⏱ 约 2 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="列表增删改查">
+  <div class="kicker">§1 · 列表的基本操作</div>
+  <h2>列表（list）：能随时增删改的格子排</h2>
+  <p>列表用方括号 <code>[ ]</code> 括起来，元素按先后顺序排成一排，允许重复，而且<b>随时可以修改</b>（讲义把这种可变对象叫做<b>无常序列</b>）。
+     点下面的按钮操作这排成绩格子，观察下标和内容怎么变化。</p>
+
+  <div class="toolbar">
+    <label class="ctl">数值 <input class="txt" id="lVal" value="95" style="width:72px"></label>
+    <label class="ctl">位置 <input class="txt" id="lIdx" value="1" style="width:56px"></label>
+    <button class="btn primary small" id="btnAppend">append(值)</button>
+    <button class="btn small" id="btnInsert">insert(位置, 值)</button>
+    <button class="btn small" id="btnRemove">remove(值)</button>
+    <button class="btn small" id="btnPop">pop(位置)</button>
+    <button class="btn small" id="btnSort">sort() 升序</button>
+    <button class="btn small" id="btnSortDesc">sort(reverse=True)</button>
+    <button class="btn ghost small" id="btnReset">重置</button>
+  </div>
+  <div class="stage">
+    <svg id="listSvg" viewBox="0 0 740 150" width="740" height="150"></svg>
+  </div>
+  <div class="msg info" id="listMsg"></div>
+
+  <div class="row">
+    <div class="col def"><b>最常用的五个更新方法：</b><br>
+      • <code>s.append(x)</code>：末尾追加一个元素<br>
+      • <code>s.insert(i, x)</code>：插到下标 <code>i</code>，后面元素右移<br>
+      • <code>s.remove(x)</code>：按<b>值</b>删掉第一次出现的 <code>x</code><br>
+      • <code>s.pop(i)</code>：按<b>位置</b>弹出并返回该元素（省略 <code>i</code> 弹最后一个）<br>
+      • <code>s.sort()</code>：原位排序（加 <code>reverse=True</code> 为降序）</div>
+    <div class="col warnbox"><b>经典踩坑：<code>nums = nums.sort()</code>！</b><br>
+      <code>sort()</code> 直接改动原列表，<b>返回值是 <code>None</code></b>。写成 <code>nums = nums.sort()</code> 会把列表弄丢！<br>
+      • 想原地排：直接写 <code>nums.sort()</code><br>
+      • 想保留原列表、得到新列表：用 <code>new_nums = sorted(nums)</code></div>
+  </div>
+  <div id="r1"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="索引与切片">
+  <div class="kicker">§2 · 序列通用操作</div>
+  <h2>索引与切片：从列表里切出一小段</h2>
+  <p>列表和第 6 课学过的字符串都是<b>序列</b>，所以索引与切片规则完全复用：正下标从 <code>0</code> 开始，负下标从 <code>-1</code> 倒数；切片 <code>a[start:stop:step]</code> 永远是<b>左闭右开</b>（包含 <code>start</code>，不包含 <code>stop</code>），且会返回一个<b>新列表</b>。</p>
+
+  <div class="toolbar">
+    <label class="ctl">start <select class="txt" id="slStart"></select></label>
+    <label class="ctl">stop <select class="txt" id="slStop"></select></label>
+    <label class="ctl">step <select class="txt" id="slStep"></select></label>
+    <button class="btn small" data-preset="0,5,1">工作日 [:5]</button>
+    <button class="btn small" data-preset="5,,1">周末 [5:]</button>
+    <button class="btn small" data-preset=",,2">隔天 [::2]</button>
+    <button class="btn small" data-preset=",,-1">倒序 [::-1]</button>
+  </div>
+  <div class="stage">
+    <svg id="sliceSvg" viewBox="0 0 740 165" width="740" height="165"></svg>
+  </div>
+  <div class="msg info" id="sliceMsg"></div>
+
+  <div class="note"><b>小心别名！</b>写 <code>b = a</code> 时，两个名字指向<b>同一个列表</b>（改 <code>b</code> 也会改 <code>a</code>）。想要一份独立副本，请写 <code>b = a[:]</code> 或 <code>b = a.copy()</code>。</div>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="遍历与统计">
+  <div class="kicker">§3 · 循环与列表生成式</div>
+  <h2>遍历列表：三种写法与一行筛选</h2>
+  <p>拿到一列成绩后，最常做的就是逐个扫一遍（遍历）来求和、找最大值或筛选。Python 有三种常见遍历写法，切换下方按钮并一步步执行，看它们有什么区别。</p>
+
+  <div class="toolbar">
+    <button class="btn small sel" data-mode="elem">① 直接取元素 for x in a</button>
+    <button class="btn small" data-mode="idx">② 按下标取 for i in range(len(a))</button>
+    <button class="btn small" data-mode="enum">③ 同时拿下标和值 enumerate(a)</button>
+    <button class="btn primary small" id="trNext">下一步 ▶</button>
+    <button class="btn ghost small" id="trReset">重来</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 340px">
+      <pre class="code" id="trCode"></pre>
+      <div class="msg info" id="trMsg"></div>
+    </div>
+    <div class="col">
+      <div class="stage"><svg id="trSvg" viewBox="0 0 420 150" width="420" height="150"></svg></div>
+    </div>
+  </div>
+
+  <div class="tip"><b>实用建议：</b>只要值，用 <code>for x in a</code> 最简洁；既要序号又要值，用 <code>for i, x in enumerate(a)</code>。另外，求和/最值直接用内置函数 <code>sum(a)</code>、<code>max(a)</code>、<code>min(a)</code>、<code>len(a)</code>，别自己重复造轮子。</div>
+  <p>顺带认识一行造新列表的<b>列表生成式</b>：<code>[x for x in scores if x &gt;= 85]</code>，读起来就像自然语言“把 <code>scores</code> 里所有 ≥ 85 的 <code>x</code> 挑出来组成新列表”。</p>
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="元组：有常序列">
+  <div class="kicker">§4 · 有常 vs 无常</div>
+  <h2>元组（tuple）：加了锁的“有常”序列</h2>
+  <p>元组用小括号 <code>( )</code> 表示（本质上是逗号分隔），和列表几乎一模一样，唯一的核心区别是：<b>创建之后不能增、删、改</b>（讲义叫做<b>有常序列</b>）。点击下面的操作，同时对列表和元组做实验。</p>
+
+  <div class="toolbar" id="tupBtns">
+    <button class="btn small" data-op="read">读取 a[0]</button>
+    <button class="btn small" data-op="slice">切片 a[1:]</button>
+    <button class="btn small" data-op="unpack">解包 x, y, z = a</button>
+    <button class="btn small" data-op="set">修改 a[0] = 99</button>
+    <button class="btn small" data-op="append">追加 a.append(100)</button>
+    <button class="btn small" data-op="len">求长度 len(a)</button>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="stage" id="cmpList" style="min-height:105px"></div>
+    </div>
+    <div class="col">
+      <div class="stage" id="cmpTuple" style="min-height:105px"></div>
+    </div>
+  </div>
+  <div class="msg info" id="cmpMsg">点击上方任意操作，对比列表（无常）与元组（有常）的反应。</div>
+
+  <div class="row">
+    <div class="col def"><b>为什么需要不能改的元组？</b><br>
+      ① <b>防误改</b>：像经纬度 <code>(39.9, 116.4)</code>、RGB 颜色、表格尺寸 <code>(8, 5)</code>（后面 pandas 的 <code>df.shape</code> 就是元组！）。<br>
+      ② <b>多返回值与解包</b>：函数 <code>return 均值, 标准差</code> 返回的就是元组；<code>a, b = b, a</code> 也是元组解包。</div>
+    <div class="col warnbox"><b>单元素元组的逗号陷阱：</b><br>
+      <code>(5)</code> 只是带括号的整数 <code>int</code>！只有一个元素的元组<b>必须加尾逗号</b>：<code>(5,)</code>。</div>
+  </div>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="用 csv 读表格">
+  <div class="kicker">§5 · 二维列表与表格文件</div>
+  <h2>用 csv 模块读取表格数据</h2>
+  <p><b>CSV</b>（Comma-Separated Values，逗号分隔值）是数据分析最通用的纯文本表格格式：一行一条记录，列之间用逗号隔开。Excel 和 SPSS 都能直接导出和打开 CSV。
+     本页已为你准备好一份虚拟文件 <code>scores.csv</code>。点击下面左侧的任意一行，看看 <code>csv.reader</code> 把它读成了什么列表。</p>
+
+  <div class="row">
+    <div class="col">
+      <h4>原始文本 <code>scores.csv</code>（点击某一行）</h4>
+      <div class="stage" id="csvRaw" style="font-family:var(--mono);font-size:13px;line-height:1.9"></div>
+    </div>
+    <div class="col">
+      <h4><code>csv.reader</code> 读出的 Python 列表</h4>
+      <div class="stage" id="csvParsed" style="min-height:180px"></div>
+    </div>
+  </div>
+  <div class="msg info" id="csvMsg">点击左侧任意一行，观察 CSV 文本如何变成字符串列表。</div>
+
+  <div class="warnbox"><b>读 CSV 最常见的两个坑：</b><br>
+    ① 第一行通常是<b>表头</b>（<code>['姓名', '班级', '数学', ...]</code>），计算前要用 <code>header = next(reader)</code> 跳过。<br>
+    ② <code>csv.reader</code> 读出的每一个格子<b>都是字符串</b>（如 <code>'91'</code> 而不是 <code>91</code>），求和前必须用 <code>int()</code> 或 <code>float()</code> 转换！</div>
+  <div id="r5"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">本课包含 Day 10 周五核心实操题（E5）。先自己独立写，跑通再看参考答案。</p>
+
+  <div class="ex" id="e1" data-prog="L7E1" data-nav="切片与方法预测">
+    <h3><span class="tag">E1</span>不运行，先预测结果</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L7E2" data-nav="列表还是元组">
+    <h3><span class="tag">E2</span>分一分：该用列表（list）还是元组（tuple）？</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L7E3" data-nav="清洗与筛选列表">
+    <h3><span class="tag">E3</span>清洗异常值并取前三名</h3>
+    <p>某次测验录入的成绩列表 <code>raw = [85, -1, 92, 0, 78, -5, 96, 61]</code> 中混入了无效记录（≤ 0 的数）。
+       请你筛选出所有<b>大于 0</b> 的有效成绩存到列表 <code>valid</code>，将 <code>valid</code> 按<b>从高到低</b>排序，再切片取出前 3 名存到 <code>top3</code>。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L7E4" data-nav="读 CSV 流程排序">
+    <h3><span class="tag">E4</span>把代码排成正确顺序：读取 CSV 并求某列总和</h3>
+    <p>程序要求：用 <code>csv.reader</code> 打开 <code>scores.csv</code>，跳过表头，把第 3 列（下标 2，数学成绩）累加到 <code>total</code>。</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L7E5" data-nav="读 CSV 统计（周五题）">
+    <h3><span class="tag">E5</span>Day 10 周五实操：读 CSV 统计行数与总和</h3>
+    <p>虚拟文件 <code>scores.csv</code> 已经准备好（表头为 <code>姓名,班级,数学,英语,统计</code>，后面是 8 位同学的成绩）。
+       请用 <code>csv</code> 模块读取它，跳过表头后计算：<br>
+       ① 学生人数 <code>n_rows</code>（数据行数）；<br>
+       ② <b>统计</b>列（下标 <code>4</code>）的总分 <code>stat_total</code>；<br>
+       ③ 统计列的平均分 <code>stat_avg</code>，并打印出来。</p>
+    <div id="e5Run"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson8.html" style="color:inherit">第 8 课：字典与集合 →</a></h2>
+  <p>列表靠位置下标找数据；如果我想直接按“姓名”查成绩，或者给一份名单一键去重，下一课的字典和集合就是神器。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson7.js"></script>
+</body>
+</html>

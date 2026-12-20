@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 课 · 基本语法元素 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="python" data-lesson="2" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L2</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第一部分 · 第 2 课</div>
+  <h1>基本语法元素：变量、数字与输入输出</h1>
+  <p>写程序就像写菜谱：一行一行告诉计算机做什么。这一课学会 Python 菜谱的“语法”——注释和缩进、变量（讲义里叫<b>量</b>）、数字运算、<code>print()</code> 输出与 <code>input()</code> 输入。
+     页面上所有深色代码框都能<b>直接改、直接运行</b>（Ctrl+Enter）。</p>
+  <div class="meta"><span class="pill day">📅 Day 3（Day 5 周五实操）</span><span class="pill src">📖 讲义 00 引言（速览）+ 01 基本语法元素</span><span class="pill">⏱ 约 2 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="第一个程序">
+  <div class="kicker">§1 · 程序文本结构</div>
+  <h2>第一个程序：注释、缩进与名字</h2>
+  <p>点下面的“▶ 运行”。第一次运行要下载 Python 环境（约 10–30 秒），之后就很快了。然后试着把引号里的字改成你的名字，再运行一次。</p>
+  <div id="r1"></div>
+  <div class="row">
+    <div class="col def"><b>注释</b>：<code>#</code> 开始到行尾的文字，写给人看，Python 会忽略。好代码 = 能跑 + 有注释。</div>
+    <div class="col note"><b>缩进</b>：行首的空格决定代码“属于谁”。Python 用缩进表示代码块（后面学 if/for 时会大量用到），建议统一用 <b>4 个空格</b>，不要混用 Tab。</div>
+  </div>
+  <h3>给变量起名字：哪些是合法的标识符？</h3>
+  <p class="muted">规则：只能由<b>字母、数字、下划线</b>组成，<b>不能以数字开头</b>，<b>区分大小写</b>，不能和关键字（如 <code>if</code>、<code>for</code>、<code>class</code>）重名。</p>
+  <div id="idGame"></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="变量是标签">
+  <div class="kicker">§2 · 对象与量</div>
+  <h2>变量不是盒子，是贴在对象上的标签</h2>
+  <p>讲义说“<b>凡物皆对象</b>”：<code>1</code>、<code>3.14</code>、<code>"Python"</code> 都是对象，每个对象有三样东西——<b>本征值</b>（身份证号，<code>id()</code>）、<b>型式</b>（类型，<code>type()</code>）和<b>值</b>。
+    而变量（讲义叫<b>量</b>）只是一个<b>名字标签</b>，赋值 <code>=</code> 就是“把标签贴到对象上”。逐步执行下面的代码，看标签怎么移动。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 330px">
+      <pre class="code" id="memCode"></pre>
+      <div class="toolbar"><button class="btn primary" id="memNext">执行下一行 ▶</button><button class="btn ghost" id="memReset">重来</button></div>
+    </div>
+    <div class="col"><div class="stage"><svg id="memSvg" viewBox="0 0 520 300" width="520" height="300"></svg></div><div class="msg info" id="memMsg"></div></div>
+  </div>
+  <div class="tip"><b>要点：</b>① 赋值是从右往左读：先算出右边的对象，再把左边的名字贴上去。② <code>b = a</code> 不是复制，而是两个标签贴在<b>同一个对象</b>上。③ 同一个名字可以先贴整数、再贴字符串——Python 的变量本身没有类型，<b>对象才有类型</b>。</div>
+  <p>在真正的 Python 里验证一下（<code>is</code> 判断两个名字是否贴在同一个对象上）：</p>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="数字与运算">
+  <div class="kicker">§3 · 数值类型与表达式</div>
+  <h2>整数、小数与七种运算符</h2>
+  <p>Python 有整数 <code>int</code>（如 <code>2024</code>，可以任意大）和实数 <code>float</code>（如 <code>3.14</code>，带小数点）。改变下面的 a、b，看各运算符的结果。</p>
+  <div class="toolbar">
+    <label class="ctl">a = <input class="txt" id="opA" value="17" style="width:90px"></label>
+    <label class="ctl">b = <input class="txt" id="opB" value="5" style="width:90px"></label>
+  </div>
+  <div id="opTable"></div>
+  <div class="row">
+    <div class="col note"><b>三个易错点：</b><br>① <code>/</code> 永远得到小数：<code>6 / 3</code> 是 <code>2.0</code>。<br>② <code>//</code> 向下取整：<code>-7 // 2</code> 是 <code>-4</code>（不是 −3）。<br>③ <code>**</code> 优先级最高，且从右往左算：<code>2 ** 3 ** 2</code> = <code>2 ** 9</code> = 512。</div>
+    <div class="col warnbox"><b>小数有误差：</b>计算机用二进制存小数，<code>0.1 + 0.2</code> 得到 <code>0.30000000000000004</code>。这不是 bug！比较小数时别用 <code>==</code>，用 <code>round()</code> 或 <code>math.isclose()</code>。</div>
+  </div>
+  <h3>运算顺序：先乘方，再乘除，后加减</h3>
+  <p>讲义里的例子：<code>a, b, c = 1, 2, 3</code>，那么 <code>a + -b ** c</code> 等于多少？点“下一步”看 Python 怎么一步步算。</p>
+  <div class="toolbar"><select class="txt" id="exSel"></select><button class="btn primary" id="exStep">下一步 ▶</button><button class="btn ghost" id="exReset">重来</button></div>
+  <div class="stage" id="exStage" style="font-family:var(--mono);font-size:20px;min-height:60px"></div>
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="math 模块">
+  <div class="kicker">§4 · 数学模块</div>
+  <h2>import math：借用现成的数学工具箱</h2>
+  <p><b>模块</b>就是别人写好的工具箱，用 <code>import</code> 借进来。<code>math</code> 里有 <code>math.pi</code>、<code>math.sqrt()</code>、<code>math.log()</code> 等常数和函数。函数表不用背，<b>随用随查</b>（问 AI 也行）。</p>
+  <div id="r4"></div>
+  <div class="note">两种导入写法：<code>import math</code> 之后用 <code>math.sqrt(2)</code>；<code>from math import sqrt</code> 之后直接 <code>sqrt(2)</code>。初学推荐第一种，一眼能看出函数来自哪里。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="输入与输出">
+  <div class="kicker">§5 · 基本输入输出</div>
+  <h2>print 输出、input 输入：一切都是字符串</h2>
+  <p><code>input()</code> 收到的<b>永远是字符串</b>，哪怕你输入的是 <code>18</code>。要做数学运算，必须先用 <code>int()</code> 或 <code>float()</code> 转换。运行下面的代码（会弹出输入框），然后把 <code>int(...)</code> 去掉再运行，看看会发生什么。</p>
+  <div id="r5"></div>
+  <div class="stage" style="margin-top:10px">
+    <svg viewBox="0 0 760 120" width="760" height="120" id="flowSvg"></svg>
+  </div>
+  <h3>print 的两个小参数</h3>
+  <div id="r6"></div>
+  <div class="def"><b>f-string（推荐）</b>：在字符串前加 <code>f</code>，花括号里放变量或表达式：<code>f"BMI = {bmi:.1f}"</code>，<code>:.1f</code> 表示保留 1 位小数。第 6 课还会详细讲。</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">编程题由浏览器里的 Python 自动判题。<b>先自己写 10–15 分钟</b>，卡住了再点“看答案”或把报错发给 AI（用第 1 课的“不代写纠错”模板）。</p>
+
+  <div class="ex" id="e1" data-prog="L2E1" data-nav="预测结果">
+    <h3><span class="tag">E1</span>不运行，先预测结果</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L2E2" data-nav="计算 BMI">
+    <h3><span class="tag">E2</span>计算 BMI</h3>
+    <p>已知体重 <code>weight = 62</code>（千克）、身高 <code>height = 1.70</code>（米）。BMI = 体重 ÷ 身高²。把结果存到变量 <code>bmi</code> 里，并用 f-string 打印 <code>BMI = 21.5</code>（保留 1 位小数）。</p>
+    <div id="e2Run"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L2E3" data-nav="交换变量">
+    <h3><span class="tag">E3</span>一行交换两个变量</h3>
+    <p>不借助第三个变量，用<b>多变量同时赋值</b>把 <code>a</code> 和 <code>b</code> 的值互换。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L2E4" data-nav="温度转换（排序）">
+    <h3><span class="tag">E4</span>把代码排成正确顺序：摄氏度转华氏度</h3>
+    <p>程序要求：读入摄氏温度，换算 F = C × 9/5 + 32，输出结果。</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L2E5" data-nav="类型转换陷阱">
+    <h3><span class="tag">E5</span>类型转换陷阱</h3>
+    <div id="e5Box"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L2E6" data-nav="存款利息（周五题）">
+    <h3><span class="tag">E6</span>周五实操预热：定期存款利息</h3>
+    <p>本金 <code>principal = 10000</code> 元，年利率 <code>rate = 0.0275</code>，存 <code>years = 3</code> 年，按<b>复利</b>计算到期本息和 <code>total</code>（= 本金 × (1 + 利率)^年数），用 <code>round(total, 2)</code> 保留两位小数后打印。</p>
+    <div id="e6Run"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson3.html" style="color:inherit">第 3 课：布尔与分支 →</a></h2>
+  <p>到目前为止，程序只会从上到下一条路走到底。下一课让程序学会“判断”：成绩 ≥ 90 打 A，否则……</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson2.js"></script>
+</body>
+</html>

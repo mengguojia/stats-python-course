@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 课 · 相关分析 · 多元统计</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="stats" data-lesson="5" data-total="15">
+<header class="top">
+  <a class="home" href="index.html">Σ 多元统计</a>
+  <span class="crumb">/ L5</span>
+  <span class="spacer"></span>
+  <a class="other" href="../python/index.html">🐍 Python 课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 5 课</div>
+  <h1>相关分析</h1>
+  <p>工作时间越长的数学家，年工资是不是越高？吃冰淇淋多的夏天，溺水的人也多——是冰淇淋惹的祸吗？
+     这一课用可以拖动的散点图，看懂 <b>Pearson 与 Spearman 相关系数</b>的正负与强弱，玩一局“猜 r 值”，再用<b>偏相关</b>把“第三变量”的干扰剔除掉。</p>
+  <div class="meta"><span class="pill day">📅 Day 8（上半场）</span><span class="pill src">📖 第 5 章 相关分析 5.1–5.3 p.82–90（略 5.4 距离相关）</span><span class="pill">⏱ 约 1 小时</span></div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="相关系数是什么">
+  <div class="kicker">§1 · 干什么用</div>
+  <h2>相关系数 r：一个数说清“方向 + 强弱”</h2>
+  <p>相关分析回答两个问题：两个数值变量<b>有没有一起变的趋势</b>？<b>这种趋势有多紧</b>？做相关分析前一定要先画<b>散点图</b>（教材 p.82 特别强调），再看相关系数 r。
+    拖动滑块，观察点云的形状和 r 的关系。</p>
+  <div class="toolbar">
+    <label class="ctl">点云的“真实”相关程度 <input type="range" id="rhoS" min="-1" max="1" step="0.05" value="0.6"><b id="rhoV"></b></label>
+    <button class="btn small" id="rhoNew">换一批点 🎲</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 420px"><div class="stage"><svg id="rhoPlot"></svg></div></div>
+    <div class="col">
+      <div class="msg info" id="rhoOut"></div>
+      <div class="def"><b>Pearson 相关系数</b> r ∈ [−1, 1]（教材式 5-2）：<br>
+        r &gt; 0 正相关（一个增大，另一个也倾向增大）；r &lt; 0 负相关；r = ±1 完全线性相关；r = 0 <b>没有线性</b>关系。</div>
+      <table class="plan-table" id="rhoScale">
+        <thead><tr><th>|r| 的大小（教材 p.84 经验）</th><th>说法</th></tr></thead>
+        <tbody>
+          <tr data-k="3"><td>|r| ≥ 0.8</td><td>高度相关</td></tr>
+          <tr data-k="2"><td>0.5 ≤ |r| &lt; 0.8</td><td>中度相关</td></tr>
+          <tr data-k="1"><td>0.3 ≤ |r| &lt; 0.5</td><td>低度相关</td></tr>
+          <tr data-k="0"><td>|r| &lt; 0.3</td><td>极弱，可视为不相关</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note"><b>注意：</b>r 只看“直线”关系，和斜率无关。点云越<b>窄</b>越接近 ±1，无论直线陡还是平。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="猜 r 值游戏">
+  <div class="kicker">§2 · 核心思想 · 小游戏</div>
+  <h2>猜猜 r 是多少？</h2>
+  <p>看熟了点云，你就能“目测” r。下面每局随机生成 40 个点，拖动滑块给出你的猜测，然后点“揭晓”。连玩几局，看看你的平均误差能不能降到 0.1 以内。</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 420px"><div class="stage"><svg id="gPlot"></svg></div></div>
+    <div class="col">
+      <div class="toolbar"><label class="ctl">我猜 r = <input type="range" id="gGuess" min="-1" max="1" step="0.01" value="0"><b id="gGuessV"></b></label></div>
+      <div class="toolbar">
+        <button class="btn primary" id="gReveal">揭晓 👀</button>
+        <button class="btn" id="gNext">下一局 ▶</button>
+      </div>
+      <div class="msg" id="gOut"></div>
+      <div id="gHist"></div>
+    </div>
+  </div>
+  <div class="tip"><b>目测口诀：</b>先看“往哪边斜”定正负；再看点云像什么——<b>细铅笔</b> ≈ 0.9 以上，<b>橄榄球</b> ≈ 0.6–0.8，<b>鸡蛋</b> ≈ 0.3–0.5，<b>圆饼</b> ≈ 0。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="Pearson vs Spearman">
+  <div class="kicker">§3 · 两种相关系数</div>
+  <h2>Pearson 还是 Spearman？拖一个离群点就知道</h2>
+  <p><b>Spearman 等级相关</b>先把每个变量换成“名次”（秩），再对名次算 Pearson 相关（教材式 5-4）。所以它只关心<b>“谁大谁小”的顺序</b>，不关心具体差多少。
+    <b>拖动任意一个点</b>，或者点下面的按钮，比较两个系数的反应。</p>
+  <div class="toolbar">
+    <button class="btn small" id="psReset">恢复：大致线性</button>
+    <button class="btn small" id="psOut">拖出一个离群点</button>
+    <button class="btn small" id="psCurve">非线性但单调（越来越陡）</button>
+    <button class="btn small" id="psU">U 形关系</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 420px"><div class="stage"><svg id="psPlot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">原始数据（可拖动）</p></div>
+    <div class="col" style="flex:0 1 330px"><div class="stage"><svg id="psRank"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">换成名次后的“秩视角”——Spearman 就是这张图的 Pearson r</p></div>
+  </div>
+  <div class="msg" id="psOutMsg"></div>
+  <table class="plan-table">
+    <thead><tr><th></th><th>Pearson 相关</th><th>Spearman 等级相关</th></tr></thead>
+    <tbody>
+      <tr><td>适用数据</td><td>两个<b>数值</b>变量（收入、身高、产量…），最好近似正态</td><td><b>顺序</b>变量（满意度 1–5、名次），或有离群点/非正态的数值变量</td></tr>
+      <tr><td>衡量什么</td><td><b>直线</b>关系的紧密程度</td><td><b>单调</b>关系（一个升另一个也升，不必是直线）</td></tr>
+      <tr><td>怕什么</td><td>离群点、曲线关系</td><td>U 形等非单调关系（两者都怕）</td></tr>
+    </tbody>
+  </table>
+  <div class="warnbox"><b>r = 0 不等于“没关系”！</b>点“U 形关系”看看：y 完全由 x 决定，可两个相关系数都接近 0。相关系数只能发现<b>直线（或单调）</b>的关系——所以永远先画散点图。</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="相关≠因果">
+  <div class="kicker">§4 · 最重要的误区</div>
+  <h2>相关 ≠ 因果：冰淇淋和溺水</h2>
+  <p>某海滨城市记录了 120 天的冰淇淋销量和溺水人数，两者高度正相关。难道吃冰淇淋会导致溺水？真正的幕后推手是<b>气温</b>——天热时，买冰淇淋的人多，下海游泳的人也多。
+    打开“分层观察”，把气温固定在一个小范围内，再看两者还相关吗？</p>
+  <div class="toolbar">
+    <label class="ctl"><input type="checkbox" id="icLayer"> 分层观察：只看气温在</label>
+    <label class="ctl"><input type="range" id="icT" min="17" max="34" step="0.5" value="26"><b id="icTV"></b></label>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 460px"><div class="stage"><svg id="icPlot"></svg></div></div>
+    <div class="col">
+      <div class="stage"><svg id="icDag"></svg></div>
+      <div class="msg" id="icOut"></div>
+    </div>
+  </div>
+  <div class="def"><b>第三变量（混杂变量）</b>：同时影响 X 和 Y 的变量。它会让 X 与 Y 出现“虚假相关”。只要存在这种可能，就不能从相关系数推出因果。</div>
+  <div class="note"><b>生活中的例子：</b>鞋码越大，阅读能力越强（第三变量：年龄）；消防车出动越多，火灾损失越大（第三变量：火势大小）；教材 p.88 的例子——价格越高需求量越高（第三变量：收入同时上涨）。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="偏相关">
+  <div class="kicker">§5 · 例 5.2 · 偏相关</div>
+  <h2>偏相关：把第三变量“扣掉”以后再算相关</h2>
+  <p>教材例 5.1：24 位数学家的<b>年工资额 y</b>、<b>研究成果 x1</b>、<b>工作时间 x2</b>、<b>资助额 x3</b>。年工资与资助额的简单相关 r = 0.673，看起来“资助越多工资越高”。
+    可资助额和研究成果的相关高达 0.992——资助额几乎就是研究成果的“影子”。偏相关的做法是：<b>先把控制变量能解释的部分从两边都扣掉（取残差），再看剩下的部分是否还相关</b>。</p>
+  <div class="toolbar">
+    <span class="muted">控制变量：</span>
+    <button class="btn small sel" data-ctl="">不控制（简单相关）</button>
+    <button class="btn small" data-ctl="0">控制 x1 研究成果</button>
+    <button class="btn small" data-ctl="1">控制 x2 工作时间</button>
+    <button class="btn small" data-ctl="0,1">控制 x1 + x2（例 5.2）</button>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:0 1 460px"><div class="stage"><svg id="pcPlot"></svg></div></div>
+    <div class="col"><div class="msg" id="pcOut"></div>
+      <div class="def"><b>一阶偏相关</b>（控制一个变量 z，教材式 5-9 的最简形式）：<br>
+        r<sub>xy·z</sub> = (r<sub>xy</sub> − r<sub>xz</sub>·r<sub>yz</sub>) / √[(1 − r<sub>xz</sub>²)(1 − r<sub>yz</sub>²)]<br>
+        显著性检验的自由度 df = n − 2 − (控制变量个数)。</div>
+    </div>
+  </div>
+  <div class="tip"><b>怎么读图：</b>横轴是“资助额中不能被控制变量解释的部分”，纵轴是“年工资中不能被控制变量解释的部分”。点云一旦变成圆饼，说明原来的相关全是控制变量“带出来”的。</div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="SPSS 怎么点 & 读表">
+  <div class="kicker">§6 · SPSS 怎么点 &amp; 结果表怎么看</div>
+  <h2>两张表：Bivariate Correlations 与 Partial Correlations</h2>
+  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Correlate 相关</span><span>Bivariate 双变量</span></div>
+    把四个变量都选入 Variables；Correlation Coefficients 勾 Pearson（数值变量）或 Spearman（顺序变量）；Test of Significance 默认 Two-tailed（双侧），点 OK。</div>
+  <div class="toolbar">
+    <button class="btn small sel" id="bvP">Pearson（表 5.2）</button>
+    <button class="btn small" id="bvS">Spearman</button>
+  </div>
+  <div id="bvTable"></div>
+  <div class="msg" id="bvExp"></div>
+  <div class="def"><b>读相关矩阵三步：</b>① 矩阵关于对角线对称，只看一半；② 看 Correlation 的正负与大小；③ 看 Sig.(2-tailed) 或星号：<b>*</b> 表示 p &lt; 0.05，<b>**</b> 表示 p &lt; 0.01。</div>
+  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Correlate</span><span>Partial 偏相关</span></div>
+    把“年工资额 [y]”和“资助额 [x3]”选入 Variables，把“研究成果 [x1]”“工作时间 [x2]”选入 Controlling for，点 OK。</div>
+  <div id="ptTable"></div>
+  <div class="msg" id="ptExp"></div>
+  <div class="msg ok" id="ptOut"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L5E1" data-nav="选哪种相关？">
+    <h3><span class="tag">E1</span>选哪种相关方法？</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L5E2" data-nav="读相关矩阵">
+    <h3><span class="tag">E2</span>读相关矩阵（随机生成的数据）</h3>
+    <p>下面是一份随机生成的 SPSS 相关矩阵。回答两个问题；点“换一份”可以反复练。</p>
+    <div id="e2Table"></div>
+    <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
+    <div id="e2Q"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L5E3" data-nav="判断对错">
+    <h3><span class="tag">E3</span>判断对错</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L5E4" data-nav="手算偏相关">
+    <h3><span class="tag">E4</span>手算一次偏相关（只此一次！）</h3>
+    <p>某班调查：数学成绩 x 与物理成绩 y 的相关 r<sub>xy</sub> = 0.6；两者与每周学习时长 z 的相关分别为 r<sub>xz</sub> = 0.5、r<sub>yz</sub> = 0.7。控制学习时长后，数学与物理的偏相关 r<sub>xy·z</sub> = ？（保留两位小数）</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L5E5" data-nav="写出结论">
+    <h3><span class="tag">E5</span>用一句话写结论</h3>
+    <p>例 5.2：年工资额与资助额的简单相关 r = 0.673（p &lt; 0.001）；控制研究成果和工作时间后，偏相关 r = −0.024，Sig. = 0.914，df = 20。哪一句结论最恰当？</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson6.html" style="color:inherit">第 6 课：一元线性回归 →</a></h2>
+  <p>相关只告诉你“有多紧”，回归更进一步：画出那条最贴合数据的直线，告诉你“x 每多 1，y 平均多多少”，还能拿来预测。下一课你将亲手拖一条直线，和最小二乘法比一比谁拟合得更好。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/lesson5.js"></script>
+</body>
+</html>

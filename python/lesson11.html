@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 课 · pandas（二）：筛选、清洗与分组 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>
+  .dfv th.ix { background: #f6f4ec; color: var(--muted); font-weight: 600; text-align: right; }
+  .dfv tr.keep td { background: var(--true-soft); }
+  .dfv tr.drop td { opacity: .4; text-decoration: line-through; background: #faf7f5; }
+  .dfv td.nan { background: var(--false-soft); color: var(--false); font-weight: 700; border: 1px dashed var(--false); }
+  .dfv td.filled { background: var(--true-soft); color: var(--true); font-weight: 700; }
+  .dfv td.dum1 { background: var(--true-soft); color: var(--true); font-weight: 700; }
+  .dfv td.dum0 { color: var(--muted); }
+  .dfv td.mask-t { background: var(--true-soft); color: var(--true); font-weight: 700; font-family: var(--mono); }
+  .dfv td.mask-f { background: var(--false-soft); color: var(--false); font-weight: 700; font-family: var(--mono); }
+  .codeline { background: #1e222d; color: #d8dee9; border-radius: 10px; padding: 8px 14px; font-family: var(--mono); font-size: 14.5px; display: inline-block; min-width: 260px; margin: 6px 0; max-width: 100%; overflow-x: auto; }
+  .gb-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .gb-card { flex: 1 1 200px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--paper); }
+  .gb-card h4 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .gb-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; font-family: var(--mono); }
+</style>
+</head>
+<body data-course="python" data-lesson="11" data-total="14">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L11</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计课程</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 11 课</div>
+  <h1>pandas（二）：筛选、清洗与分组</h1>
+  <p>真实数据很少像教科书那样干净：总有漏填的空值、不小心提交两遍的重复行、需要按条件筛出的子群体，以及回归前必须转成 0/1 的分类变量。
+     这一课把数据分析里 <b>80% 的日常操作</b> 一次学齐：条件筛选、排序、缺失值处理、去重、<code>get_dummies</code> 哑变量、<code>groupby</code> 分组汇总。</p>
+  <div class="meta"><span class="pill day">📅 Day 13（Day 15 周五实操）</span><span class="pill src">📖 pandas 核心清洗与聚合 · 呼应统计课第 7 课</span><span class="pill">⏱ 约 2 小时</span></div>
+  <div class="note" style="max-width:780px">本页提供一份“有点脏”的校园调查数据 <code>campus_dirty.csv</code>（83 行：含缺失值与重复行）。§1–§6 的代码框<b>共享变量</b>，请<b>从上往下按顺序</b>运行；练习题则各自独立。</div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="条件筛选与掩码">
+  <div class="kicker">§1 · 条件筛选</div>
+  <h2>布尔掩码：先打“对勾/叉号”，再把对勾留下来</h2>
+  <p>筛选行看起来像 <code>df[df["成绩"] &gt;= 85]</code>，其实背后分两步：
+    ① <code>df["成绩"] &gt;= 85</code> 逐行判断，造出一列 <code>True / False</code>（叫<b>布尔掩码</b>）；
+    ② 把这列放进 <code>df[...]</code>，pandas 只保留为 <code>True</code> 的行。切换下面的条件，观察中间的“掩码列”怎么变化。</p>
+  <div class="toolbar">
+    <label class="ctl">条件 1 <select class="txt" id="fC1"></select></label>
+    <label class="ctl">组合 <select class="txt" id="fOp"><option value="none">（单条件）</option><option value="&amp;">&amp; 且（同时满足）</option><option value="|">| 或（满足其一）</option></select></label>
+    <label class="ctl" id="fC2Wrap">条件 2 <select class="txt" id="fC2"></select></label>
+  </div>
+  <div class="codeline" id="fCode"></div>
+  <div class="row">
+    <div class="col" style="flex:1 1 460px"><div class="stage" id="fTable"></div></div>
+    <div class="col" style="flex:0 1 260px"><div class="msg info" id="fMsg"></div></div>
+  </div>
+  <div class="warnbox"><b>初学者最常踩的坑：</b>多条件筛选必须用 <code>&amp;</code>（且）、<code>|</code>（或）、<code>~</code>（非），<b>不能用</b> Python 关键字 <code>and / or / not</code>；而且<b>每个条件都必须加小括号</b>：<code>(df["性别"] == "女") &amp; (df["成绩"] &gt;= 85)</code>，少了括号会直接报 <code>TypeError</code>！</div>
+  <div id="r1"></div>
+  <div class="tip">想筛选多个取值（比如大一或大二），用 <code>df["年级"].isin(["大一", "大二"])</code> 比写一长串 <code>|</code> 清爽得多。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="排序 sort_values">
+  <div class="kicker">§2 · 排序</div>
+  <h2>sort_values：按一列或多列排顺序</h2>
+  <p><code>df.sort_values("成绩", ascending=False)</code> 把高分排在最前面；传入列名列表还能“先按年级排，同年级再按成绩降序”。试试调整下面的排序键，注意最左边<b>原来的行索引号</b>也会跟着行一起移动。</p>
+  <div class="toolbar">
+    <label class="ctl">主排序列 <select class="txt" id="sCol1"><option value="成绩">成绩</option><option value="月消费">月消费</option><option value="学习时长">学习时长</option><option value="年级">年级</option></select></label>
+    <label class="ctl">顺序 <select class="txt" id="sAsc1"><option value="0">降序 ascending=False</option><option value="1">升序 ascending=True</option></select></label>
+    <label class="ctl">次排序列 <select class="txt" id="sCol2"><option value="">（无）</option><option value="成绩">成绩</option><option value="月消费">月消费</option><option value="学习时长">学习时长</option></select></label>
+  </div>
+  <div class="codeline" id="sCode"></div>
+  <div class="stage" id="sTable"></div>
+  <div class="note"><b>不会原地修改：</b><code>df.sort_values(...)</code> 返回一张<b>排好序的新表</b>，原来的 <code>df</code> 不会变！想保存结果，必须写 <code>df = df.sort_values(...)</code>。排完后如果想要干净的 0, 1, 2… 行号，再接一句 <code>.reset_index(drop=True)</code>。</div>
+  <div id="r2"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="缺失值处理">
+  <div class="kicker">§3 · 缺失值</div>
+  <h2>isna 查空、dropna 删空、fillna 补空</h2>
+  <p>表格里漏填的格子在 pandas 里显示为 <code>NaN</code>（Not a Number）。拿到脏数据，第一步永远是 <code>df.isna().sum()</code>——数清每列缺了几个。
+    处理方式无非两种：<b>删掉</b>（<code>dropna</code>）或<b>填补</b>（<code>fillna</code>，数值列常用均值或中位数）。点击下面的策略按钮，对比每种做法对样本量和均值的影响。</p>
+  <div class="toolbar" id="naBtns"></div>
+  <div class="codeline" id="naCode"></div>
+  <div class="row">
+    <div class="col" style="flex:1 1 500px"><div class="stage" id="naTable"></div></div>
+    <div class="col" style="flex:0 1 280px"><div id="naStats"></div><div class="msg info" id="naMsg" style="margin-top:8px"></div></div>
+  </div>
+  <div class="row">
+    <div class="col def"><b>什么时候删（dropna）？</b>缺失比例很小（如 &lt; 5%），或者缺失的是<b>因变量 y</b>（比如成绩本身没填，猜出来再做回归反而污染结果），用 <code>df.dropna(subset=["成绩"])</code>。</div>
+    <div class="col def"><b>什么时候补（fillna）？</b>样本本来就不多、只是某个自变量缺了几个数，可以用<b>中位数</b>（抗极端值）或<b>均值</b>填补：<code>df["月消费"] = df["月消费"].fillna(df["月消费"].median())</code>。</div>
+  </div>
+  <div id="r3"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="去重">
+  <div class="kicker">§4 · 重复值</div>
+  <h2>duplicated 与 drop_duplicates：清掉重复提交</h2>
+  <p>线上问卷经常有人点两次“提交”，同一份记录在表里出现两遍。<code>df.duplicated().sum()</code> 统计重复行数，<code>df.drop_duplicates()</code> 删掉重复行。
+    切换下面的 <code>subset</code> 和 <code>keep</code> 参数，看看哪些行会被判定为重复（红色删除线）。</p>
+  <div class="toolbar">
+    <label class="ctl">查重范围 <select class="txt" id="dupSub"><option value="all">整行完全相同（默认）</option><option value="id">按学号查重 subset=["学号"]</option></select></label>
+    <label class="ctl">保留哪一条 <select class="txt" id="dupKeep"><option value="first">keep="first"（保留第一条，默认）</option><option value="last">keep="last"（保留最后一条）</option></select></label>
+  </div>
+  <div class="codeline" id="dupCode"></div>
+  <div class="stage" id="dupTable"></div>
+  <div class="msg info" id="dupMsg"></div>
+  <div id="r4"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="get_dummies 哑变量">
+  <div class="kicker">§5 · 分类变量编码</div>
+  <h2>pd.get_dummies：一键造出 0/1 哑变量</h2>
+  <p>统计课第 7 课讲过：线性回归不能直接算“文科 × 3”，必须把分类变量拆成 <b>0/1 哑变量</b>。
+    在 pandas 里只要一行 <code>pd.get_dummies()</code>。勾一勾下面的选项，重点观察勾选 <code>drop_first=True</code> 前后的区别。</p>
+  <div class="toolbar">
+    <label class="ctl">要编码的列 <select class="txt" id="dumCol"><option value="专业">专业（3 类：文科/理科/工科）</option><option value="性别">性别（2 类：男/女）</option></select></label>
+    <label class="ctl"><input type="checkbox" id="dumDrop" checked> <code>drop_first=True</code>（扔掉第一类当基准）</label>
+    <label class="ctl"><input type="checkbox" id="dumInt" checked> <code>dtype=int</code>（输出 0/1 整数而非 True/False）</label>
+  </div>
+  <div class="codeline" id="dumCode"></div>
+  <div class="stage" id="dumTable"></div>
+  <div class="msg" id="dumMsg"></div>
+  <div class="warnbox"><b>为什么回归前必须加 <code>drop_first=True</code>？</b>如果“文科、理科、工科”3 列全留着，每一行都有 <code>工科 + 文科 + 理科 = 1</code>，构成<b>完全多重共线性</b>（统计课第 7 课的“哑变量陷阱”），回归方程解不出来！有 $k$ 个类别，只需保留 $k-1$ 列，被扔掉的那一类自动成为<b>基准组</b>。</div>
+  <div id="r5"></div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="card" id="s6" data-nav="groupby 分组汇总">
+  <div class="kicker">§6 · 分组汇总</div>
+  <h2>groupby：拆分 → 应用 → 合并</h2>
+  <p><code>df.groupby("专业")["成绩"].mean()</code> 是数据分析里出镜率最高的一行代码，相当于 Excel 的数据透视表、SPSS 的 <span class="menu-path" style="display:inline-flex"><span>Analyze</span><span>Compare Means</span><span>Means</span></span>。
+    它的底层思想叫<b>“拆分–应用–合并”（Split–Apply–Combine）</b>。点“下一步 ▶”看动画演示。</p>
+  <div class="toolbar">
+    <label class="ctl">按列分组 <select class="txt" id="gbKey"><option value="专业">专业</option><option value="性别">性别</option></select></label>
+    <label class="ctl">汇总列 <select class="txt" id="gbVal"><option value="成绩">成绩</option><option value="月消费">月消费</option></select></label>
+    <label class="ctl">函数 <select class="txt" id="gbFn"><option value="mean">mean() 均值</option><option value="median">median() 中位数</option><option value="max">max() 最大值</option><option value="count">count() 个数</option></select></label>
+    <button class="btn primary" id="gbNext">下一步 ▶</button>
+    <button class="btn ghost" id="gbReset">重来</button>
+  </div>
+  <div class="codeline" id="gbCode"></div>
+  <div class="stage" id="gbStage"></div>
+  <div class="msg info" id="gbMsg"></div>
+  <div id="r6"></div>
+  <div class="tip">一次算多个指标用 <code>.agg(["count", "mean", "std"])</code>；按两列交叉分组用列表 <code>df.groupby(["性别", "专业"])["成绩"].mean()</code>。</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">编程题各自独立（已自带 <code>import pandas as pd</code>）。先自己动手写，卡住了再点“看答案”。最后一题 E5 对应 <b>Day 15 周五实操</b>的清洗与汇总任务。</p>
+
+  <div class="ex" id="e1" data-prog="L11E1" data-nav="易错点快问">
+    <h3><span class="tag">E1</span>易错点快问</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L11E2" data-nav="方法归类">
+    <h3><span class="tag">E2</span>把 pandas 方法放进对应的工具箱</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L11E3" data-nav="筛选与排序">
+    <h3><span class="tag">E3</span>条件筛选 + 降序排列</h3>
+    <p>读入 <code>campus_dirty.csv</code>，先用 <code>drop_duplicates()</code> 去重，再筛选出<b>性别为“女”且成绩 ≥ 85</b> 的学生，按<b>成绩从高到低</b>排序，结果存到变量 <code>top_f</code> 并打印前 5 行。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L11E4" data-nav="缺失填补与哑变量">
+    <h3><span class="tag">E4</span>填补缺失值 + 生成哑变量</h3>
+    <p>读入 <code>campus_dirty.csv</code>，去重后：① 用 <code>月消费</code> 列自身的<b>中位数</b>填补 <code>月消费</code> 的缺失值；② 对 <code>专业</code> 列做哑变量编码（设置 <code>drop_first=True, dtype=int</code>），结果存到 <code>df_dum</code>。</p>
+    <div id="e4Run"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L11E5" data-nav="周五实操：完整清洗流水线">
+    <h3><span class="tag">E5</span>Day 15 周五实操：清洗模拟 CSV 并分组汇总</h3>
+    <p>本页另提供一份模拟调查表 <code>survey_fri.csv</code>（62 行，含重复行与缺失值）。请完成完整清洗与汇总流水线：</p>
+    <ol style="margin:6px 0 10px 20px;line-height:1.7">
+      <li>读入 <code>survey_fri.csv</code>，删掉重复行；</li>
+      <li>删掉 <code>成绩</code> 缺失的行，并用中位数填补 <code>月消费</code> 的缺失值，清洗后的表存为 <code>df_clean</code>；</li>
+      <li>在 <code>df_clean</code> 中筛选出 <code>学习时长 &gt;= 15</code> 的学生，存为 <code>df_sub</code>；</li>
+      <li>对 <code>df_sub</code> 按 <code>专业</code> 分组，计算 <code>成绩</code> 和 <code>月消费</code> 两列的<b>均值</b>，存为 <code>summary</code> 并打印。</li>
+    </ol>
+    <div id="e5Run"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson12.html" style="color:inherit">第 12 课：statsmodels：回归与统计报告 →</a></h2>
+  <p>数据洗干净了，接下来直接上硬菜：用 <code>smf.ols</code> 和 <code>smf.logit</code> 跑出线性回归与 Logistic 回归，把 <code>summary()</code> 里的每个数字和 SPSS 输出逐项核对。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson11.js"></script>
+</body>
+</html>
