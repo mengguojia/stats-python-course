@@ -46,7 +46,7 @@ const APPLE_DATA = (() => {
 
 Py.addFile('apple_year.csv', APPLE_DATA.csv);
 
-/* ================= §1 命令复制、重跑演示与 tkinter 对比 ================= */
+/* ================= §1 命令复制与重跑演示 ================= */
 (() => {
   const copyBtn = $('#copyRunCmd');
   copyBtn.addEventListener('click', () => {
@@ -68,28 +68,6 @@ Py.addFile('apple_year.csv', APPLE_DATA.csv);
     step = (step + 1) % 3;
     boxes.forEach((b, i) => b.classList.toggle('on', i <= step));
     $('#flowHint').textContent = hints[step];
-  });
-
-  // tkinter 折叠面板与对比表
-  const panel = $('#tkPanel');
-  $('#tkToggle').addEventListener('click', () => {
-    const open = panel.style.display === 'none';
-    panel.style.display = open ? 'block' : 'none';
-    $('#tkToggle').textContent = open
-      ? '🖥️ 收起 tkinter 桌面小窗口对比 ▴'
-      : '🖥️ 拓展对比：如果只想做桌面小窗口（内置 tkinter）▾';
-  });
-
-  table($('#tkCmpTbl'), {
-    cls: 'dt',
-    head: ['对比维度', 'streamlit（首选）', 'tkinter（按需替换）'],
-    alignLeft: [0, 1, 2],
-    rows: [
-      ['呈现形态', '浏览器交互网页（可分享给同学/老师）', '本地电脑桌面小窗口（离线可用）'],
-      ['是否需安装', '需 <code>pip install streamlit</code>', 'Python 内置标准库，免安装'],
-      ['展示表格与图表', '一行 <code>st.dataframe</code> / <code>st.pyplot</code> 搞定', '需手动排版与嵌入画布，代码较繁琐'],
-      ['适用场景', '课程汇报看板、大创成果展示、数据探索', '极简输入计算器、无浏览器离线小工具'],
-    ],
   });
 })();
 
@@ -433,7 +411,7 @@ clean["cluster"] = km.labels_`,
     },
     {
       pkg: 'st', pkgName: 'streamlit', title: '零前端简单数据网页',
-      desc: '30–50 行纯 Python 做交互看板（st.title / metric / dataframe / selectbox / pyplot）；桌面小窗可改用 tkinter。',
+      desc: '30–50 行纯 Python 零前端做交互数据看板（st.title / metric / dataframe / selectbox / pyplot）。',
       code: `import streamlit as st
 st.title("🍎 苹果销售看板")
 reg = st.selectbox("地区", ["East", "North", "South", "West"])
@@ -513,7 +491,7 @@ Quiz.mcqList($('#e1Box'), [
   },
   {
     q: '当用户在 Streamlit 网页的 <code>st.selectbox</code> 下拉框里切换了一个新地区时，后台会发生什么？',
-    options: ['什么都不变，必须手动重启终端', '整个 Python 脚本会从头到尾重新运行一遍，并自动刷新网页输出', '浏览器会自动改写你的 CSV 文件', '会弹出一个 tkinter 桌面窗口'],
+    options: ['什么都不变，必须手动重启终端', '整个 Python 脚本会从头到尾重新运行一遍，并自动刷新网页输出', '浏览器会自动改写你的 CSV 文件', '只会重新运行 st.selectbox 那一行'],
     answer: 1,
     explain: '“每次交互从头重跑脚本”正是 Streamlit 省去前端回调代码的核心魔法！',
   },

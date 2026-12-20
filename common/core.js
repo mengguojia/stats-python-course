@@ -278,7 +278,7 @@ const Quiz = {
     const pool = hel('div', { class: 'col zone tray' }, '<h4>打乱的代码行</h4>', row);
     const ans = hel('div', { class: 'col zone d' }, '<h4>你的程序</h4>', row);
     const mk = (t, i) => {
-      const d = hel('div', { class: 'chip', style: 'display:block;font-family:var(--mono);white-space:pre;margin:5px 0' }, esc(t));
+      const d = hel('div', { class: 'chip', style: 'display:block;font-family:var(--mono);white-space:pre-wrap;word-break:break-word;margin:5px 0' }, esc(t));
       d.dataset.i = i;
       d.addEventListener('click', () => { (d.parentElement === pool ? ans : pool).appendChild(d); d.classList.remove('ok', 'no'); });
       return d;

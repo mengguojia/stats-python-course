@@ -123,26 +123,6 @@
   </div>
 
   <div class="note"><b>安装方式：</b>在 Anaconda Prompt / VS Code 终端运行一次 <code>pip install streamlit</code> 即可。注意本网页内的 Pyodide 沙箱无法直接启动本地网页服务器，所以我们在 <b>§2–§3</b> 为你做了<b>高仿真 Streamlit 实验室与成品模拟器</b>，学完直接复制源码到本地运行即可！</div>
-
-  <div class="toolbar" style="margin-top:12px">
-    <button class="btn small ghost" id="tkToggle">🖥️ 拓展对比：如果只想做桌面小窗口（内置 tkinter）▾</button>
-  </div>
-  <div class="tk-panel" id="tkPanel" style="display:none">
-    <p style="margin-top:0"><b><code>tkinter</code></b> 是 Python 标准库自带的桌面界面库（无需 <code>pip install</code>），适合做极简离线小工具（如“输入单价和数量 → 点按钮算销售额”）。但做数据看板、展示表格和 <code>matplotlib</code> 图表时，<b><code>streamlit</code> 省事 10 倍</b>：</p>
-    <div id="tkCmpTbl"></div>
-    <pre class="code" data-py>
-import tkinter as tk
-
-win = tk.Tk()
-win.title("苹果销售额小计算器")
-tk.Label(win, text="输入销量(箱) × 8.5 元：").pack(pady=6)
-entry = tk.Entry(win); entry.pack()
-res = tk.Label(win, text="结果将显示在这里"); res.pack(pady=6)
-tk.Button(win, text="计算", command=lambda: res.config(
-    text=f"销售额 = {float(entry.get()) * 8.5:.1f} 元")).pack(pady=4)
-win.mainloop()
-</pre>
-  </div>
 </section>
 
 <!-- ============ S2 ============ -->
