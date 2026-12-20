@@ -3,22 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 12 课 · statsmodels：回归与统计报告 · Python</title>
+<title>第 12 课 · matplotlib.pyplot：四大统计图与出图 · Python</title>
 <link rel="stylesheet" href="../common/style.css">
 <style>
-  .codeline { background: #1e222d; color: #d8dee9; border-radius: 10px; padding: 8px 14px; font-family: var(--mono); font-size: 14.5px; display: inline-block; min-width: 260px; margin: 6px 0; max-width: 100%; overflow-x: auto; }
-  .sm-box { background: #1e222d; color: #d8dee9; border-radius: 12px; padding: 12px 14px; font-family: var(--mono); font-size: 11.4px; line-height: 1.55; overflow-x: auto; margin: 8px 0; }
-  .sm-hot { background: rgba(240, 140, 0, .24); color: #ffd43b; border-bottom: 1.5px dashed #ffd43b; border-radius: 4px; padding: 0 3px; cursor: pointer; transition: background .15s; }
-  .sm-hot:hover, .sm-hot.on { background: #f08c00; color: #1e222d; font-weight: 700; border-bottom-style: solid; }
-  .spss-out td.twin, .spss-out th.twin { background: #fff3bf; box-shadow: inset 0 0 0 2px #f08c00; font-weight: 700; }
-  .vif-bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
-  .vif-track { flex: 1; height: 22px; background: #f1efe7; border-radius: 999px; overflow: hidden; position: relative; }
-  .vif-fill { height: 100%; border-radius: 999px; transition: width .25s; }
-  .vif-name { width: 110px; font-weight: 600; }
-  .vif-val { width: 88px; text-align: right; font-family: var(--mono); font-weight: 700; }
+  .codeline { background: #1e222d; color: #d8dee9; border-radius: 10px; padding: 10px 14px; font-family: var(--mono); font-size: 13.8px; display: block; margin: 8px 0; max-width: 100%; overflow-x: auto; white-space: pre; line-height: 1.55; }
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; }
+  .pick-card { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--paper); cursor: pointer; text-align: left; transition: border-color .15s, background .15s, transform .1s; }
+  .pick-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .pick-card.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .pick-card .pk-q { font-weight: 700; font-size: 15px; margin-bottom: 4px; color: var(--ink); }
+  .pick-card .pk-sub { font-size: 13px; color: var(--muted); }
+  .pick-card .pk-fn { display: inline-block; margin-top: 6px; font-family: var(--mono); font-size: 12.5px; background: #f2f0e8; padding: 2px 7px; border-radius: 6px; color: var(--accent); font-weight: 600; }
+  .bp-part { cursor: pointer; transition: opacity .15s; }
+  .bp-part:hover { opacity: .82; }
+  .bp-part.sel { filter: drop-shadow(0 0 4px rgba(59, 91, 219, .55)); }
+  .sc-dot { cursor: pointer; transition: r .12s; }
+  .os-box { background: #1e222d; color: #d8dee9; border-radius: 10px; padding: 12px 14px; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+  .sub-grid { display: grid; gap: 10px; padding: 12px; background: #faf9f5; border: 1.5px dashed var(--line); border-radius: 12px; }
+  .sub-cell { background: #fff; border: 2px solid var(--accent); border-radius: 10px; padding: 10px; text-align: center; }
+  .sub-cell .sub-tag { font-family: var(--mono); font-size: 12.5px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
 </style>
 </head>
-<body data-course="python" data-lesson="12" data-total="14">
+<body data-course="python" data-lesson="12" data-total="16">
 <header class="top">
   <a class="home" href="index.html">🐍 Python</a>
   <span class="crumb">/ L12</span>
@@ -33,141 +39,145 @@
 <main>
 <div class="hero">
   <div class="kicker">第三部分 · 第 12 课</div>
-  <h1>statsmodels：回归与统计报告</h1>
-  <p>在统计课里，你用 SPSS 点菜单跑多元回归、看 VIF 和做 Logistic 回归；在 Python 里，<b>statsmodels</b> 就是专门干这件事的工具包。
-     本页全部采用<b>教材真实例题数据</b>（例 6.7/6.14 数学家年工资、例 6.8 家庭储蓄、例 13.3 公共交通通勤），让你亲眼验证：<b>Python 跑出的系数、t 值、p 值、调整 R²、VIF 和 Exp(B) 与 SPSS 输出完全一致！</b></p>
-  <div class="meta"><span class="pill day">📅 Day 14–15 · Day 19</span><span class="pill src">📖 statsmodels · 对照教材第 6 章 &amp; 第 13.4 节</span><span class="pill">⏱ 约 2 小时</span></div>
-  <div class="note" style="max-width:780px">本页代码框用到 <b>pandas + statsmodels</b>，第一次点“运行”会额外下载约 30–50MB（请稍候片刻，之后同一页面内秒开）。本页已内置 4 份 CSV：<code>mathematicians.csv</code>、<code>savings.csv</code>、<code>commute.csv</code>、<code>campus_reg.csv</code>。</div>
+  <h1>matplotlib.pyplot：四大统计图与出图</h1>
+  <p>光看一屏数字很难一眼发现规律，把数据画成图，趋势、差距、关系与异常值瞬间跃然纸上。
+     这一课集中掌握数据分析最常用的 <b>四大统计图</b>（折线、柱状、散点、箱线），再加上一图多子图、本地防中文乱码配置和高清存图，直接为 <b>Day 15 周五实操</b> 与结业项目《苹果一年销售数据分析》打好出图功底。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 14–15（含周五实操）</span>
+    <span class="pill src">📖 matplotlib.pyplot 核心可视化 · 苹果一年销售数据</span>
+    <span class="pill">⏱ 约 2 小时</span>
+  </div>
+  <div class="note" style="max-width:780px">
+    本页内置两份模拟苹果销售数据：干净表 <code>apple_sales.csv</code>（48 行，12 个月 × 4 个地区，含 <code>month, region, variety, price, promo, sales, revenue</code>）与待清洗表 <code>apple_dirty.csv</code>（51 行，用于 E5 周五实操）。
+    §1–§6 的代码框<b>共享变量</b>，请<b>从上往下按顺序</b>运行；网页里<b>不用写 <code>plt.show()</code></b>，运行后图片会自动显示在代码框下方。
+  </div>
 </div>
 
 <!-- ============ S1 ============ -->
-<section class="card" id="s1" data-nav="smf.ols 公式写法">
-  <div class="kicker">§1 · 公式写法入门</div>
-  <h2>smf.ols('y ~ x1 + x2', data=df).fit()</h2>
-  <p>跑多元线性回归只需要<b>一行核心代码</b>：把公式写成字符串 <code>'y ~ x1 + x2'</code>，波浪号 <code>~</code> 读作“由……决定”，左边是因变量，右边是用 <code>+</code> 连起来的自变量，<b>常数项（截距）会自动加上</b>。
-    下面用的是<b>教材例 6.7（24 位数学家年工资）</b>数据。勾选不同的自变量组合，看看公式、回归方程和系数表怎么变。</p>
-  <div class="toolbar" id="fChecks">
-    <label class="ctl"><input type="checkbox" value="0" checked> <code>x1</code>（研究成果）</label>
-    <label class="ctl"><input type="checkbox" value="1" checked> <code>x2</code>（工作时间）</label>
-    <label class="ctl"><input type="checkbox" value="2"> <code>x3</code>（资助额）</label>
+<section class="card" id="s1" data-nav="图表怎么选">
+  <div class="kicker">§1 · 选图心法</div>
+  <h2>图表怎么选？先问自己“我想说明什么问题”</h2>
+  <p>画图最怕拿到数据就瞎试。其实本科课程报告和大创项目里 <b>90% 的图</b> 都逃不出下面 4 种。点一点卡片，看看不同问题该配哪张图：</p>
+  <div class="pick-grid" id="pickGrid"></div>
+  <div class="row" style="margin-top:10px">
+    <div class="col" style="flex:0 1 320px"><div class="stage" id="pickSvg" style="min-height:190px;display:flex;align-items:center;justify-content:center"></div></div>
+    <div class="col" style="flex:1 1 340px">
+      <div class="msg info" id="pickMsg"></div>
+      <div class="codeline" id="pickCode"></div>
+    </div>
   </div>
-  <div class="codeline" id="olsCode"></div>
-  <div id="olsOut"></div>
-  <div class="msg info" id="olsMsg"></div>
+  <div class="tip">
+    <b>关于图里的英文标签 vs 本地中文显示：</b>浏览器内置的 Python（Pyodide）为了轻量化没有打包中文字体，所以本页代码框里图表的标题和坐标轴统一用英文（避免出现“口口口”方块）。
+    在自己电脑（Windows / macOS）的 VS Code 或 Jupyter 里写报告画中文图，只需在脚本开头加两行 <code>plt.rcParams</code>（详见 §6）：
+    <pre class="code" data-py style="margin:6px 0 0">plt.rcParams["font.sans-serif"] = ["SimHei", "Microsoft YaHei", "PingFang SC"]  # 中文字体
+plt.rcParams["axes.unicode_minus"] = False  # 正常显示负号</pre>
+  </div>
+  <p style="margin-top:12px">先运行下面第一格代码：读入 <code>apple_sales.csv</code>，用 3 行 <code>plt.plot()</code> 画出你的第一张全年销量折线图！</p>
   <div id="r1"></div>
-  <div class="tip"><b>和教材核对：</b>当只放 <code>x1 + x2</code> 时，你会看到 <code>Intercept = 23.251</code>、<code>x1 = 1.443</code>、<code>x2 = 0.341</code>、<code>Adj. R-squared = 0.811</code>——和教材表 6.17–6.19（第 123 页）逐位一致！</div>
 </section>
 
 <!-- ============ S2 ============ -->
-<section class="card" id="s2" data-nav="summary 对照 SPSS">
-  <div class="kicker">§2 · 逐项对照 SPSS</div>
-  <h2>summary() 一张黑框 = SPSS 回归三张表</h2>
-  <p><code>model.summary()</code> 输出一大段文字，初学者常常眼花。其实它就是把 SPSS 的<b>模型汇总（Model Summary）</b>、<b>方差分析（ANOVA）</b>和<b>系数表（Coefficients）</b>拼在了一起。
-    <b>点击下面黑框里任意黄色高亮项</b>（或点击右边 SPSS 表格里的对应格子），两边会同步亮起，并告诉你“看这个数怎么下结论”。</p>
-  <div class="row">
-    <div class="col" style="flex:1 1 480px">
-      <div class="muted" style="font-size:13px">🐍 statsmodels：<code>model.summary()</code>（教材例 6.7：<code>y ~ x1 + x2</code>）</div>
-      <pre class="sm-box" id="smSummary"></pre>
-    </div>
-    <div class="col" style="flex:1 1 400px">
-      <div class="muted" style="font-size:13px">📊 SPSS 回归三张表（同数据实时计算）</div>
-      <div id="spssTables"></div>
-    </div>
+<section class="card" id="s2" data-nav="折线图 plt.plot">
+  <div class="kicker">§2 · 折线图 plt.plot</div>
+  <h2>看时间趋势：全年 12 个月苹果销量怎么走？</h2>
+  <p><code>plt.plot(x, y)</code> 把相邻数据点连成折线，最擅长展示<b>随时间变化的走势</b>（比如淡季、旺季、双十一冲高）。
+     一张能直接放进课程报告的折线图，除了折线本身，还应该配齐 <b>标点（<code>marker</code>）、线型（<code>linestyle</code>）、标题、坐标轴名称、网格与图例</b>。调一调下面的样式，看看预览图和代码怎么联动：</p>
+  <div class="toolbar">
+    <label class="ctl">数据点 marker <select class="txt" id="lnMarker"><option value="o">o 圆点</option><option value="s">s 方块</option><option value="^">^ 三角</option><option value="">无标点</option></select></label>
+    <label class="ctl">线型 linestyle <select class="txt" id="lnStyle"><option value="-">- 实线</option><option value="--">-- 虚线</option><option value=":">: 点线</option></select></label>
+    <label class="ctl">颜色 color <select class="txt" id="lnColor"><option value="#3b5bdb">蓝色 #3b5bdb</option><option value="#e03131">红色 #e03131</option><option value="#2f9e44">绿色 #2f9e44</option><option value="#f08c00">橙色 #f08c00</option></select></label>
+    <label class="ctl"><input type="checkbox" id="lnGrid" checked> 网格 <code>grid</code></label>
+    <label class="ctl"><input type="checkbox" id="lnMean" checked> 全年均值线</label>
   </div>
-  <div class="msg info" id="sumMsg">👆 点击上方任意黄色高亮指标，查看它与 SPSS 的对应关系及解读口诀。</div>
-  <p style="margin-top:14px">除了看文字报告，还可以直接用属性把数字取出来，放进报告或做预测：</p>
+  <div class="row">
+    <div class="col" style="flex:1 1 420px"><div class="stage" id="lnStage"></div></div>
+    <div class="col" style="flex:1 1 320px"><div class="codeline" id="lnCode"></div><div class="msg info" id="lnMsg"></div></div>
+  </div>
+  <div class="warnbox"><b>图例常见坑：</b>想让 <code>plt.legend()</code> 显示图例，必须在 <code>plt.plot(..., label="...")</code> 里先写好 <code>label</code> 参数；如果忘了写 <code>label</code>，<code>plt.legend()</code> 会弹出空框并报警告。</div>
   <div id="r2"></div>
 </section>
 
 <!-- ============ S3 ============ -->
-<section class="card" id="s3" data-nav="C() 分类变量">
-  <div class="kicker">§3 · 分类自变量</div>
-  <h2>C()：不用手动 get_dummies，公式里直接放分类变量</h2>
-  <p>第 11 课我们用 <code>pd.get_dummies(..., drop_first=True)</code> 手动造哑变量。但在 <code>smf.ols</code> 公式里更省事：把分类列套上 <code>C(edu)</code>，statsmodels 会<b>自动帮你生成 $k-1$ 个 0/1 哑变量并留出基准组</b>！
-    下面用的是<b>教材例 6.8（27 户家庭储蓄与文化程度，表 6.21）</b>。切换基准组，观察截距、哑变量系数和回归线发生了什么变化。</p>
+<section class="card" id="s3" data-nav="柱状图 plt.bar">
+  <div class="kicker">§3 · 柱状图 plt.bar / plt.barh</div>
+  <h2>配合 groupby 比大小：哪个地区、哪个品种最赚钱？</h2>
+  <p>柱状图和第 11 课的 <code>df.groupby(...)</code> 是天生一对：先用 <code>groupby</code> 算出每类的总和或均值，再把索引（类别名）和数值分别交给 <code>plt.bar(x, height)</code>。
+     当类别名字较长或想排排行榜时，换成横向柱状图 <code>plt.barh(y, width)</code> 并用 <code>plt.text()</code> 在柱顶标出具体数字，阅读体验立刻上一个档次。</p>
   <div class="toolbar">
-    <label class="ctl">基准组（reference）
-      <select class="txt" id="refSel">
-        <option value="low">中低学历（与教材表 6.24 一致）</option>
-        <option value="high">高学历</option>
-      </select>
-    </label>
+    <label class="ctl">按列分组 <select class="txt" id="brGroup"><option value="region">地区 region（4 类）</option><option value="variety">品种 variety（3 类）</option></select></label>
+    <label class="ctl">统计指标 <select class="txt" id="brMetric"><option value="revenue">总销售额 revenue</option><option value="sales">总销量 sales</option></select></label>
+    <label class="ctl">方向 <select class="txt" id="brDir"><option value="v">竖向 plt.bar</option><option value="h">横向 plt.barh</option></select></label>
+    <label class="ctl"><input type="checkbox" id="brSort" checked> 按数值排序</label>
+    <label class="ctl"><input type="checkbox" id="brLab" checked> 柱顶标数值</label>
   </div>
-  <div class="codeline" id="cCode"></div>
   <div class="row">
-    <div class="col" style="flex:0 1 440px"><div class="stage"><svg id="cPlot" viewBox="0 0 430 270" width="430" height="270"></svg></div></div>
-    <div class="col" style="flex:1 1 320px"><div id="cTable"></div><div class="msg info" id="cMsg" style="margin-top:8px"></div></div>
+    <div class="col" style="flex:1 1 420px"><div class="stage" id="brStage"></div></div>
+    <div class="col" style="flex:1 1 320px"><div class="codeline" id="brCode"></div><div class="msg info" id="brMsg"></div></div>
   </div>
   <div id="r3"></div>
-  <div class="note"><b>小贴士：</b>如果某列是数字编码的类别（比如 <code>1=东部, 2=中部, 3=西部</code>），<b>一定要写 <code>C(region)</code></b>，否则 statsmodels 会把它当成普通连续数字去乘斜率！如果本来就是字符串列（如 <code>"中低学历"/"高学历"</code>），写不写 <code>C()</code> 都会自动当分类处理，但加上 <code>C()</code> 还能用 <code>Treatment(reference=...)</code> 明确指定基准组。</div>
+  <div class="tip">横向柱状图 <code>plt.barh()</code> 里，原来的 x 轴和 y 轴互换了：<b>类别在 y 轴，数值在 x 轴</b>，所以排序时用升序 <code>sort_values()</code> 会把最大值放在最上面，正好符合排行榜从上到下的阅读习惯。</div>
 </section>
 
 <!-- ============ S4 ============ -->
-<section class="card" id="s4" data-nav="VIF 共线性检验">
-  <div class="kicker">§4 · 共线性体检</div>
-  <h2>计算 VIF：揪出“互相抄袭”的自变量</h2>
-  <p>统计课第 8 课的排雷口诀：<b>VIF &gt; 10 说明存在严重多重共线性</b>。<code>summary()</code> 默认不打印 VIF，需要调用 <code>variance_inflation_factor(X, i)</code>。
-    在<b>教材例 6.7 / 例 6.14（24 位数学家）</b>里，<code>x1</code>（研究成果）和 <code>x3</code>（资助额）高度相关（$r = 0.992$）。点击下方按钮对比“保留 x₃”和“剔除 x₃”时的 VIF 与 p 值变化。</p>
+<section class="card" id="s4" data-nav="散点图 plt.scatter">
+  <div class="kicker">§4 · 散点图 plt.scatter</div>
+  <h2>看两变量关系：单价越贵，销量真的越低吗？</h2>
+  <p>两个都是连续数值（比如<b>单价 <code>price</code></b> 和<b>销量 <code>sales</code></b>），想看它们是正相关、负相关还是没关系，就画散点图 <code>plt.scatter(x, y)</code>。
+     更妙的是：可以把数据按是否促销（<code>promo == 1</code> vs <code>promo == 0</code>）拆成两组，用<b>不同颜色</b>画在同一张图里，一眼就能看出“促销是否把销量整体抬高了”！点击下方图中的任意圆点查看该条记录。</p>
   <div class="toolbar">
-    <button class="btn small sel" id="vifFull">全模型：y ~ x1 + x2 + x3（含共线性）</button>
-    <button class="btn small" id="vifDrop">剔除 x3：y ~ x1 + x2（健康模型）</button>
+    <label class="ctl">筛选显示 <select class="txt" id="scFilter"><option value="all">全部样本（48 条）</option><option value="1">仅促销 promo == 1</option><option value="0">仅未促销 promo == 0</option></select></label>
+    <label class="ctl">透明度 alpha <input type="range" id="scAlpha" min="0.25" max="1" step="0.05" value="0.75"> <span id="scAlphaVal" class="mono">0.75</span></label>
+    <label class="ctl">点大小 s <input type="range" id="scSize" min="25" max="110" step="5" value="60"> <span id="scSizeVal" class="mono">60</span></label>
   </div>
   <div class="row">
-    <div class="col" style="flex:1 1 380px"><div class="stage" id="vifBars" style="padding:14px 18px"></div></div>
-    <div class="col" style="flex:1 1 360px"><div id="vifCoef"></div></div>
+    <div class="col" style="flex:1 1 440px"><div class="stage" id="scStage"></div></div>
+    <div class="col" style="flex:0 1 280px">
+      <div id="scStats"></div>
+      <div class="msg info" id="scMsg" style="margin-top:8px">点击左侧任意散点，查看对应月份、地区、品种与销量。</div>
+    </div>
   </div>
-  <div class="msg" id="vifMsg"></div>
-  <div class="warnbox"><b>算 VIF 的必踩坑：</b>传入 <code>variance_inflation_factor(X, i)</code> 的矩阵 <code>X</code> <b>必须包含常数列（截距列）</b>！最省心的写法是直接取回归模型自带的 <code>model.model.exog</code>（第 0 列是 Intercept，从第 1 列开始循环），既不会漏常数列，又和模型完全同步。</div>
   <div id="r4"></div>
 </section>
 
 <!-- ============ S5 ============ -->
-<section class="card" id="s5" data-nav="smf.logit 与 Exp(B)">
-  <div class="kicker">§5 · 二元 Logistic 回归（Day 19）</div>
-  <h2>smf.logit 与 Exp(B) = np.exp(model.params)</h2>
-  <p>当因变量是 <b>0/1 二分类</b>（如“乘公交=1 / 骑车=0”）时，把 <code>smf.ols</code> 换成 <code>smf.logit</code> 就行！
-    下面用的是<b>教材例 13.3（28 名工薪族通勤方式调查，表 13.9 &amp; 表 13.12）</b>：用 <code>age</code>（年龄）和 <code>male</code>（性别，1=男/0=女）预测是否乘公交（<code>bus</code>）。
-    拖动滑块试试教材第 280 页的预测题：<b>一位 45 岁的女性</b>乘公交的概率是多少？</p>
+<section class="card" id="s5" data-nav="箱线图 plt.boxplot">
+  <div class="kicker">§5 · 箱线图 plt.boxplot</div>
+  <h2>看分布与异常值：各地区销量稳不稳定？有没有爆单？</h2>
+  <p>只看均值容易被极端值“骗”过去。箱线图一口气把一组数据的 <b>中位数、中间 50% 的跨度（IQR）、上下须、异常值（离群点）</b> 全画出来。
+     点一点左边图解的各个部位复习怎么读箱线图，也可以切换右边查看 <code>apple_sales.csv</code> 按地区/品种拆分的真实箱线图。</p>
   <div class="row">
-    <div class="col" style="flex:1 1 420px">
-      <div id="logitTable"></div>
-      <div class="msg info" id="logitCellMsg" style="margin-top:8px">👆 点击上表黄色格子，看 <code>smf.logit</code> 与 SPSS 表 13.12 的对照。</div>
+    <div class="col" style="flex:0 1 300px">
+      <div class="stage" id="bpAnatomy"></div>
+      <div class="msg info" id="bpPartMsg" style="margin-top:8px">点击图中的任意部位（异常值、上须、箱体、中位数线、下须）查看含义。</div>
     </div>
-    <div class="col" style="flex:0 1 420px">
-      <div class="toolbar">
-        <label class="ctl">年龄 age = <b id="ageVal">45</b> <input type="range" id="ageSl" min="18" max="60" value="45"></label>
-        <label class="ctl">性别 <select class="txt" id="sexSel"><option value="0">女性（male = 0）</option><option value="1">男性（male = 1）</option></select></label>
+    <div class="col" style="flex:1 1 420px">
+      <div class="toolbar" style="margin-top:0">
+        <label class="ctl">对比维度 <select class="txt" id="bpDim"><option value="region">按地区 region（4 组）</option><option value="variety">按品种 variety（3 组）</option></select></label>
       </div>
-      <div class="stage"><svg id="logitPlot" viewBox="0 0 400 220" width="400" height="220"></svg></div>
-      <div class="msg ok" id="predMsg"></div>
+      <div class="stage" id="bpStage"></div>
+      <div class="msg" id="bpStatMsg" style="margin-top:8px"></div>
     </div>
   </div>
   <div id="r5"></div>
-  <div class="def"><b>Exp(B) 怎么读？</b><code>np.exp(model.params)</code> 就是 SPSS 里的 <b>Exp(B)（优势比 OR）</b>：<br>
-    • <code>Exp(B) &gt; 1</code>（对应 <code>B &gt; 0</code>）：正向促进。这里年龄的 <code>Exp(B) = 1.108</code>，年龄每大 1 岁，乘公交的优势变为原来的 1.108 倍（+10.8%）。<br>
-    • <code>Exp(B) &lt; 1</code>（对应 <code>B &lt; 0</code>）：负向抑制。这里男性的 <code>Exp(B) = 0.108</code>，同龄男性乘公交的优势只有女性的 10.8%。</div>
+  <div class="note"><b>小技巧：</b>给 <code>ax.boxplot(groups)</code> 传一个“列表的列表”（每组一个数值序列），再用 <code>ax.set_xticklabels(names)</code> 贴上分组名，在所有 matplotlib 版本里都不会报参数弃用警告。</div>
 </section>
 
 <!-- ============ S6 ============ -->
-<section class="card" id="s6" data-nav="statsmodels vs sklearn">
-  <div class="kicker">§6 · 工具分工</div>
-  <h2>什么时候用 statsmodels？什么时候用 scikit-learn？</h2>
-  <p>下一课就要学 <code>scikit-learn</code> 了。两个包都能跑线性回归和 Logistic 回归，怎么选？记住一句话：<b>写论文/课程报告要看 p 值和置信区间 → 用 <code>statsmodels</code>；做聚类、降维、切分测试集拼预测准确率 → 用 <code>scikit-learn</code>。</b></p>
-  <div class="row">
-    <div class="col def">
-      <b>📊 statsmodels（本课）</b><br>
-      • 像 SPSS / R，强项是<b>统计推断与解释</b><br>
-      • 一句 <code>summary()</code> 给出系数、标准误、t/z 值、<b>p 值</b>、95% 置信区间、调整 R²、DW<br>
-      • 公式写法 <code>'y ~ x1 + C(x2)'</code> 极其直观
-    </div>
-    <div class="col note">
-      <b>🤖 scikit-learn（第 13–14 课）</b><br>
-      • 强项是<b>机器学习与预测</b>（KMeans、PCA、LDA、LogisticRegression）<br>
-      • 统一三步：创建模型 → <code>fit()</code> → <code>predict()</code>/<code>transform()</code><br>
-      • <b>不直接给 p 值</b>，擅长交叉验证、混淆矩阵、标准化流水线
-    </div>
+<section class="card" id="s6" data-nav="多子图、中文与存图">
+  <div class="kicker">§6 · 排版、中文与高清存图</div>
+  <h2>一图多子图、本地防中文乱码与 <code>plt.savefig()</code></h2>
+  <p>写论文或做汇报 PPT 时，常需要把 2 张关联图并排放在一起（比如左边放趋势、右边放地区对比），还要存成高清 PNG 插进 Word / PPT。掌握下面三件套，你的图就达到课程报告交付标准了：</p>
+  <div class="toolbar">
+    <label class="ctl">子图排布 <select class="txt" id="subLayout"><option value="12">1 行 2 列：plt.subplots(1, 2)</option><option value="21">2 行 1 列：plt.subplots(2, 1)</option></select></label>
+    <label class="ctl">你的本地系统（中文配置） <select class="txt" id="osPick"><option value="win">Windows（SimHei 黑体）</option><option value="mac">macOS（PingFang SC 苹方）</option></select></label>
   </div>
-  <p>下面是一份可以直接收藏复用的 <b>statsmodels 回归速查模板</b>（把关键报告数字整理成一张小表）：</p>
+  <div class="row">
+    <div class="col" style="flex:0 1 320px"><div id="subPreview"></div></div>
+    <div class="col" style="flex:1 1 380px"><div class="os-box" id="osCode"></div></div>
+  </div>
+  <div class="warnbox"><b>存图两大铁律：</b><br>
+    1. <b>先 <code>plt.savefig()</code>，再 <code>plt.show()</code>！</b>在本地 Python 里，<code>plt.show()</code> 展示完后会清空画布，把 <code>savefig</code> 写在后面存出来的是一张<b>全白空图</b>。<br>
+    2. <b>务必加上 <code>dpi=150, bbox_inches="tight"</code>：</b><code>dpi=150</code>（论文可用 <code>300</code>）保证文字不模糊；<code>bbox_inches="tight"</code> 自动裁紧白边，防止长标题或坐标轴标签被截断。</div>
   <div id="r6"></div>
 </section>
 
@@ -175,46 +185,52 @@
 <section class="card" id="exercises">
   <div class="kicker">练习</div>
   <h2>轮到你了</h2>
-  <p class="muted">编程题各自独立运行。E4 对应 <b>Day 15 周五实操</b>（pandas 清洗 + statsmodels 回归 + VIF 体检），E5 对应 <b>Day 19</b> 的 <code>smf.logit</code> 实操。</p>
+  <p class="muted">编程题各自独立（已内置 <code>apple_sales.csv</code> 与 <code>apple_dirty.csv</code>）。注意：图表标题和坐标轴请用英文。最后一题 E5 对应 <b>Day 15 周五实操</b>的“清洗 + 输出 3 张规范图表”任务！</p>
 
-  <div class="ex" id="e1" data-prog="L12E1" data-nav="summary 对照 SPSS">
-    <h3><span class="tag">E1</span>summary() 与 SPSS 指标对照</h3>
+  <div class="ex" id="e1" data-prog="L12E1" data-nav="图表选型分类">
+    <h3><span class="tag">E1</span>把业务问题放进最合适的图表箱</h3>
     <div id="e1Box"></div>
   </div>
 
-  <div class="ex" id="e2" data-prog="L12E2" data-nav="正误判断">
-    <h3><span class="tag">E2</span>判断对错：statsmodels 实战细节</h3>
+  <div class="ex" id="e2" data-prog="L12E2" data-nav="中文乱码与存图判断">
+    <h3><span class="tag">E2</span>中文配置、图例与 savefig 易错判断</h3>
     <div id="e2Box"></div>
   </div>
 
-  <div class="ex" id="e3" data-prog="L12E3" data-nav="复现教材例 6.8">
-    <h3><span class="tag">E3</span>复现教材例 6.8（含分类变量）</h3>
-    <p>读入 <code>savings.csv</code>（列：<code>y</code>, <code>x1</code>, <code>edu</code>），用 <code>smf.ols</code> 建立以 <code>y</code> 为因变量、<code>x1</code> 和 <code>C(edu, Treatment(reference='中低学历'))</code> 为自变量的模型 <code>model</code>。提取调整 $R^2$ 存入 <code>adj_r2</code>，提取 <code>x1</code> 的回归系数存入 <code>b_income</code>，并打印出来与教材表 6.22、6.24 核对。</p>
+  <div class="ex" id="e3" data-prog="L12E3" data-nav="画月度趋势折线图">
+    <h3><span class="tag">E3</span>画全年 12 个月苹果销量趋势折线图</h3>
+    <p>读入 <code>apple_sales.csv</code>，按 <code>month</code> 分组求出每月总销量存为 <code>monthly</code>；用 <code>fig, ax = plt.subplots(figsize=(7, 4))</code> 画出带圆点标记（<code>marker="o"</code>）的折线图，并设置英文标题（<code>ax.set_title</code>）、x 轴标签（<code>ax.set_xlabel</code>）与 y 轴标签（<code>ax.set_ylabel</code>）。</p>
     <div id="e3Run"></div>
   </div>
 
-  <div class="ex" id="e4" data-prog="L12E4" data-nav="周五实操：清洗 + 回归 + VIF">
-    <h3><span class="tag">E4</span>Day 15 周五实操：pandas 清洗 + statsmodels 回归 + VIF</h3>
-    <p>读入模拟调查数据 <code>campus_reg.csv</code>（60 行，含少量缺失值，列：<code>性别, 月消费, 学习时长, 成绩</code>）：</p>
-    <ol style="margin:6px 0 10px 20px;line-height:1.7">
-      <li>用 <code>dropna()</code> 清理缺失行，存为 <code>df_clean</code>；</li>
-      <li>用 <code>smf.ols('成绩 ~ 学习时长 + 月消费 + C(性别)', data=df_clean).fit()</code> 拟合模型，存为 <code>model</code>；</li>
-      <li>用 <code>variance_inflation_factor</code> 计算模型设计矩阵 <code>model.model.exog</code> 中除截距外各变量的 VIF，存入字典 <code>vifs</code>（键为变量名 <code>model.model.exog_names[i]</code>，值为对应的 VIF 数值）并打印。</li>
-    </ol>
+  <div class="ex" id="e4" data-prog="L12E4" data-nav="画地区销售额柱状图">
+    <h3><span class="tag">E4</span>画各地区总销售额柱状图</h3>
+    <p>读入 <code>apple_sales.csv</code>，按 <code>region</code> 分组计算总销售额并从高到低排序，存为 <code>reg_rev</code>；用 <code>fig, ax = plt.subplots(figsize=(6, 4))</code> 画出柱状图（<code>ax.bar</code> 或 <code>ax.barh</code> 均可），并配齐英文标题、x 轴和 y 轴标签。</p>
     <div id="e4Run"></div>
   </div>
 
-  <div class="ex" id="e5" data-prog="L12E5" data-nav="Day 19：smf.logit 与 Exp(B)">
-    <h3><span class="tag">E5</span>Day 19 实操：用 smf.logit 复现教材例 13.3</h3>
-    <p>读入 <code>commute.csv</code>（列：<code>age, income, male, bus</code>），用 <code>smf.logit('bus ~ age + male', data=df).fit(disp=False)</code> 拟合模型 <code>logit_m</code>，计算优势比 <code>exp_b = np.exp(logit_m.params)</code>，再按 0.5 阈值计算训练样本的分类正确率 <code>acc</code>（应与教材表 13.13 的 75.0% 一致）。</p>
+  <div class="ex" id="e5" data-prog="L12E5" data-nav="周五实操：清洗并出 3 张图">
+    <h3><span class="tag">E5</span>Day 15 周五实操：清洗 <code>apple_dirty.csv</code> 并输出 3 张规范图表</h3>
+    <p>本页提供了一份“脏数据” <code>apple_dirty.csv</code>（51 行：含重复行、<code>sales</code> 缺失值与 <code>price</code> 缺失值）。请一步步完成清洗并出图：</p>
+    <ol style="margin:6px 0 10px 20px;line-height:1.7">
+      <li>读入 <code>apple_dirty.csv</code>，先 <code>drop_duplicates()</code> 去重；</li>
+      <li>删掉 <code>sales</code> 缺失的行（<code>dropna(subset=["sales"])</code>），用 <code>price</code> 的<b>中位数</b>填补 <code>price</code> 缺失值，重新计算 <code>revenue = price * sales</code>，干净表存为 <code>df_clean</code>；</li>
+      <li>基于 <code>df_clean</code> 创建 3 张规范图表（各自配齐英文标题、x/y 轴标签，并保存为指定 PNG 文件）：
+        <ul style="margin:4px 0 0 18px">
+          <li><code>fig1, ax1</code>：全年各月总销量<b>折线图</b>，保存为 <code>"chart1_trend.png"</code>；</li>
+          <li><code>fig2, ax2</code>：各地区总销售额<b>柱状图</b>，保存为 <code>"chart2_region.png"</code>；</li>
+          <li><code>fig3, ax3</code>：单价 vs 销量<b>散点图</b>，保存为 <code>"chart3_scatter.png"</code>。</li>
+        </ul>
+      </li>
+    </ol>
     <div id="e5Run"></div>
   </div>
 </section>
 
 <section class="card">
   <div class="kicker">下一课</div>
-  <h2><a href="lesson13.html" style="color:inherit">第 13 课：scikit-learn（一）：套路、聚类与降维 →</a></h2>
-  <p>认识三大包的最后一位主角：用统一的 <code>fit → transform / predict</code> 套路跑通 <code>StandardScaler</code>、<code>KMeans</code> 聚类与 <code>PCA</code> 主成分降维。</p>
+  <h2><a href="lesson13.html" style="color:inherit">第 13 课：statsmodels：回归与显著性报告 →</a></h2>
+  <p>图画明白了，接下来用 Python 跑多元线性回归与 Logistic 回归，逐项对照 SPSS 输出表里的系数、p 值、调整 R²、DW 值与 VIF。</p>
 </section>
 </main>
 </div>

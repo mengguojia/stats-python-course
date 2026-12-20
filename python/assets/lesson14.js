@@ -1,31 +1,72 @@
-// Python Lesson 14 · scikit-learn（二）：分类与三包串联
+// Python Lesson 13 · scikit-learn（一）：套路、聚类与降维
 
-/* ================= 教材与结业数据集 ================= */
-// 教材表 8.1：13 个已知类别省（group=1/2）+ 3 个待判省（group=0）的 7 项经济效益指标
-const ECON_LDA = [
-  ['北京', 27.90, 5.22, 57.23, 1.31, 2.63, 2987.95, 98.10, 1],
-  ['天津', 27.28, 8.12, 58.84, 1.85, 6.80, 8191.27, 99.35, 2],
-  ['河北', 36.46, 8.12, 60.28, 1.49, 5.49, 2629.81, 98.90, 1],
-  ['山西', 36.80, 5.41, 62.59, 0.88, 2.49, 4413.53, 97.97, 1],
-  ['内蒙古', 38.09, 6.09, 57.37, 1.24, 2.31, 5129.88, 99.02, 1],
-  ['辽宁', 28.15, 7.36, 59.49, 1.48, 4.67, 7955.68, 98.37, 2],
-  ['吉林', 28.18, 8.28, 64.72, 1.28, 6.20, 141.03, 98.89, 2],
-  ['上海', 29.29, 9.01, 47.48, 1.51, 7.21, 8816.16, 99.46, 2],
-  ['江苏', 26.48, 8.58, 59.73, 1.68, 4.48, 6044.81, 98.26, 2],
-  ['浙江', 26.48, 10.84, 55.04, 1.85, 6.67, 6785.21, 98.22, 2],
-  ['安徽', 32.67, 7.35, 60.96, 1.36, 2.67, 5674.30, 99.11, 1],
-  ['福建', 34.22, 10.89, 58.52, 1.85, 6.79, 1263.70, 97.84, 2],
-  ['江西', 28.51, 6.40, 67.53, 1.19, 1.55, 9123.49, 98.11, 1],
-  ['山东', 32.60, 11.70, 61.54, 1.92, 8.42, 52621.24, 98.32, 0],
-  ['河南', 30.77, 7.39, 65.02, 1.23, 4.07, 29296.86, 98.31, 0],
-  ['湖北', 33.75, 7.46, 62.58, 1.23, 4.58, 49374.62, 101.23, 0],
+/* ================= 教材数据集（例 7.4/7.5、例 9.1、例 13.3） ================= */
+// 教材表 7.23：31 个地区 6 项经济指标（人均GDP、财政收入、固定资产投资、年末总人口、人均消费支出、社会消费品零售总额）
+const PROV = [
+  ['北京', 106497, 4723.86, 7495.99, 2171, 33802.77, 10338.0],
+  ['天津', 107960, 2667.11, 11831.99, 1547, 24162.46, 5257.3],
+  ['河北', 40255, 2649.18, 29448.27, 7425, 13030.69, 12990.7],
+  ['山西', 34919, 1642.35, 14074.15, 3664, 11729.05, 6033.7],
+  ['内蒙古', 71101, 1964.48, 13702.22, 2511, 17178.53, 6107.7],
+  ['辽宁', 65354, 2127.39, 17917.89, 4382, 17199.80, 12787.2],
+  ['吉林', 51086, 1229.35, 12705.29, 2753, 13763.91, 6651.9],
+  ['黑龙江', 39462, 1165.88, 10182.95, 3812, 13402.54, 7640.2],
+  ['上海', 103796, 5519.50, 6352.70, 2415, 34783.55, 10131.5],
+  ['江苏', 87995, 8028.59, 46246.87, 7976, 20555.56, 25876.8],
+  ['浙江', 77644, 4809.94, 27323.32, 5539, 24116.88, 19784.7],
+  ['安徽', 35997, 2454.30, 24385.97, 6144, 12840.11, 8908.0],
+  ['福建', 67966, 2544.24, 21301.38, 3839, 18850.19, 10505.9],
+  ['江西', 36724, 2165.74, 17388.13, 4566, 12403.37, 5925.5],
+  ['山东', 64168, 5529.33, 48312.44, 9847, 14578.36, 27761.4],
+  ['河南', 39123, 3016.05, 35660.35, 9480, 11835.13, 15740.4],
+  ['湖北', 50654, 3005.53, 26563.90, 5852, 14316.50, 14003.2],
+  ['湖南', 42754, 2515.43, 25045.08, 6783, 14267.34, 12024.0],
+  ['广东', 67503, 9366.78, 30343.03, 10849, 20975.70, 31517.6],
+  ['广西', 35190, 1515.16, 16227.78, 4796, 11401.00, 6348.1],
+  ['海南', 40818, 627.70, 3451.22, 911, 13575.02, 1325.1],
+  ['重庆', 52321, 2154.83, 14353.24, 3017, 15139.54, 6424.0],
+  ['四川', 36775, 3355.44, 25525.90, 8204, 13632.10, 13877.7],
+  ['贵州', 29847, 1503.38, 10945.54, 3530, 10413.75, 3283.0],
+  ['云南', 28806, 1808.15, 13500.62, 4742, 11005.41, 5103.2],
+  ['西藏', 31999, 137.13, 1295.68, 324, 8245.76, 408.5],
+  ['陕西', 47626, 2059.95, 18582.24, 3793, 13087.22, 6578.1],
+  ['甘肃', 26165, 743.86, 8754.23, 2600, 10950.76, 2907.2],
+  ['青海', 41252, 267.13, 3210.63, 588, 13611.34, 691.0],
+  ['宁夏', 43805, 373.45, 3505.45, 668, 13815.63, 789.6],
+  ['新疆', 40036, 1330.85, 10813.03, 2360, 12867.40, 2606.0],
 ];
-const LDA_LABS = [
-  'x1 工业增加值率(%)', 'x2 总资产贡献率(%)', 'x3 资产负债率(%)',
-  'x4 流动资产周转次数', 'x5 成本费用利润率(%)', 'x6 劳动生产率', 'x7 产品销售率(%)',
-];
+const PROV_COLS = ['gdp_pc', 'revenue', 'invest', 'pop', 'consume', 'retail'];
+const PROV_LABS = ['人均GDP(元)', '财政收入(亿元)', '固定资产投资(亿元)', '年末总人口(万人)', '人均消费(元)', '社零总额(亿元)'];
+const PROV_X = PROV.map(r => r.slice(1));
+const PROV_Z = St.standardize(PROV_X);
 
-// 教材表 13.9：28 位上班族公交出行调查
+// 教材表 9.1：19 家房地产公司 4 项盈利指标
+const COMP = [
+  ['荣丰控股', -325.3121, -2.4395, -6.537, 72.1805],
+  ['三湘印象', 14.0079, 6.8709, 15.123, 32.2961],
+  ['大名城', 12.4428, 2.4066, 10.763, 44.8632],
+  ['华丽家族', 12.1462, 1.9430, 3.492, 28.9605],
+  ['市北高新', 13.1194, 1.4307, 3.584, 40.6840],
+  ['绿地控股', 3.8021, 1.4094, 13.182, 15.1131],
+  ['华鑫', 21.4702, 3.2809, 8.076, 63.5592],
+  ['嘉宝', 12.3023, 2.4604, 7.164, 30.4326],
+  ['新黄浦', 9.7632, 1.1112, 2.813, 17.8849],
+  ['金桥', 41.9100, 3.4360, 6.951, 64.7769],
+  ['万业', 22.6692, 9.9545, 17.800, 31.6369],
+  ['城投', 22.9981, 4.9297, 9.625, 29.7932],
+  ['陆家嘴', 25.5259, 4.9430, 15.493, 47.1955],
+  ['天地源', 6.0859, 1.2433, 8.285, 23.1907],
+  ['中华', 6.2539, 2.6485, 21.930, 29.1628],
+  ['光明', 5.5493, 2.3430, 12.062, 21.0993],
+  ['上海实业', 11.4827, 2.3953, 8.532, 32.9047],
+  ['世茂', 19.9763, 3.7693, 9.783, 35.8432],
+  ['临港', 21.6048, 4.3894, 9.181, 56.8668],
+];
+const COMP_X = COMP.map(r => r.slice(1));
+const COMP_Z = St.standardize(COMP_X);
+const COMP_P = St.pca(COMP_X);
+
+// 教材表 13.9：28 位上班族公交出行调查（序号、年龄 x1、月收入 x2、性别 x3、是否坐公交 y）
 const COMMUTE = [
   [1, 18, 850, 0, 0], [2, 21, 1200, 0, 0], [3, 23, 850, 0, 1], [4, 23, 950, 0, 1],
   [5, 28, 1200, 0, 1], [6, 31, 850, 0, 0], [7, 36, 1500, 0, 1], [8, 42, 1000, 0, 1],
@@ -36,669 +77,853 @@ const COMMUTE = [
   [25, 45, 1800, 1, 1], [26, 48, 1000, 1, 0], [27, 52, 1500, 1, 1], [28, 56, 1800, 1, 1],
 ];
 
-// 结业项目模拟数据 customers.csv（60 条干净样本 + 3 条缺失 + 2 条重复 = 65 行）
-const CUST_ROWS = (() => {
-  const rng = RNG(202604);
-  const clean = [];
-  // 3 类客户群（高活VIP、稳健中坚、低活易流失），使 KMeans / PCA / Logistic 都有清晰信号
-  for (let i = 0; i < 60; i++) {
-    const g = i < 20 ? 0 : i < 40 ? 1 : 2;
-    const f1 = g === 0 ? rng.normal(1.2, 0.55) : g === 1 ? rng.normal(0.0, 0.55) : rng.normal(-1.2, 0.55);
-    const f2 = rng.normal(0, 1);
-    const age = Math.round(Math.max(20, Math.min(62, 36 + 6 * f2 + (g === 2 ? -4 : g === 0 ? 4 : 0) + rng.normal(0, 3))));
-    const income = +(Math.max(3.5, 12 + 4.5 * f1 + 1.2 * f2 + rng.normal(0, 1.2))).toFixed(1);
-    const spend = +(Math.max(0.5, 3.8 + 1.9 * f1 + rng.normal(0, 0.5))).toFixed(2);
-    const visits = Math.max(1, Math.round(12 + 5.5 * f1 - 0.8 * f2 + rng.normal(0, 2)));
-    const tenure = Math.max(1, Math.round(24 + 10 * f1 + 4 * f2 + rng.normal(0, 4)));
-    // 流失概率：消费低、访问少、在网时间短更容易流失
-    const logit = 3.2 - 0.55 * spend - 0.14 * visits - 0.05 * tenure + 0.02 * age;
-    const p = St.sigmoid(logit);
-    const churn = rng.next() < p ? 1 : 0;
-    clean.push([`C${String(i + 1).padStart(3, '0')}`, age, income, spend, visits, tenure, churn]);
-  }
-  const raw = clean.slice();
-  // 插入 3 条缺失行（放靠前位置，预览就能看到）
-  raw.splice(2, 0, ['C061', 29, '', 2.15, 7, 10, 1]);
-  raw.splice(5, 0, ['C062', 41, 14.2, '', 15, 28, 0]);
-  raw.splice(18, 0, ['C063', 33, 9.8, 3.10, '', 16, 1]);
-  // 插入 2 条完全重复行
-  raw.splice(4, 0, clean[0].slice());
-  raw.splice(25, 0, clean[10].slice());
-  return raw;
-})();
-
-Py.addFile('econ_lda.csv', 'region,x1,x2,x3,x4,x5,x6,x7,group\n' + ECON_LDA.map(r => r.join(',')).join('\n') + '\n');
+// 注册虚拟 CSV 文件供 PyRunner 使用
+Py.addFile('provinces.csv', 'region,' + PROV_COLS.join(',') + '\n' + PROV.map(r => r.join(',')).join('\n') + '\n');
+Py.addFile('companies.csv', 'company,x1,x2,x3,x4\n' + COMP.map(r => r.join(',')).join('\n') + '\n');
 Py.addFile('commute.csv', 'id,age,income,male,bus\n' + COMMUTE.map(r => r.join(',')).join('\n') + '\n');
-Py.addFile('customers.csv', 'cid,age,income,spend,visits,tenure,churn\n' + CUST_ROWS.map(r => r.join(',')).join('\n') + '\n');
 
-/* ================= §1 LDA 交互散点与判别边界 ================= */
+/* ================= §1 万能三步交互演示 ================= */
 (() => {
-  const sx = $('#ldaX'), sy = $('#ldaY');
-  LDA_LABS.forEach((l, i) => {
-    hel('option', { value: i }, l, sx);
-    hel('option', { value: i }, l, sy);
+  const MODELS = [
+    {
+      name: 'StandardScaler（标准化）',
+      cls: 'StandardScaler',
+      params: '（无必填超参数）',
+      fitCall: 'scaler.fit(X)',
+      learned: ['mean_ = [53083.8, ...]', 'scale_ = [22929.5, ...]'],
+      actCall: 'Z = scaler.transform(X)',
+      actKind: 'transform',
+      outLabel: '标准化矩阵 Z (31×6)',
+      lines: [
+        'from sklearn.preprocessing import StandardScaler',
+        'scaler = StandardScaler()   # ① 创建',
+        'scaler.fit(X)               # ② 学习',
+        'Z = scaler.transform(X)     # ③ 变换',
+      ],
+      msgs: [
+        '点“下一步”，看 StandardScaler 如何走完万能三步。',
+        '① <b>创建</b>：照图纸造出空白的 <code>scaler</code>。此时它还没见过数据，没有 <code>mean_</code> 属性。',
+        '② <b>fit(X)</b>：扫一遍数据，记住每列的均值 <code>mean_</code> 和标准差 <code>scale_</code>（注意末尾下划线）。',
+        '③ <b>transform(X)</b>：用记住的均值和标准差，把表格 <code>X</code> 变换为均值 0、标准差 1 的 <code>Z</code>。（也常合写成 <code>fit_transform(X)</code>。）',
+      ],
+    },
+    {
+      name: 'KMeans（聚类）',
+      cls: 'KMeans',
+      params: 'n_clusters=4, random_state=0',
+      fitCall: 'km.fit(Z)',
+      learned: ['cluster_centers_ (4×6)', 'labels_ = [1, 1, 2, ...]', 'inertia_ = 41.2'],
+      actCall: 'km.predict(Z_new)',
+      actKind: 'predict',
+      outLabel: '新样本的类别号 [0..3]',
+      lines: [
+        'from sklearn.cluster import KMeans',
+        'km = KMeans(n_clusters=4, random_state=0)',
+        'km.fit(Z)                   # ② 迭代找中心',
+        'lab = km.predict(Z_new)     # ③ 给新样本贴标签',
+      ],
+      msgs: [
+        '点“下一步”，看 KMeans 如何走完万能三步。',
+        '① <b>创建</b>：提前定好超参数 <code>n_clusters=4</code>（分 4 类）。此时还没有任何聚类中心。',
+        '② <b>fit(Z)</b>：在标准化数据上反复“归队—挪中心”，学到 <code>cluster_centers_</code> 和每个样本的 <code>labels_</code>。',
+        '③ <b>predict(Z_new)</b>：以后来了新地区，直接按离哪个中心最近给它贴标签（对训练样本本身直接读 <code>km.labels_</code> 即可）。',
+      ],
+    },
+    {
+      name: 'PCA（主成分降维）',
+      cls: 'PCA',
+      params: 'n_components=2',
+      fitCall: 'pca.fit(Z)',
+      learned: ['components_ (2×4)', 'explained_variance_ratio_'],
+      actCall: 'scores = pca.transform(Z)',
+      actKind: 'transform',
+      outLabel: '降维得分矩阵 (19×2)',
+      lines: [
+        'from sklearn.decomposition import PCA',
+        'pca = PCA(n_components=2)   # ① 保留 2 个主成分',
+        'pca.fit(Z)                  # ② 找最大方差方向',
+        'scores = pca.transform(Z)   # ③ 4 列浓缩成 2 列',
+      ],
+      msgs: [
+        '点“下一步”，看 PCA 如何走完万能三步。',
+        '① <b>创建</b>：定好保留 2 个主成分（也可以留空 <code>PCA()</code> 全部算出后再看碎石图决定）。',
+        '② <b>fit(Z)</b>：算出主成分方向 <code>components_</code> 和方差贡献率 <code>explained_variance_ratio_</code>。',
+        '③ <b>transform(Z)</b>：把每家公司投影到前 2 个主成分上，4 个指标浓缩为 2 个综合得分。',
+      ],
+    },
+    {
+      name: 'LogisticRegression（分类）',
+      cls: 'LogisticRegression',
+      params: 'max_iter=1000',
+      fitCall: 'clf.fit(X_train, y_train)',
+      learned: ['coef_ = [[0.08, ...]]', 'intercept_ = [-3.65]'],
+      actCall: 'y_pred = clf.predict(X_test)',
+      actKind: 'predict',
+      outLabel: '预测类别 [0, 1, 0, ...]',
+      lines: [
+        'from sklearn.linear_model import LogisticRegression',
+        'clf = LogisticRegression()  # ① 创建分类器',
+        'clf.fit(X_train, y_train)   # ② 看题+答案学规则',
+        'y_pred = clf.predict(X_test)# ③ 预测 0/1',
+      ],
+      msgs: [
+        '点“下一步”，看下节课要用的分类模型——套路完全一样！',
+        '① <b>创建</b>：造一个空白的逻辑回归分类器。',
+        '② <b>fit(X_train, y_train)</b>：有监督学习需要同时给特征 <code>X</code> 和答案 <code>y</code>，学出系数 <code>coef_</code> 与截距 <code>intercept_</code>。',
+        '③ <b>predict(X_test)</b>：对没见过答案的测试集输出预测标签 0/1（也可用 <code>predict_proba</code> 看概率）。',
+      ],
+    },
+  ];
+
+  let mi = 0, step = 0;
+  const sel = $('#pipeSel'), svg = $('#pipeSvg');
+  MODELS.forEach((m, i) => {
+    hel('button', {
+      class: 'btn small' + (i === 0 ? ' sel' : ''),
+      onclick: () => { mi = i; step = 0; $$('.btn', sel).forEach((b, j) => b.classList.toggle('sel', j === i)); draw(); },
+    }, m.name, sel);
   });
-  sx.value = '1'; sy.value = '4'; // x2 总资产贡献率 vs x5 成本费用利润率（最直观分离）
-
-  const labeled = ECON_LDA.filter(r => r[8] > 0);
-  const ungrouped = ECON_LDA.filter(r => r[8] === 0);
-  let testPt = null; // [x, y] in current 2D coords
-  let pickedName = '自定义测试点';
-
-  const resetPt = () => {
-    const ix = +sx.value, iy = +sy.value;
-    testPt = [ungrouped[0][ix + 1], ungrouped[0][iy + 1]];
-    pickedName = ungrouped[0][0] + '（待判）';
-  };
-  resetPt();
 
   const draw = () => {
-    const ix = +sx.value, iy = +sy.value;
-    const X2 = labeled.map(r => [r[ix + 1], r[iy + 1]]);
-    const y2 = labeled.map(r => r[8]);
-    const model = St.lda(X2, y2);
+    const m = MODELS[mi];
+    $('#pipeCode').innerHTML = m.lines.map((l, i) => {
+      const active = step > 0 && i === step;
+      const done = i <= step;
+      return `<span style="display:block;${active ? 'background:#3d4458;' : ''}opacity:${done ? 1 : 0.45}">${pyHighlight(l).trim()}</span>`;
+    }).join('');
+    $('#pipeMsg').innerHTML = m.msgs[step];
 
-    const allX = ECON_LDA.map(r => r[ix + 1]), allY = ECON_LDA.map(r => r[iy + 1]);
-    const dx = (Math.max(...allX) - Math.min(...allX)) * 0.14 || 1;
-    const dy = (Math.max(...allY) - Math.min(...allY)) * 0.14 || 1;
-    const domX = [Math.min(...allX) - dx, Math.max(...allX) + dx];
-    const domY = [Math.min(...allY) - dy, Math.max(...allY) + dy];
+    svg.innerHTML = '';
+    const defs = el('defs', {}, svg);
+    const mk = el('marker', { id: 'pArr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#3b5bdb' }, mk);
 
-    const P = Plot($('#ldaPlot'), {
-      w: 460, h: 330, x: domX, y: domY,
-      xlabel: LDA_LABS[ix], ylabel: LDA_LABS[iy], m: { l: 54, b: 42 },
-    });
-
-    // 画线性判别边界：(coef[1]-coef[0]) · x + (const0[1]-const0[0]) = 0
-    const a = model.coef[1][0] - model.coef[0][0];
-    const b = model.coef[1][1] - model.coef[0][1];
-    const c = model.const0[1] - model.const0[0];
-    const segs = [];
-    if (Math.abs(b) > 1e-9) {
-      [domX[0], domX[1]].forEach(x => { const y = -(a * x + c) / b; if (y >= domY[0] && y <= domY[1]) segs.push([x, y]); });
-    }
-    if (Math.abs(a) > 1e-9) {
-      [domY[0], domY[1]].forEach(y => { const x = -(b * y + c) / a; if (x >= domX[0] && x <= domX[1]) segs.push([x, y]); });
-    }
-    if (segs.length >= 2) {
-      P.seg(segs[0][0], segs[0][1], segs[1][0], segs[1][1], { stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+    // Left: input data box
+    if (step >= 2) {
+      const g = el('g', { class: 'pop' }, svg);
+      el('rect', { x: 14, y: 80, width: 112, height: 84, rx: 10, fill: 'var(--paper)', stroke: 'var(--line)', 'stroke-width': 2 }, g);
+      el('text', { x: 70, y: 112, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 14 }, g).textContent = '数据表格 X';
+      el('text', { x: 70, y: 134, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)' }, g).textContent = m.actKind === 'predict' && mi === 3 ? '（+ 标签 y）' : '二维表格 (n×p)';
+      el('line', { x1: 126, y1: 122, x2: 176, y2: 122, stroke: '#3b5bdb', 'stroke-width': 2, 'marker-end': 'url(#pArr)' }, g);
+      el('text', { x: 151, y: 112, 'text-anchor': 'middle', 'font-family': 'var(--mono)', 'font-size': 11, fill: 'var(--accent)' }, g).textContent = 'fit()';
     }
 
-    // 已知 13 省
-    labeled.forEach((r, i) => {
-      const col = r[8] === 1 ? '#3b5bdb' : '#e03131';
-      P.dot(r[ix + 1], r[iy + 1], { r: 5.5, fill: col, 'fill-opacity': 0.85 });
-      P.text(r[ix + 1], r[iy + 1], ' ' + r[0], { 'font-size': 10.5, fill: col });
-    });
+    // Center: model object box
+    const bx = 180, bw = 206;
+    const gM = el('g', { class: step === 1 ? 'pop' : '' }, svg);
+    const strokeCol = step === 0 ? 'var(--line)' : step === 1 ? 'var(--gold)' : 'var(--accent)';
+    const fillCol = step === 0 ? '#f8f7f2' : step === 1 ? 'var(--gold-soft)' : 'var(--accent-soft)';
+    el('rect', { x: bx, y: 26, width: bw, height: 196, rx: 14, fill: fillCol, stroke: strokeCol, 'stroke-width': 2.2 }, gM);
+    el('text', { x: bx + bw / 2, y: 52, 'text-anchor': 'middle', 'font-family': 'var(--mono)', 'font-weight': 700, 'font-size': 15 }, gM).textContent = step === 0 ? '（尚未创建模型）' : m.cls + ' 对象';
+    if (step >= 1) {
+      el('text', { x: bx + bw / 2, y: 74, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }, gM).textContent = '超参数：' + m.params;
+      el('line', { x1: bx + 14, y1: 86, x2: bx + bw - 14, y2: 86, stroke: 'var(--line)' }, gM);
+      el('text', { x: bx + 16, y: 106, 'font-size': 12, 'font-weight': 700, fill: step >= 2 ? 'var(--true)' : 'var(--muted)' }, gM).textContent = step >= 2 ? '✅ 已学到的属性（带 _）：' : '⏳ 还未 fit，无 _ 属性';
+      if (step >= 2) {
+        m.learned.forEach((s, idx) => {
+          el('text', { x: bx + 18, y: 130 + idx * 24, 'font-family': 'var(--mono)', 'font-size': 12, fill: 'var(--ink)' }, gM).textContent = '· ' + s;
+        });
+      }
+    }
 
-    // 3 个待判省（可点击选中）
-    ungrouped.forEach(r => {
-      const x = r[ix + 1], y = r[iy + 1];
-      const px = P.sx(x), py = P.sy(y);
-      const d = el('path', { d: `M${px},${py - 7} L${px + 7},${py} L${px},${py + 7} L${px - 7},${py} Z`, fill: 'var(--gold)', stroke: '#6b4500', 'stroke-width': 1.5, style: 'cursor:pointer' }, P.top);
-      d.addEventListener('click', () => { testPt = [x, y]; pickedName = r[0] + '（待判）'; draw(); });
-      P.text(x, y, ' ' + r[0], { 'font-size': 11, 'font-weight': 700, fill: '#6b4500' }, P.top);
-    });
-
-    // 可拖动测试点 ★
-    const star = P.dot(testPt[0], testPt[1], { r: 9, fill: 'var(--meta)', stroke: '#fff', 'stroke-width': 2.5, 'fill-opacity': 1 }, P.top);
-    P.draggable(star, (x, y) => { testPt = [x, y]; pickedName = '拖动中的测试点 ★'; draw(); });
-
-    const scores = model.scoreAll(testPt);
-    const pred = model.predict(testPt);
-    const msg = $('#ldaMsg');
-    msg.className = 'msg ' + (pred === 1 ? 'info' : 'warn');
-    msg.innerHTML = `当前测试点：<b>${pickedName}</b><br>` +
-      `坐标：(${fmt(testPt[0], 2)}, ${fmt(testPt[1], 2)})<br>` +
-      `两类判别得分：F₁ = <b>${fmt(scores[0], 2)}</b>，F₂ = <b>${fmt(scores[1], 2)}</b><br>` +
-      `→ 判归 <b style="color:${pred === 1 ? '#3b5bdb' : '#e03131'}">第 ${pred} 类</b>（仅用当前 2 个指标的自身回判准确率 = ${fmt(model.accuracy * 100, 1)}%）。`;
+    // Right: output box on step 3
+    if (step >= 3) {
+      const gO = el('g', { class: 'pop' }, svg);
+      el('line', { x1: bx + bw, y1: 122, x2: 432, y2: 122, stroke: '#3b5bdb', 'stroke-width': 2, 'marker-end': 'url(#pArr)' }, gO);
+      el('text', { x: 408, y: 110, 'text-anchor': 'middle', 'font-family': 'var(--mono)', 'font-size': 10.5, fill: 'var(--accent)' }, gO).textContent = m.actKind + '()';
+      el('rect', { x: 436, y: 76, width: 114, height: 92, rx: 12, fill: 'var(--true-soft)', stroke: 'var(--true)', 'stroke-width': 2 }, gO);
+      el('text', { x: 493, y: 110, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#1b5e20' }, gO).textContent = m.actKind === 'transform' ? '变换后的数据' : '预测标签';
+      el('text', { x: 493, y: 134, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--ink)' }, gO).textContent = m.outLabel;
+    }
   };
 
-  sx.addEventListener('change', () => { resetPt(); draw(); });
-  sy.addEventListener('change', () => { resetPt(); draw(); });
-  $('#ldaReset').addEventListener('click', () => { resetPt(); draw(); });
+  $('#pipeNext').addEventListener('click', () => { if (step < 3) { step++; draw(); } });
+  $('#pipeReset').addEventListener('click', () => { step = 0; draw(); });
   draw();
 })();
 
 PyRunner($('#r1'), {
-  title: 'lda_provinces.py',
+  title: 'three_steps.py',
   code: `
 import pandas as pd
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from sklearn.model_selection import LeaveOneOut, cross_val_score
+from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("econ_lda.csv")
-cols = ["x1", "x2", "x3", "x4", "x5", "x6", "x7"]
-known = df[df["group"] > 0]        # 13 个已知类别省
-new_df = df[df["group"] == 0]      # 山东、河南、湖北（待判）
+df = pd.read_csv("provinces.csv")
+X = df[["gdp_pc", "pop"]]          # 注意两层方括号：二维表格！
 
-# priors=[0.5, 0.5] 对齐 SPSS 默认的“All groups equal”
-lda = LinearDiscriminantAnalysis(priors=[0.5, 0.5])
-lda.fit(known[cols], known["group"])
+scaler = StandardScaler()          # ① 创建
+print("fit 之前有 mean_ 吗？", hasattr(scaler, "mean_"))
 
-print("自身回判准确率（对照教材表 8.5）：", round(lda.score(known[cols], known["group"]) * 100, 1), "%")
-loo = cross_val_score(lda, known[cols], known["group"], cv=LeaveOneOut())
-print("留一交叉验证准确率（对照教材表 8.5）：", round(loo.mean() * 100, 1), "%")
+scaler.fit(X)                      # ② 学习
+print("fit 之后有 mean_ 吗？", hasattr(scaler, "mean_"))
+print("学到的均值 mean_ =", scaler.mean_.round(2))
 
-pred = lda.predict(new_df[cols])
-for name, p in zip(new_df["region"], pred):
-    print(f"待判省 {name} → 判入第 {p} 类")
+Z = scaler.transform(X)            # ③ 变换
+print("前 3 个地区标准化结果：\\n", Z[:3].round(2))
 `,
 });
 
-/* ================= §2 LogisticRegression S 型概率曲线 ================= */
-const LG_MODEL = St.logistic(COMMUTE.map(r => [r[1], r[2], r[3]]), COMMUTE.map(r => r[4]));
-
+/* ================= §2 StandardScaler 邻居对比 ================= */
 (() => {
-  const upd = () => {
-    const age = +$('#lgAge').value, inc = +$('#lgInc').value, sex = +$('#lgSex').value;
-    $('#lgAgeV').textContent = age + ' 岁';
-    $('#lgIncV').textContent = inc + ' 元';
+  const sx = $('#zsX'), sy = $('#zsY');
+  PROV_LABS.forEach((l, i) => {
+    hel('option', { value: i }, l, sx);
+    hel('option', { value: i }, l, sy);
+  });
+  sx.value = '0'; sy.value = '3'; // 人均GDP vs 年末总人口（量级差距最明显）
 
-    const P = Plot($('#lgPlot'), {
-      w: 460, h: 300, x: [15, 62], y: [-0.08, 1.08],
-      yticks: [0, 0.25, 0.5, 0.75, 1],
-      xlabel: '年龄 age（固定当前月收入）', ylabel: 'P(坐公交 y=1)', m: { l: 50, b: 42 },
+  // 教材表 7.27：描述统计表
+  table($('#zsTable'), {
+    caption: '31 个地区 6 项指标的原始量级（对应教材表 7.27）',
+    cls: 'dt',
+    head: ['指标', '最小值', '最大值', '均值', '标准差 (n−1)'],
+    alignLeft: [0],
+    rows: PROV_LABS.map((lab, j) => {
+      const col = PROV_X.map(r => r[j]);
+      return [lab, fmt(Math.min(...col), 2), fmt(Math.max(...col), 2), fmt(St.mean(col), 2), fmt(St.sd(col), 2)];
+    }),
+  });
+
+  let picked = 0; // 默认选中北京
+  const nearest = (pts, idx, k = 3) => pts.map((p, i) => [i, St.dist(p, pts[idx])])
+    .filter(([i]) => i !== idx)
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, k)
+    .map(([i]) => i);
+
+  const draw = () => {
+    const ix = +sx.value, iy = +sy.value;
+    const rawPts = PROV_X.map(r => [r[ix], r[iy]]);
+    const stdPts = PROV_Z.map(r => [r[ix], r[iy]]);
+    const nnRaw = nearest(rawPts, picked);
+    const nnStd = nearest(stdPts, picked);
+
+    // 左图：等比例坐标（让较大跨度决定两轴跨度，直观看到扁线）
+    const xs = rawPts.map(p => p[0]), ys = rawPts.map(p => p[1]);
+    const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 0.58 || 1;
+    const P1 = Plot($('#zsRaw'), {
+      w: 360, h: 320, x: [mx - span, mx + span], y: [my - span, my + span],
+      xlabel: PROV_LABS[ix], ylabel: PROV_LABS[iy], m: { l: 58, b: 42 },
+      xfmt: v => Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + 'w' : fmt(v, 0),
+      yfmt: v => Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + 'w' : fmt(v, 0),
     });
-    P.seg(15, 0.5, 62, 0.5, { stroke: 'var(--false)', 'stroke-dasharray': '5 4' });
-    P.text(16, 0.53, '阈值 0.5', { fill: 'var(--false)', 'font-size': 11 });
-
-    // 画女性(蓝)与男性(红)两条 Sigmoid 曲线
-    [0, 1].forEach(s => {
-      const pts = [];
-      for (let a = 16; a <= 60; a += 1) pts.push([a, LG_MODEL.predict([a, inc, s])]);
-      P.line(pts, { stroke: s === 0 ? '#3b5bdb' : '#f08c00', 'stroke-width': s === sex ? 3 : 1.5, 'stroke-opacity': s === sex ? 1 : 0.4 });
-    });
-    P.text(54, LG_MODEL.predict([54, inc, 0]) + 0.06, '女', { fill: '#3b5bdb', 'font-weight': 700 });
-    P.text(54, LG_MODEL.predict([54, inc, 1]) - 0.08, '男', { fill: '#f08c00', 'font-weight': 700 });
-
-    // 真实 28 个样本点（y=0 在底，y=1 在顶）
-    COMMUTE.forEach(r => {
-      const sameSex = r[3] === sex;
-      P.dot(r[1], r[4], { r: sameSex ? 5 : 3.5, fill: r[4] === 1 ? '#e03131' : '#3b5bdb', 'fill-opacity': sameSex ? 0.85 : 0.25 });
+    nnRaw.forEach(j => P1.seg(rawPts[picked][0], rawPts[picked][1], rawPts[j][0], rawPts[j][1], { stroke: 'var(--false)', 'stroke-width': 2 }));
+    rawPts.forEach(([x, y], i) => {
+      const isP = i === picked, isN = nnRaw.includes(i);
+      const d = P1.dot(x, y, {
+        r: isP ? 7 : isN ? 6 : 4.5,
+        fill: isP ? 'var(--gold)' : isN ? 'var(--false)' : 'var(--accent)',
+        'fill-opacity': isP || isN ? 1 : 0.65,
+        stroke: isP ? '#1f2430' : 'none', 'stroke-width': 1.5,
+        style: 'cursor:pointer',
+      }, isP || isN ? P1.top : P1.layer);
+      d.addEventListener('click', () => { picked = i; draw(); });
+      if (isP || isN) P1.text(x, y, ' ' + PROV[i][0], { 'font-size': 11, fill: isP ? '#6b4500' : 'var(--false)', 'font-weight': 700 }, P1.top);
     });
 
-    const prob = LG_MODEL.predict([age, inc, sex]);
-    P.seg(age, 0, age, prob, { stroke: 'var(--meta)', 'stroke-dasharray': '3 3' });
-    P.dot(age, prob, { r: 8, fill: 'var(--meta)', stroke: '#fff', 'stroke-width': 2, 'fill-opacity': 1 }, P.top);
+    // 右图：标准化 z 分数
+    const P2 = Plot($('#zsStd'), {
+      w: 360, h: 320, x: [-3.2, 3.2], y: [-3.2, 3.2],
+      xlabel: 'Z(' + PROV_LABS[ix] + ')', ylabel: 'Z(' + PROV_LABS[iy] + ')', m: { l: 48, b: 42 },
+    });
+    P2.seg(-3.2, 0, 3.2, 0, { stroke: '#d6d1c4', 'stroke-dasharray': '4 4' });
+    P2.seg(0, -3.2, 0, 3.2, { stroke: '#d6d1c4', 'stroke-dasharray': '4 4' });
+    nnStd.forEach(j => P2.seg(stdPts[picked][0], stdPts[picked][1], stdPts[j][0], stdPts[j][1], { stroke: 'var(--true)', 'stroke-width': 2 }));
+    stdPts.forEach(([x, y], i) => {
+      const isP = i === picked, isN = nnStd.includes(i);
+      const d = P2.dot(x, y, {
+        r: isP ? 7 : isN ? 6 : 4.5,
+        fill: isP ? 'var(--gold)' : isN ? 'var(--true)' : 'var(--accent)',
+        'fill-opacity': isP || isN ? 1 : 0.65,
+        stroke: isP ? '#1f2430' : 'none', 'stroke-width': 1.5,
+        style: 'cursor:pointer',
+      }, isP || isN ? P2.top : P2.layer);
+      d.addEventListener('click', () => { picked = i; draw(); });
+      if (isP || isN) P2.text(x, y, ' ' + PROV[i][0], { 'font-size': 11, fill: isP ? '#6b4500' : 'var(--true)', 'font-weight': 700 }, P2.top);
+    });
 
-    const cls = prob >= 0.5 ? 1 : 0;
-    const msg = $('#lgMsg');
-    msg.className = 'msg ' + (cls === 1 ? 'warn' : 'info');
-    msg.innerHTML = `该上班族（${sex === 0 ? '女' : '男'}，${age} 岁，月薪 ${inc} 元）：<br>` +
-      `<code>predict_proba</code> 算出坐公交概率 = <b>${fmt(prob * 100, 1)}%</b><br>` +
-      `<code>predict</code>（按 0.5 阈值）→ 预测为 <b>y = ${cls}（${cls === 1 ? '坐公交' : '骑车'}）</b>。`;
+    const same = nnRaw.filter(i => nnStd.includes(i)).length;
+    $('#zsMsg').innerHTML = `当前选中：<b>${PROV[picked][0]}</b>（${PROV_LABS[ix]} = ${PROV[picked][ix + 1]}，${PROV_LABS[iy]} = ${PROV[picked][iy + 1]}）。<br>` +
+      `原始距离最近的 3 个邻居：<b style="color:var(--false)">${nnRaw.map(i => PROV[i][0]).join('、')}</b>；` +
+      `标准化后最近的 3 个邻居：<b style="color:var(--true)">${nnStd.map(i => PROV[i][0]).join('、')}</b>` +
+      (same < 3 ? `（有 <b>${3 - same}</b> 个邻居换人了！因为原始数据里大单位的指标几乎垄断了距离。）` : '（这两个指标量级相近，3 个邻居相同。）');
   };
-  $('#lgAge').addEventListener('input', upd);
-  $('#lgInc').addEventListener('input', upd);
-  $('#lgSex').addEventListener('change', upd);
-  upd();
+
+  sx.addEventListener('change', draw);
+  sy.addEventListener('change', draw);
+  draw();
 })();
 
 PyRunner($('#r2'), {
-  title: 'logistic_commute.py',
+  title: 'standardize.py',
   code: `
 import pandas as pd
-from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score
 
-df = pd.read_csv("commute.csv")
-X = df[["age", "income", "male"]]
-y = df["bus"]
-
-X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
+df = pd.read_csv("provinces.csv")
+cols = ["gdp_pc", "revenue", "invest", "pop", "consume", "retail"]
 
 scaler = StandardScaler()
-X_tr_s = scaler.fit_transform(X_tr)      # 训练集 fit + transform
-X_te_s = scaler.transform(X_te)          # 测试集只 transform！
+Z = scaler.fit_transform(df[cols])       # fit + transform 一步到位
+z_df = pd.DataFrame(Z, columns=cols, index=df["region"])
 
-clf = LogisticRegression().fit(X_tr_s, y_tr)
-y_pred = clf.predict(X_te_s)
-proba = clf.predict_proba(X_te_s)[:, 1]
-
-print("测试集真实值：", y_te.tolist())
-print("测试集预测值：", y_pred.tolist())
-print("预测为 1 的概率：", proba.round(3).tolist())
-print("测试集准确率：", round(accuracy_score(y_te, y_pred) * 100, 1), "%")
+print("标准化后各列均值（都接近 0）：")
+print(z_df.mean().round(4))
+print("\\n标准化后各列标准差（总体标准差 ddof=0 精确为 1）：")
+print(z_df.std(ddof=0).round(4))
+z_df.head(5).round(3)
 `,
 });
 
-/* ================= §3 交互混淆矩阵 + 阈值条 ================= */
+/* ================= §3 train_test_split 演示 ================= */
 (() => {
-  const yTrue = COMMUTE.map(r => r[4]);
-  const probs = LG_MODEL.prob;
-
   const upd = () => {
-    const th = +$('#cmTh').value;
-    $('#cmThV').textContent = th.toFixed(2);
-    let tn = 0, fp = 0, fn = 0, tp = 0;
-    yTrue.forEach((y, i) => {
-      const p = probs[i] >= th ? 1 : 0;
-      if (y === 0 && p === 0) tn++;
-      else if (y === 0 && p === 1) fp++;
-      else if (y === 1 && p === 0) fn++;
-      else tp++;
-    });
-    const acc = (tn + tp) / yTrue.length;
-    const prec = tp + fp > 0 ? tp / (tp + fp) : NaN;
-    const rec = tp + fn > 0 ? tp / (tp + fn) : NaN;
+    const ratio = +$('#ttsSize').value;
+    $('#ttsSizeV').textContent = ratio.toFixed(2);
+    const seed = parseInt($('#ttsSeed').value, 10) || 0;
+    const strat = $('#ttsStrat').checked;
+    const rng = RNG(seed * 97 + 13);
+    const n = COMMUTE.length;
+    const nTest = Math.round(n * ratio);
+    let trainIdx = [], testIdx = [];
 
-    $('#cmBox').innerHTML = `
-      <table class="cm-grid">
-        <tr><th></th><th>预测 0（骑车）</th><th>预测 1（公交）</th></tr>
-        <tr>
-          <th>真实 0<br>（骑车 ${tn + fp} 人）</th>
-          <td class="cm-cell cm-ok" data-exp="<b>真阴性 TN = ${tn}</b>：本来骑车，模型也猜对是骑车。"><div class="num">${tn}</div><div class="lbl">TN · 猜对骑车</div></td>
-          <td class="cm-cell cm-bad" data-exp="<b>假阳性 FP = ${fp}（误报）</b>：本来骑车，却被误判成坐公交。阈值调低时 FP 会增多。"><div class="num">${fp}</div><div class="lbl">FP · 误报公交</div></td>
-        </tr>
-        <tr>
-          <th>真实 1<br>（公交 ${fn + tp} 人）</th>
-          <td class="cm-cell cm-bad" data-exp="<b>假阴性 FN = ${fn}（漏报）</b>：本来坐公交，却被漏判成骑车。阈值调高时 FN 会增多。"><div class="num">${fn}</div><div class="lbl">FN · 漏报公交</div></td>
-          <td class="cm-cell cm-ok" data-exp="<b>真阳性 TP = ${tp}</b>：本来坐公交，模型也猜对是坐公交。"><div class="num">${tp}</div><div class="lbl">TP · 猜对公交</div></td>
-        </tr>
-      </table>`;
-    bindExplain($('#cmBox'), $('#cmExp'));
+    if (strat) {
+      const idx0 = rng.shuffle(COMMUTE.map((r, i) => i).filter(i => COMMUTE[i][4] === 0));
+      const idx1 = rng.shuffle(COMMUTE.map((r, i) => i).filter(i => COMMUTE[i][4] === 1));
+      const t1 = Math.round(idx1.length * ratio);
+      const t0 = nTest - t1;
+      testIdx = [...idx0.slice(0, t0), ...idx1.slice(0, t1)];
+      trainIdx = [...idx0.slice(t0), ...idx1.slice(t1)];
+    } else {
+      const all = rng.shuffle(COMMUTE.map((_, i) => i));
+      testIdx = all.slice(0, nTest);
+      trainIdx = all.slice(nTest);
+    }
+    trainIdx.sort((a, b) => a - b);
+    testIdx.sort((a, b) => a - b);
 
-    $('#cmKpi').innerHTML = `
-      <div class="kpi"><div class="k">准确率 Accuracy</div><div class="v">${fmt(acc * 100, 1)}%</div></div>
-      <div class="kpi"><div class="k">精确率 Precision</div><div class="v">${isNaN(prec) ? '—' : fmt(prec * 100, 1) + '%'}</div></div>
-      <div class="kpi"><div class="k">召回率 Recall</div><div class="v">${isNaN(rec) ? '—' : fmt(rec * 100, 1) + '%'}</div></div>`;
-
-    // 概率分布条：按概率从小到大排，看阈值竖线切在哪里
-    const S = Plot($('#cmStrip'), { w: 360, h: 170, x: [0, 1], y: [-0.3, 1.3], yticks: [0, 1], yfmt: v => (v === 1 ? '实1' : '实0'), xlabel: '模型预测概率 P(y=1)', m: { l: 42, b: 36, t: 16 } });
-    S.rect(th, -0.3, 1, 1.3, { fill: 'var(--gold-soft)', opacity: 0.45 });
-    S.seg(th, -0.3, th, 1.3, { stroke: 'var(--gold)', 'stroke-width': 2.5 });
-    S.text(th, 1.22, '阈值 ' + th.toFixed(2), { 'text-anchor': 'middle', fill: '#6b4500', 'font-weight': 700, 'font-size': 11 });
-    probs.forEach((p, i) => {
-      const y = yTrue[i];
-      const ok = (p >= th ? 1 : 0) === y;
-      const jit = ((i % 5) - 2) * 0.055;
-      S.dot(p, y + jit, { r: 4.5, fill: ok ? 'var(--true)' : 'var(--false)', 'fill-opacity': 0.85 });
-    });
+    const renderGroup = (elBox, elHead, title, idxs) => {
+      const y1 = idxs.filter(i => COMMUTE[i][4] === 1).length;
+      const pct = idxs.length ? (y1 / idxs.length * 100).toFixed(1) : '0.0';
+      elHead.textContent = `${title}（${idxs.length} 人，公交 y=1 占 ${pct}%）`;
+      elBox.innerHTML = idxs.map(i => `<span class="person y${COMMUTE[i][4]}" title="编号 ${COMMUTE[i][0]}，年龄 ${COMMUTE[i][1]}，y=${COMMUTE[i][4]}">${COMMUTE[i][0]}</span>`).join('');
+      return { n: idxs.length, y1, pct: +pct };
+    };
+    const tr = renderGroup($('#ttsTrain'), $('#ttsTrainH'), '训练集 X_train', trainIdx);
+    const te = renderGroup($('#ttsTest'), $('#ttsTestH'), '测试集 X_test', testIdx);
+    const totY1 = COMMUTE.filter(r => r[4] === 1).length;
+    const totPct = (totY1 / n * 100).toFixed(1);
+    const diff = Math.abs(tr.pct - te.pct);
+    $('#ttsMsg').className = 'msg ' + (diff > 18 ? 'warn' : 'info');
+    $('#ttsMsg').innerHTML = `全体 28 人中坐公交（红）占 <b>${totPct}%</b>（${totY1}/28）。当前切分：训练集 ${tr.pct}% vs 测试集 ${te.pct}%。` +
+      (strat ? ' ✅ 开启了 <code>stratify=y</code>，两边比例紧贴总体。' : (diff > 18 ? ' ⚠️ 没开分层抽样，测试集比例明显偏了！勾选 <code>stratify=y</code> 再试。' : ' 换几个 <code>random_state</code> 看看不分层时比例会不会跑偏。'));
   };
-  $('#cmTh').addEventListener('input', upd);
-  $('#cmHalf').addEventListener('click', () => { $('#cmTh').value = 0.50; upd(); });
-  $('#cmLow').addEventListener('click', () => { $('#cmTh').value = 0.30; upd(); });
-  $('#cmHigh').addEventListener('click', () => { $('#cmTh').value = 0.70; upd(); });
+  $('#ttsSize').addEventListener('input', upd);
+  $('#ttsSeed').addEventListener('input', upd);
+  $('#ttsStrat').addEventListener('change', upd);
+  $('#ttsGo').addEventListener('click', () => { $('#ttsSeed').value = (parseInt($('#ttsSeed').value, 10) || 0) + 1; upd(); });
   upd();
 })();
 
 PyRunner($('#r3'), {
-  title: 'confusion_matrix.py',
+  title: 'split.py',
   code: `
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import train_test_split
 
 df = pd.read_csv("commute.csv")
 X = df[["age", "income", "male"]]
 y = df["bus"]
 
-# C=1e9 关闭正则化，与 SPSS / statsmodels 一致
-clf = LogisticRegression(C=1e9, max_iter=1000).fit(X, y)
-proba = clf.predict_proba(X)[:, 1]
-
-for th in [0.50, 0.30, 0.70]:
-    pred = (proba >= th).astype(int)
-    cm = confusion_matrix(y, pred)
-    acc = accuracy_score(y, pred)
-    print(f"阈值 {th:.2f} → 准确率 {acc*100:.1f}%，混淆矩阵 [[TN, FP], [FN, TP]] = {cm.tolist()}")
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+print("训练集形状：", X_train.shape, "公交比例：", round(y_train.mean(), 3))
+print("测试集形状：", X_test.shape,  "公交比例：", round(y_test.mean(), 3))
 `,
 });
 
-/* ================= §4 statsmodels vs sklearn 对照表 ================= */
+/* ================= §4 K-Means 交互演示 + 肘部图 ================= */
 (() => {
-  const rows = [
-    ['主要用途', '统计推断、写课程报告/论文（关注“哪个变量显著、影响多大”）', '机器学习预测（关注“对新样本猜得准不准”）', '如果老师问“年龄对坐公交是否有显著影响、Exp(B) 是多少”，用 statsmodels；如果问“在测试集上准确率多高”，用 sklearn。'],
-    ['公式与输入', '<code>smf.logit("y ~ x1 + x2", data=df).fit()</code>', '<code>LogisticRegression().fit(X_train, y_train)</code>', 'statsmodels 支持 R 风格公式字符串，自动加截距、自动处理分类变量；sklearn 需要自己先切出二维数组 X 和一维 y。'],
-    ['看 p 值与显著性', '✅ <code>res.summary()</code> 自带 B、SE、z、p 值、95% CI', '❌ 不直接输出 p 值和置信区间', '写多元统计报告必须报 p 值和 Exp(B)，这是 statsmodels 的主场。'],
-    ['看 Exp(B) 优势比', '<code>np.exp(res.params)</code>', '<code>np.exp(clf.coef_)</code>', '两者系数取指数都是优势比 Exp(B)：>1 促升，<1 抑制。'],
-    ['默认正则化（坑！）', '无惩罚（纯极大似然，<b>与 SPSS 完全一致</b>）', '默认带 L2 惩罚 <code>C=1.0</code>（系数会被轻微压缩）', '所以直接跑 <code>LogisticRegression()</code> 看到的系数和 SPSS 不一样！设 <code>C=1e9</code> 就能对齐 SPSS。'],
-    ['预测与混淆矩阵', '<code>(res.predict(df) >= 0.5).astype(int)</code>', '✅ <code>clf.predict(X_test)</code> + <code>confusion_matrix</code>', 'sklearn 配套了 <code>train_test_split</code>、<code>StandardScaler</code>、<code>accuracy_score</code> 等完整预测流水线。'],
-  ];
-  table($('#cmpTbl'), {
-    cls: 'dt maptbl',
-    head: ['对比维度', 'statsmodels (smf.logit)', 'scikit-learn (LogisticRegression)'],
-    alignLeft: [0, 1, 2],
-    rows: rows.map(([dim, sm, sk, exp]) => [
-      `<span data-exp="${esc(exp)}" style="cursor:pointer;color:var(--accent);font-weight:700">${dim}</span>`,
-      sm, sk,
-    ]),
+  const kx = $('#kmX'), ky = $('#kmY');
+  PROV_LABS.forEach((l, i) => {
+    hel('option', { value: i }, l, kx);
+    hel('option', { value: i }, l, ky);
   });
-  bindExplain($('#cmpTbl'), $('#cmpMsg'));
-})();
+  kx.value = '0'; ky.value = '5'; // 人均GDP vs 社零总额
 
-PyRunner($('#r4'), {
-  title: 'compare_sm_sk.py',
-  code: `
-import numpy as np
-import pandas as pd
-import statsmodels.formula.api as smf
-from sklearn.linear_model import LogisticRegression
+  let centers = [], labels = null, phase = 'assign', iter = 0, converged = false, timer = null;
+  let rngSeq = 1301;
+  const getPts = () => { const ix = +kx.value, iy = +ky.value; return PROV_Z.map(r => [r[ix], r[iy]]); };
+  const stopPlay = () => { if (timer) { clearInterval(timer); timer = null; $('#kmPlay').textContent = '⏵ 自动播放'; } };
 
-df = pd.read_csv("commute.csv")
-
-# 1. statsmodels：无惩罚，与教材表 13.10 完全一致
-res = smf.logit("bus ~ age + income + male", data=df).fit(disp=False)
-sm_tbl = pd.DataFrame({
-    "B (smf/SPSS)": res.params,
-    "p 值": res.pvalues,
-    "Exp(B)": np.exp(res.params),
-})
-
-# 2. sklearn：对比 C=1e9（无惩罚）与默认 C=1.0（带 L2 惩罚）
-X, y = df[["age", "income", "male"]], df["bus"]
-sk_nop = LogisticRegression(C=1e9, max_iter=1000).fit(X, y)
-sk_def = LogisticRegression(max_iter=1000).fit(X, y)
-
-sm_tbl["sklearn (C=1e9)"] = [sk_nop.intercept_[0], *sk_nop.coef_[0]]
-sm_tbl["sklearn (默认 C=1)"] = [sk_def.intercept_[0], *sk_def.coef_[0]]
-sm_tbl.round(4)
-`,
-});
-
-/* ================= §5 三大包常用代码模板卡片墙 ================= */
-(() => {
-  const TEMPLATES = [
-    {
-      pkg: 'pd', pkgName: 'pandas', title: '读表、概览与清洗',
-      code: `import pandas as pd
-df = pd.read_csv("data.csv")
-print(df.shape)
-print(df.isna().sum())          # 查每列缺失数
-df = df.drop_duplicates().dropna()  # 去重 + 删缺失`,
-    },
-    {
-      pkg: 'pd', pkgName: 'pandas', title: '筛选、哑变量与分组汇总',
-      code: `sub = df[df["score"] >= 60]     # 条件筛选
-df = pd.get_dummies(df, columns=["city"], drop_first=True)
-summary = df.groupby("cluster")[["x1", "x2"]].mean()`,
-    },
-    {
-      pkg: 'sm', pkgName: 'statsmodels', title: '多元线性回归 OLS（对照 SPSS）',
-      code: `import statsmodels.formula.api as smf
-res = smf.ols("y ~ x1 + x2 + C(group)", data=df).fit()
-print(res.summary())            # 看调整R²、F、B、p值、DW`,
-    },
-    {
-      pkg: 'sm', pkgName: 'statsmodels', title: '二元 Logistic 回归 + Exp(B)',
-      code: `import numpy as np, statsmodels.formula.api as smf
-res = smf.logit("y ~ x1 + x2", data=df).fit(disp=False)
-print(res.summary())
-print("Exp(B):\\n", np.exp(res.params))`,
-    },
-    {
-      pkg: 'sk', pkgName: 'scikit-learn', title: '标准化 + 切分训练/测试集',
-      code: `from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-X_tr, X_te, y_tr, y_te = train_test_split(
-    X, y, test_size=0.25, random_state=42, stratify=y)
-sc = StandardScaler()
-X_tr_s = sc.fit_transform(X_tr)
-X_te_s = sc.transform(X_te)`,
-    },
-    {
-      pkg: 'sk', pkgName: 'scikit-learn', title: 'K-Means 聚类（先标准化！）',
-      code: `from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
-Z = StandardScaler().fit_transform(df[cols])
-km = KMeans(n_clusters=4, n_init=10, random_state=0).fit(Z)
-df["cluster"] = km.labels_      # 类别号从 0 开始`,
-    },
-    {
-      pkg: 'sk', pkgName: 'scikit-learn', title: 'PCA 主成分降维与贡献率',
-      code: `import numpy as np
-from sklearn.decomposition import PCA
-Z = StandardScaler().fit_transform(df[cols])
-pca = PCA().fit(Z)
-ratio = pca.explained_variance_ratio_
-cum = np.cumsum(ratio)          # 累计贡献率 ≥ 0.8`,
-    },
-    {
-      pkg: 'sk', pkgName: 'scikit-learn', title: 'LDA 判别分析（对应 Ch8）',
-      code: `from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-lda = LinearDiscriminantAnalysis(priors=[0.5, 0.5])
-lda.fit(X_tr, y_tr)
-y_pred = lda.predict(X_te)`,
-    },
-    {
-      pkg: 'sk', pkgName: 'scikit-learn', title: 'LogisticRegression + 混淆矩阵',
-      code: `from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, confusion_matrix
-clf = LogisticRegression().fit(X_tr_s, y_tr)
-y_pred = clf.predict(X_te_s)
-print("准确率:", accuracy_score(y_te, y_pred))
-print("混淆矩阵:\\n", confusion_matrix(y_te, y_pred))`,
-    },
-  ];
-
-  const filterBar = $('#tplFilter'), grid = $('#tplGrid');
-  let cur = 'all';
-  const FILTERS = [['all', '全部（9 张）'], ['pd', 'pandas'], ['sm', 'statsmodels'], ['sk', 'scikit-learn']];
-
-  const render = () => {
-    grid.innerHTML = '';
-    TEMPLATES.filter(t => cur === 'all' || t.pkg === cur).forEach(t => {
-      const card = hel('div', { class: 'tpl-card' }, '', grid);
-      const hd = hel('div', { class: 'hd' }, `<div><span class="pkg ${t.pkg}">${t.pkgName}</span> <b style="font-size:14px">${t.title}</b></div>`, card);
-      const btn = hel('button', {
-        class: 'btn small ghost',
-        onclick: () => {
-          navigator.clipboard.writeText(t.code).then(() => {
-            btn.textContent = '✓ 已复制';
-            setTimeout(() => { btn.textContent = '📋 复制'; }, 1400);
-          });
-        },
-      }, '📋 复制', hd);
-      hel('pre', { class: 'code' }, pyHighlight(t.code), card);
+  // 计算不同 k (1..6) 的最优 WSS（多起点取最小）绘制肘部图
+  const drawElbow = () => {
+    const pts = getPts(), curK = +$('#kmK').value;
+    const wss = [];
+    for (let k = 1; k <= 6; k++) {
+      let best = Infinity;
+      for (let t = 0; t < 8; t++) {
+        const rng = RNG(k * 997 + t * 31 + 7);
+        const init = rng.shuffle(pts).slice(0, k);
+        const res = St.kmeans(pts, k, init);
+        if (res.wss < best) best = res.wss;
+      }
+      wss.push([k, best]);
+    }
+    const maxW = wss[0][1] * 1.1;
+    const E = Plot($('#kmElbow'), { w: 280, h: 260, x: [0.6, 6.4], y: [0, maxW], xticks: [1, 2, 3, 4, 5, 6], xlabel: '聚类数 k', ylabel: '组内平方和 inertia_', m: { l: 48, b: 38 } });
+    E.line(wss, { stroke: 'var(--accent)', 'stroke-width': 2.2 });
+    wss.forEach(([k, w]) => {
+      const sel = k === curK;
+      E.dot(k, w, { r: sel ? 7 : 4.5, fill: sel ? 'var(--gold)' : 'var(--accent)', stroke: sel ? '#1f2430' : '#fff', 'stroke-width': 1.5, 'fill-opacity': 1 });
+      E.text(k, w + maxW * 0.04, fmt(w, 1), { 'text-anchor': 'middle', 'font-size': 10, fill: sel ? '#6b4500' : 'var(--muted)', 'font-weight': sel ? 700 : 400 });
     });
   };
 
-  FILTERS.forEach(([id, label]) => {
-    hel('button', {
-      class: 'btn small' + (id === 'all' ? ' sel' : ''),
-      onclick: e => {
-        cur = id;
-        $$('.btn', filterBar).forEach(b => b.classList.remove('sel'));
-        e.currentTarget.classList.add('sel');
-        render();
-      },
-    }, label, filterBar);
+  const drawPlot = () => {
+    const pts = getPts(), k = +$('#kmK').value;
+    $('#kmKV').textContent = k;
+    const ix = +kx.value, iy = +ky.value;
+    const P = Plot($('#kmPlot'), {
+      w: 480, h: 320, x: [-2.2, 3.2], y: [-1.8, 3.2],
+      xlabel: 'Z(' + PROV_LABS[ix] + ')', ylabel: 'Z(' + PROV_LABS[iy] + ')', m: { l: 46, b: 40 },
+    });
+    if (labels && centers.length === k) {
+      pts.forEach(([x, y], i) => {
+        const c = centers[labels[i]];
+        P.seg(x, y, c[0], c[1], { stroke: PALETTE[labels[i]], 'stroke-opacity': 0.25, 'stroke-width': 1.2 });
+      });
+    }
+    pts.forEach(([x, y], i) => {
+      const col = labels ? PALETTE[labels[i]] : 'var(--muted)';
+      P.dot(x, y, { r: 5, fill: col, 'fill-opacity': labels ? 0.85 : 0.55 });
+      if (i === 0 || i === 8 || i === 9 || i === 14 || i === 18 || i === 25) {
+        P.text(x + 0.08, y + 0.08, PROV[i][0], { 'font-size': 10, fill: 'var(--muted)' });
+      }
+    });
+    centers.forEach(([cx, cy], j) => {
+      const col = PALETTE[j];
+      const sx = P.sx(cx), sy = P.sy(cy);
+      el('path', { d: `M${sx},${sy - 9} L${sx + 9},${sy} L${sx},${sy + 9} L${sx - 9},${sy} Z`, fill: col, stroke: '#fff', 'stroke-width': 2 }, P.top);
+      el('text', { x: sx, y: sy - 12, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: col }, P.top).textContent = 'C' + j;
+    });
+    P.onClick((x, y) => {
+      if (centers.length >= k) return;
+      centers.push([x, y]);
+      labels = null; phase = 'assign'; iter = 0; converged = false;
+      drawPlot(); updateMsg();
+    });
+  };
+
+  const updateMsg = () => {
+    const k = +$('#kmK').value, msg = $('#kmMsg');
+    if (centers.length < k) {
+      msg.className = 'msg warn';
+      msg.innerHTML = `请在左图上点击放置初始中心：已放 <b>${centers.length} / ${k}</b> 个（或点“随机初始中心”）。`;
+      return;
+    }
+    const pts = getPts();
+    const wss = labels ? St.sum(pts.map((p, i) => St.dist(p, centers[labels[i]]) ** 2)) : null;
+    if (converged) {
+      const sizes = centers.map((_, j) => labels.filter(l => l === j).length);
+      msg.className = 'msg ok';
+      msg.innerHTML = `✅ 第 ${iter} 轮收敛！中心不再移动。组内平方和 inertia_ = <b>${fmt(wss, 2)}</b>，各类地区数：${sizes.map((n, j) => `<span style="color:${PALETTE[j]};font-weight:700">类${j}: ${n}个</span>`).join('，')}。`;
+    } else if (!labels) {
+      msg.className = 'msg info';
+      msg.innerHTML = `已放好 ${k} 个初始中心。点“下一步”执行<b>① 归队</b>（把每个地区分给最近的中心）。`;
+    } else if (phase === 'move') {
+      msg.className = 'msg info';
+      msg.innerHTML = `第 ${iter} 轮 · 已完成<b>① 归队</b>（当前 inertia_ = ${fmt(wss, 2)}）。再点“下一步”执行<b>② 挪中心</b>（把菱形移到本队均值处）。`;
+    } else {
+      msg.className = 'msg info';
+      msg.innerHTML = `第 ${iter} 轮 · 已完成<b>② 挪中心</b>（当前 inertia_ = ${fmt(wss, 2)}）。再点“下一步”重新归队。`;
+    }
+  };
+
+  const doStep = () => {
+    const pts = getPts(), k = +$('#kmK').value;
+    if (centers.length < k) { randInit(); return; }
+    if (converged) { stopPlay(); return; }
+    if (phase === 'assign') {
+      iter++;
+      labels = pts.map(p => { let b = 0; for (let j = 1; j < k; j++) if (St.dist(p, centers[j]) < St.dist(p, centers[b])) b = j; return b; });
+      phase = 'move';
+    } else {
+      const nextC = centers.map((c, j) => {
+        const mem = pts.filter((_, i) => labels[i] === j);
+        return mem.length ? [St.mean(mem.map(m => m[0])), St.mean(mem.map(m => m[1]))] : c.slice();
+      });
+      const moved = Math.max(...nextC.map((c, j) => St.dist(c, centers[j])));
+      centers = nextC;
+      phase = 'assign';
+      if (moved < 1e-4) { converged = true; stopPlay(); }
+    }
+    drawPlot(); updateMsg();
+  };
+
+  const randInit = () => {
+    stopPlay();
+    const pts = getPts(), k = +$('#kmK').value;
+    const rng = RNG(rngSeq++);
+    centers = rng.shuffle(pts).slice(0, k).map(p => p.slice());
+    labels = null; phase = 'assign'; iter = 0; converged = false;
+    drawPlot(); drawElbow(); updateMsg();
+  };
+
+  $('#kmRand').addEventListener('click', randInit);
+  $('#kmStep').addEventListener('click', doStep);
+  $('#kmPlay').addEventListener('click', () => {
+    if (timer) { stopPlay(); return; }
+    if (centers.length < +$('#kmK').value || converged) randInit();
+    $('#kmPlay').textContent = '⏸ 暂停';
+    timer = setInterval(doStep, 650);
   });
-  render();
+  $('#kmClear').addEventListener('click', () => { stopPlay(); centers = []; labels = null; iter = 0; converged = false; drawPlot(); updateMsg(); });
+  kx.addEventListener('change', randInit);
+  ky.addEventListener('change', randInit);
+  $('#kmK').addEventListener('input', randInit);
+  randInit();
 })();
 
-/* ================= §6 结业数据预览 ================= */
+PyRunner($('#r4'), {
+  title: 'kmeans_provinces.py',
+  code: `
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+df = pd.read_csv("provinces.csv")
+cols = ["gdp_pc", "revenue", "invest", "pop", "consume", "retail"]
+Z = StandardScaler().fit_transform(df[cols])
+
+km = KMeans(n_clusters=4, n_init=10, random_state=0)
+km.fit(Z)
+df["cluster"] = km.labels_
+
+for c, g in df.groupby("cluster"):
+    print(f"第 {c} 类（{len(g)} 个）：", "、".join(g["region"]))
+
+print("\\n最终聚类中心（标准化单位，对照教材表 7.30）：")
+pd.DataFrame(km.cluster_centers_, columns=cols).round(3)
+`,
+});
+
+/* ================= §5 PCA 旋转投影 + 碎石图 ================= */
 (() => {
-  table($('#capPreview'), {
-    caption: 'customers.csv 原始数据前 7 行（含缺失值与重复行 C001）',
-    cls: 'dt',
-    head: ['cid', 'age', 'income', 'spend', 'visits', 'tenure', 'churn'],
-    alignLeft: [0],
-    rows: CUST_ROWS.slice(0, 7).map(r => r.map(v => v === '' ? '<span class="hl-bad">NaN</span>' : v)),
+  const deg = Math.PI / 180;
+  // 教材例 9.1：资产净利率 x2 (col 1) vs 净资产收益率 x3 (col 2)，均已标准化
+  const D2 = COMP_Z.map(r => [r[1], r[2]]);
+  const p2 = St.pca(D2);
+  const bestAng = ((Math.atan2(p2.vectors[1][0], p2.vectors[0][0]) / deg) % 180 + 180) % 180;
+  const projVar = a => { const c = Math.cos(a * deg), s = Math.sin(a * deg); return St.variance(D2.map(p => p[0] * c + p[1] * s)); };
+
+  const P = Plot($('#pcRot'), { w: 420, h: 360, x: [-3.2, 3.2], y: [-3.2, 3.2], xlabel: 'Z(资产净利率 x₂)', ylabel: 'Z(净资产收益率 x₃)', m: { l: 46, b: 40 } });
+  let ang = 135;
+  const drawRot = () => {
+    const c = Math.cos(ang * deg), s = Math.sin(ang * deg), L = 3.0;
+    P.clear();
+    P.seg(L * s, -L * c, -L * s, L * c, { stroke: '#d9d4c5', 'stroke-dasharray': '4 4' });
+    P.seg(-L * c, -L * s, L * c, L * s, { stroke: 'var(--gold)', 'stroke-width': 2.5 });
+    D2.forEach(([x, y]) => {
+      const t = x * c + y * s;
+      P.seg(x, y, t * c, t * s, { stroke: '#b9c6f5', 'stroke-width': 1 });
+      P.dot(x, y, { r: 4.5, fill: 'var(--muted)', 'fill-opacity': 0.55 });
+      P.dot(t * c, t * s, { r: 3.5, fill: 'var(--accent)', 'fill-opacity': 0.9 });
+    });
+    const h = P.dot(2.75 * c, 2.75 * s, { r: 10, fill: 'var(--gold)', stroke: '#fff', 'stroke-width': 2, 'fill-opacity': 1 }, P.top);
+    P.draggable(h, (x, y) => { ang = ((Math.atan2(y, x) / deg) % 180 + 180) % 180; drawRot(); });
+
+    const v = projVar(ang), share = v / 2 * 100;
+    const hit = Math.min(Math.abs(ang - bestAng), 180 - Math.abs(ang - bestAng)) < 2;
+    const box = $('#pcRotMsg');
+    box.className = 'msg ' + (hit ? 'ok' : 'info');
+    box.innerHTML = `方向角 θ = <b>${fmt(ang, 1)}°</b><br>当前投影方差 = <b>${fmt(v, 3)}</b>（占总方差 2 的 <b>${fmt(share, 1)}%</b>）` +
+      (hit ? `<br>🎯 <b>已对准第一主成分！</b>仅用这 1 个方向就装下了 ${fmt(p2.prop[0] * 100, 1)}% 的信息。` : '<br>拖动图上的橙色圆点，试着把投影方差调到最大。');
+  };
+  $('#pcSnap').addEventListener('click', () => {
+    const a0 = ang; let d = bestAng - a0; if (d > 90) d -= 180; if (d < -90) d += 180;
+    const t0 = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / 600);
+      ang = ((a0 + d * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)) % 180 + 180) % 180;
+      drawRot();
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   });
+  drawRot();
+
+  // 4 个指标碎石图与累计贡献率表
+  const updScree = () => {
+    const m = +$('#pcM').value;
+    $('#pcMV').textContent = m;
+    const S = Plot($('#pcScree'), { w: 360, h: 250, x: [0.5, 4.5], y: [0, 2.5], xticks: [1, 2, 3, 4], xlabel: '主成分序号', ylabel: '特征根 λ', m: { l: 44, b: 38 } });
+    S.seg(0.5, 1, 4.5, 1, { stroke: 'var(--false)', 'stroke-dasharray': '5 4' });
+    S.text(4.35, 1.07, 'λ = 1', { 'text-anchor': 'end', fill: 'var(--false)', 'font-size': 11 });
+    S.line(COMP_P.values.map((v, i) => [i + 1, v]), { stroke: 'var(--accent)', 'stroke-width': 2.2 });
+    COMP_P.values.forEach((v, i) => {
+      const kept = i < m;
+      S.rect(i + 1 - 0.22, 0, i + 1 + 0.22, v, { fill: kept ? 'var(--accent)' : '#d9d4c5', opacity: kept ? 0.35 : 0.45 });
+      S.dot(i + 1, v, { r: 6, fill: kept ? 'var(--accent)' : 'var(--muted)', 'fill-opacity': 1 });
+      S.text(i + 1, v + 0.1, fmt(v, 3), { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': kept ? 700 : 400 });
+    });
+
+    table($('#pcTable'), {
+      caption: '解释的总方差（对照教材表 9.4）',
+      cls: 'spss-out',
+      head: ['主成分', '特征根 λ', '方差贡献率 %', '累计贡献率 %'],
+      alignLeft: [0],
+      rows: COMP_P.values.map((v, i) => [`PC${i + 1}`, fmt(v, 3), fmt(COMP_P.prop[i] * 100, 2) + '%', fmt(COMP_P.cum[i] * 100, 2) + '%']),
+      cellClass: (i, j) => (i < m && j === 3 ? 'key' : ''),
+    });
+    const cumPct = COMP_P.cum[m - 1] * 100;
+    const msg = $('#pcMsg');
+    msg.className = 'msg ' + (cumPct >= 80 ? 'ok' : 'warn');
+    msg.innerHTML = `保留前 <b>${m}</b> 个主成分，累计方差贡献率 = <b>${fmt(cumPct, 2)}%</b>` +
+      (cumPct >= 80 ? ' ≥ 80% ✅ 达到教材经验门槛，可以放心降维！' : ' &lt; 80%，信息损失偏多，再往右拖一格试试。');
+  };
+  $('#pcM').addEventListener('input', updScree);
+  updScree();
 })();
 
-/* ================= 练习区（E1–E2 热身 + E3–E6 结业项目） ================= */
+PyRunner($('#r5'), {
+  title: 'pca_companies.py',
+  code: `
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+df = pd.read_csv("companies.csv")
+Z = StandardScaler().fit_transform(df[["x1", "x2", "x3", "x4"]])
+
+pca = PCA()                        # 不指定 n_components：全部算出
+pca.fit(Z)
+
+ratio = pca.explained_variance_ratio_
+cum = np.cumsum(ratio)
+for i, (r, c) in enumerate(zip(ratio, cum), 1):
+    print(f"PC{i}: 贡献率 = {r*100:.2f}%，累计 = {c*100:.2f}%")
+`,
+});
+
+/* ================= §6 sklearn ↔ SPSS 对照表 ================= */
+(() => {
+  const rows = [
+    ['StandardScaler', '<code>mean_</code> / <code>scale_</code>', '描述统计 → Mean / Std. Deviation', '各列均值与标准差。注意 sklearn 默认分母为 n，SPSS 为 n−1，差一个常数倍，不影响后续聚类与 PCA 比例。'],
+    ['KMeans', '<code>labels_</code>', 'Cluster Membership（QCL_1）', '每个样本所属的类别编号。sklearn 从 <b>0</b> 开始（0, 1, 2, 3），SPSS 从 1 开始，且类号顺序可能互换。'],
+    ['KMeans', '<code>cluster_centers_</code>', 'Final Cluster Centers（表 7.30）', '各类在每个指标上的均值（中心点坐标），用来给每一类起名字（如“发达地区”“中等发达地区”）。'],
+    ['KMeans', '<code>inertia_</code>', '各点到类中心的平方距离和', '组内平方和（WSS）。越小说明类内越紧凑，用来画“肘部图”挑选 k。'],
+    ['PCA', '<code>explained_variance_ratio_</code>', 'Total Variance Explained → % of Variance', '每个主成分解释的方差比例（乘 100 就是 SPSS 里的百分比）。'],
+    ['PCA', '<code>np.cumsum(explained_variance_ratio_)</code>', 'Total Variance Explained → Cumulative %', '累计方差贡献率，常用门槛 ≥ 80%。'],
+    ['PCA', '<code>components_.T * np.sqrt(explained_variance_)</code>', 'Component Matrix 成分载荷矩阵（表 9.5）', '主成分与原始指标的相关系数（载荷）。<code>components_</code> 本身是单位特征向量，乘以 √特征根 才是载荷。'],
+  ];
+  table($('#mapTbl'), {
+    cls: 'dt maptbl',
+    head: ['模型', 'sklearn 属性 / 表达式', '对应 SPSS 结果表'],
+    alignLeft: [0, 1, 2],
+    rows: rows.map(([m, attr, spss, exp]) => [
+      m,
+      `<span data-exp="${esc(exp)}" style="cursor:pointer">${attr}</span>`,
+      spss,
+    ]),
+  });
+  bindExplain($('#mapTbl'), $('#mapMsg'));
+  $('#mapMsg').className = 'msg info';
+  $('#mapMsg').innerHTML = '👆 点击上表中间列任意一个蓝色属性，查看它与 SPSS 的对应细节。';
+})();
+
+PyRunner($('#r6'), {
+  title: 'pca_loadings.py',
+  code: `
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+df = pd.read_csv("companies.csv")
+cols = ["x1", "x2", "x3", "x4"]
+Z = StandardScaler().fit_transform(df[cols])
+
+pca = PCA(n_components=2).fit(Z)
+# 载荷 = 特征向量 × √特征根（与教材表 9.5 对照，注意整列符号可能相反）
+loadings = pca.components_.T * np.sqrt(pca.explained_variance_)
+pd.DataFrame(loadings, index=cols, columns=["PC1", "PC2"]).round(3)
+`,
+});
+
+/* ================= 练习区 ================= */
 Quiz.mcqList($('#e1Box'), [
-  { q: '在 2×2 混淆矩阵 <code>[[12, 2], [3, 11]]</code> 中，整体准确率（Accuracy）是多少？', options: ['12 / 28 = 42.9%', '(12 + 11) / 28 = 82.1%', '(2 + 3) / 28 = 17.9%', '11 / 14 = 78.6%'], answer: 1, explain: '主对角线（TN=12 和 TP=11）是预测正确的样本，共 23 人，23/28 ≈ 82.1%。' },
-  { q: '在疾病筛查中，我们最怕“把真病人漏掉没查出来”（假阴性 FN）。此时应该把分类阈值从 0.5 往哪个方向调？', options: ['调低（如 0.3），宁可多复查几个健康人也别漏诊', '调高（如 0.8），只抓最确定的病人', '保持 0.5 不能改', '随机调整'], answer: 0, explain: '阈值调低 → 更多样本被判为 1（阳性）→ 漏报 FN 减少、召回率 Recall 提高。' },
-  { q: '为什么直接用 <code>sklearn</code> 的 <code>LogisticRegression()</code> 跑出来的系数，和 SPSS / <code>statsmodels</code> 略有差别？', options: ['Python 浮点数精度不够', 'sklearn 默认开启了 L2 正则化（<code>C=1.0</code>），把系数向 0 压缩了一点', 'sklearn 不能做二分类', 'statsmodels 忘了加截距'], answer: 1, explain: '设 <code>C=1e9</code> 关闭正则化后，两者的系数就会与 SPSS 对齐。' },
+  { q: '在 scikit-learn 里，以下划线结尾的属性（如 <code>km.labels_</code>、<code>scaler.mean_</code>）什么时候才会出现？', options: ['创建模型对象时就有', '调用 <code>fit()</code> 训练之后才有', '调用 <code>predict()</code> 之后才有', '导入模块时就有'], answer: 1, explain: '这是 sklearn 的统一约定：带下划线结尾的属性表示“从数据中学出来的东西”，必须先 fit()。' },
+  { q: '报错 <code>Expected 2D array, got 1D array instead</code>，最常见的原因是？', options: ['数据里有缺失值', '忘了先标准化', '只选了一列并写成了 <code>df["age"]</code>（1 维）而不是 <code>df[["age"]]</code>（2 维）', '样本数太少'], answer: 2, explain: 'sklearn 要求特征矩阵 X 永远是二维表格（行×列），单列要用两层方括号 <code>df[["age"]]</code>。' },
+  { q: '为什么 <code>train_test_split</code> 里常写 <code>random_state=42</code>？', options: ['42 号算法准确率最高', '固定随机种子，让每次切分结果完全一样、可复现', '表示测试集占 42%', '不写会报错'], answer: 1, explain: '写任何固定整数都行（0、42、2026），作用是保证结果可复现。' },
+  { q: '对测试集 <code>X_test</code> 做标准化时，正确的做法是？', options: ['在训练集上 <code>fit_transform</code>，测试集上只 <code>transform</code>', '测试集单独 <code>fit_transform</code>', '不用标准化测试集', '先对测试集 fit 再对训练集 transform'], answer: 0, explain: '测试集模拟未来新数据，必须用训练集学到的均值和标准差来变换，防止“偷看考试题”（数据泄露）。' },
 ], 'L14E1');
 
 Quiz.sort($('#e2Box'), {
   zones: [
-    { id: 'pd', label: '🐼 pandas（整理表格）', cls: 'a' },
-    { id: 'sm', label: '📊 statsmodels（统计检验与报告）', cls: 'c' },
-    { id: 'sk', label: '🤖 scikit-learn（分群/降维/预测）', cls: 'b' },
+    { id: 'prep', label: '🧹 预处理 / 切分', cls: 'a' },
+    { id: 'unsup', label: '🔍 无监督：聚类与降维', cls: 'c' },
+    { id: 'sup', label: '🎯 有监督：分类预测', cls: 'b' },
   ],
   items: [
-    { text: '删除缺失值并按部门求平均工资', zone: 'pd' },
-    { text: '跑多元回归并报告每个变量的 p 值与调整 R²', zone: 'sm' },
-    { text: '看逻辑回归里年龄的 Exp(B) 是否显著', zone: 'sm' },
-    { text: '把客户按消费习惯自动分成 4 群（K-Means）', zone: 'sk' },
-    { text: '把 10 个财务指标用 PCA 浓缩成 2 个主成分', zone: 'sk' },
-    { text: '切分训练/测试集并用混淆矩阵评估分类准确率', zone: 'sk' },
+    { text: '<code>StandardScaler</code>', zone: 'prep' },
+    { text: '<code>train_test_split</code>', zone: 'prep' },
+    { text: '<code>KMeans</code>', zone: 'unsup' },
+    { text: '<code>PCA</code>', zone: 'unsup' },
+    { text: '<code>LinearDiscriminantAnalysis</code>', zone: 'sup' },
+    { text: '<code>LogisticRegression</code>', zone: 'sup' },
   ],
   prog: 'L14E2',
 });
 
 PyRunner($('#e3Run'), {
-  title: 'capstone_step1_clean.py',
-  group: 'capstone',
+  title: 'ex3_kmeans.py',
   code: `
 import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
 
-raw = pd.read_csv("customers.csv")
-print("原始行数：", len(raw))
-print("每列缺失数：\\n", raw.isna().sum())
+df = pd.read_csv("provinces.csv")
+cols = ["gdp_pc", "revenue", "invest", "pop", "consume", "retail"]
 
-# 在下面完成去重与删除缺失值，存为 clean
+# 1. 标准化得到 Z
+# 2. 用 KMeans(n_clusters=3, n_init=10, random_state=0) 拟合，存为 km
+# 3. 把 km.labels_ 存进 df["cluster"]
+# 4. 打印每一类有哪些地区
 
 `,
   solution: `
 import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
 
-raw = pd.read_csv("customers.csv")
-print("原始行数：", len(raw))
-print("每列缺失数：\\n", raw.isna().sum())
+df = pd.read_csv("provinces.csv")
+cols = ["gdp_pc", "revenue", "invest", "pop", "consume", "retail"]
 
-clean = raw.drop_duplicates().dropna().reset_index(drop=True)
-print("清洗后行数：", len(clean))
+Z = StandardScaler().fit_transform(df[cols])
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(Z)
+df["cluster"] = km.labels_
+
+for c, g in df.groupby("cluster"):
+    print(f"类 {c} ({len(g)} 个)：", "、".join(g["region"]))
 `,
   pytest: `
-assert 'clean' in globals(), '请把清洗后的 DataFrame 存为变量 clean'
-assert len(clean) == 60, f'清洗后应剩 60 行（去掉 2 条重复 + 3 条缺失），你的是 {len(clean)} 行'
-assert int(clean.isna().sum().sum()) == 0, 'clean 中仍有缺失值，请调用 dropna()'
-assert int(clean.duplicated().sum()) == 0, 'clean 中仍有重复行，请调用 drop_duplicates()'
+assert 'km' in globals(), '没有找到变量 km'
+assert km.n_clusters == 3, f'应分成 3 类，你的 n_clusters = {km.n_clusters}'
+assert 'cluster' in df.columns, '没有把类别号存进 df["cluster"]'
+assert len(df['cluster'].unique()) == 3, 'df["cluster"] 应包含 3 个类别'
+assert km.inertia_ < 110, '看起来像是直接对未标准化的原始数据做了聚类，别忘了先用 StandardScaler！'
 `,
   prog: 'L14E3',
 });
 
 PyRunner($('#e4Run'), {
-  title: 'capstone_step2_kmeans.py',
-  group: 'capstone',
+  title: 'ex4_pca.py',
   code: `
+import numpy as np
+import pandas as pd
 from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 
-cols = ["age", "income", "spend", "visits", "tenure"]
-# 1. 对 clean[cols] 标准化得到 Z
-# 2. 用 KMeans(n_clusters=3, n_init=10, random_state=0) 拟合得到 km
-# 3. 把 km.labels_ 写入 clean["cluster"]，打印各群均值
+df = pd.read_csv("companies.csv")
+cols = ["x1", "x2", "x3", "x4"]
+
+# 1. 标准化后跑 PCA()
+# 2. 存 ratio = pca.explained_variance_ratio_
+# 3. 存 cum = np.cumsum(ratio)
+# 4. 用代码算出累计 >= 0.8 最少需要几个主成分，存为整数 k80
 
 `,
   solution: `
+import numpy as np
+import pandas as pd
 from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 
-cols = ["age", "income", "spend", "visits", "tenure"]
-Z = StandardScaler().fit_transform(clean[cols])
-km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(Z)
-clean["cluster"] = km.labels_
+df = pd.read_csv("companies.csv")
+cols = ["x1", "x2", "x3", "x4"]
 
-print("各群人数：\\n", clean["cluster"].value_counts().sort_index())
-print("\\n各群特征均值：")
-clean.groupby("cluster")[cols + ["churn"]].mean().round(2)
+Z = StandardScaler().fit_transform(df[cols])
+pca = PCA().fit(Z)
+ratio = pca.explained_variance_ratio_
+cum = np.cumsum(ratio)
+k80 = int(np.argmax(cum >= 0.8) + 1)
+print("方差贡献率：", ratio.round(4))
+print("累计贡献率：", cum.round(4))
+print("达到 80% 最少需要主成分数：", k80)
 `,
   pytest: `
-assert 'clean' in globals(), '请先运行第 1 步（E3）生成 clean 表！'
-assert 'Z' in globals(), '请把标准化后的矩阵存为变量 Z（第 3 步 PCA 还要用它）'
-assert 'km' in globals(), '请把 KMeans 模型存为变量 km'
-assert km.n_clusters == 3, f'应分 3 群，你的 n_clusters = {km.n_clusters}'
-assert 'cluster' in clean.columns, '请把 km.labels_ 写入 clean["cluster"]'
-assert km.inertia_ < 200, 'inertia_ 过大，检查是否忘了先用 StandardScaler 标准化'
+import numpy as np
+assert 'ratio' in globals() and 'cum' in globals(), '请定义变量 ratio 和 cum'
+assert abs(float(ratio[0]) - 0.6094) < 0.01, f'第 1 主成分贡献率应约为 0.6094，你的是 {ratio[0]:.4f}（是不是忘了标准化？）'
+assert abs(float(cum[1]) - 0.8370) < 0.01, f'前 2 个累计贡献率应约为 0.8370，你的是 {cum[1]:.4f}'
+assert 'k80' in globals(), '请定义变量 k80'
+assert int(k80) == 2, f'k80 应为 2，你的结果是 {k80}'
 `,
   prog: 'L14E4',
 });
 
-PyRunner($('#e5Run'), {
-  title: 'capstone_step3_pca.py',
-  group: 'capstone',
-  code: `
-import numpy as np
-from sklearn.decomposition import PCA
+/* ================= E5 随机生成“解释的总方差”读表题 ================= */
+(() => {
+  const box = $('#e5Box');
+  let seed = 1350;
+  const gen = () => {
+    const rng = RNG(seed++);
+    // 生成 5 个递减特征根，总和 = 5
+    const raw = [rng.uniform(2.0, 2.8), rng.uniform(1.0, 1.5), rng.uniform(0.5, 0.9), rng.uniform(0.25, 0.45), rng.uniform(0.1, 0.25)];
+    const s = St.sum(raw);
+    const vals = raw.map(v => v * 5 / s).sort((a, b) => b - a);
+    const props = vals.map(v => v / 5);
+    let c = 0;
+    const cums = props.map(p => (c += p));
+    const k80 = cums.findIndex(v => v >= 0.8) + 1;
+    const pc2Pct = +(cums[1] * 100).toFixed(1);
 
-# 对上一步的 Z 跑 PCA() 存为 pca，计算前 2 主成分累计贡献率存为 cum2
+    box.innerHTML = '';
+    const bar = hel('div', { class: 'toolbar' }, '', box);
+    hel('button', { class: 'btn small ghost', onclick: gen }, '🎲 换一张表', bar);
+    const tblWrap = hel('div', {}, '', box);
+    table(tblWrap, {
+      caption: 'PCA 输出：解释的总方差（5 个标准化指标）',
+      cls: 'spss-out',
+      head: ['主成分', '特征根 λ', '方差贡献率 (%)', '累计贡献率 (%)'],
+      alignLeft: [0],
+      rows: vals.map((v, i) => [`PC${i + 1}`, fmt(v, 3), fmt(props[i] * 100, 1) + '%', fmt(cums[i] * 100, 1) + '%']),
+    });
+    const q1 = hel('div', {}, '', box), q2 = hel('div', {}, '', box);
+    let ok1 = false, ok2 = false;
+    const checkDone = () => { if (ok1 && ok2) Progress.mark('L14E5'); };
 
-`,
-  solution: `
-import numpy as np
-from sklearn.decomposition import PCA
+    const f1 = Quiz.fill(q1, {
+      q: '① 前 2 个主成分累计解释了多少百分比的方差？（填数字，如 <code>75.2</code>，允许 ±0.2 误差）',
+      answer: pc2Pct, tol: 0.25, placeholder: '例如 75.2',
+      explain: `看第 2 行的“累计贡献率”：${fmt(cums[1] * 100, 1)}%。`,
+    });
+    f1.box.addEventListener('click', () => { if ($('.msg.ok', f1.box)) { ok1 = true; checkDone(); } });
+    f1.input.addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(() => { if ($('.msg.ok', f1.box)) { ok1 = true; checkDone(); } }, 0); });
 
-pca = PCA().fit(Z)
-ratio = pca.explained_variance_ratio_
-cum = np.cumsum(ratio)
-cum2 = float(cum[1])
+    const f2 = Quiz.fill(q2, {
+      q: '② 按“累计方差贡献率 ≥ 80%”的经验门槛，最少应保留几个主成分？（填整数）',
+      answer: k80, tol: 0.01, placeholder: '1–5',
+      explain: `第 ${k80} 行累计贡献率首次达到 ${fmt(cums[k80 - 1] * 100, 1)}% ≥ 80%。`,
+    });
+    f2.box.addEventListener('click', () => { if ($('.msg.ok', f2.box)) { ok2 = true; checkDone(); } });
+    f2.input.addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(() => { if ($('.msg.ok', f2.box)) { ok2 = true; checkDone(); } }, 0); });
+  };
+  gen();
+})();
 
-for i, (r, c) in enumerate(zip(ratio, cum), 1):
-    print(f"PC{i}: 贡献率 = {r*100:.1f}%，累计 = {c*100:.1f}%")
-print(f"\\n前 2 个主成分累计解释了 {cum2*100:.1f}% 的方差。")
-`,
-  pytest: `
-assert 'Z' in globals(), '请先运行第 2 步（E4）生成标准化矩阵 Z！'
-assert 'pca' in globals(), '请把 PCA 模型存为变量 pca'
-assert 'cum2' in globals(), '请把前 2 主成分累计方差贡献率存为变量 cum2'
-expected = float(pca.explained_variance_ratio_[:2].sum())
-assert abs(float(cum2) - expected) < 1e-4, f'cum2 不对：应为 {expected:.4f}，你的结果是 {cum2}'
-assert float(cum2) > 0.70, '累计贡献率异常偏低，确认输入的是标准化后的 Z'
-`,
-  prog: 'L14E5',
-});
-
-PyRunner($('#e6Run'), {
-  title: 'capstone_step4_logistic.py',
-  group: 'capstone',
-  code: `
-import numpy as np
-import statsmodels.formula.api as smf
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, confusion_matrix
-
-# ① statsmodels：拟合逻辑回归存为 res，打印 p 值与 Exp(B)
-
-
-# ② sklearn：切分数据(test_size=0.25, random_state=42, stratify=y)
-#    标准化后训练 LogisticRegression，存测试集准确率 acc 与混淆矩阵 cm
-
-`,
-  solution: `
-import numpy as np
-import statsmodels.formula.api as smf
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, confusion_matrix
-
-# ① statsmodels：看显著性与 Exp(B)
-res = smf.logit("churn ~ age + income + spend + visits + tenure", data=clean).fit(disp=False)
-print("=== statsmodels 报告（p 值与 Exp(B)） ===")
-print(pd.DataFrame({"B": res.params, "p": res.pvalues, "Exp(B)": np.exp(res.params)}).round(4))
-
-# ② sklearn：切分 + 标准化 + 预测评估
-X = clean[["age", "income", "spend", "visits", "tenure"]]
-y = clean["churn"]
-X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
-sc = StandardScaler()
-X_tr_s = sc.fit_transform(X_tr)
-X_te_s = sc.transform(X_te)
-
-clf = LogisticRegression().fit(X_tr_s, y_tr)
-y_pred = clf.predict(X_te_s)
-acc = float(accuracy_score(y_te, y_pred))
-cm = confusion_matrix(y_te, y_pred)
-print(f"\\n=== sklearn 测试集评估 ===\\n准确率 = {acc*100:.1f}%\\n混淆矩阵 =\\n{cm}")
-`,
-  pytest: `
-assert 'clean' in globals(), '请先运行第 1 步（E3）生成 clean 表！'
-assert 'res' in globals() and hasattr(res, 'pvalues'), '请用 smf.logit(...).fit() 拟合统计模型并存为 res'
-assert 'acc' in globals() and 0.5 <= float(acc) <= 1.0, f'请把测试集准确率存为 acc（0~1 之间），你的是 {globals().get("acc")}'
-assert 'cm' in globals() and cm.shape == (2, 2), '请把 2×2 混淆矩阵存为 cm'
-assert int(cm.sum()) == 15, f'test_size=0.25 时测试集应有 15 人，你的混淆矩阵总和是 {int(cm.sum())}'
-`,
+Quiz.parsons($('#e6Box'), {
+  lines: [
+    'df = pd.read_csv("provinces.csv")',
+    'Z = StandardScaler().fit_transform(df[cols])',
+    'km = KMeans(n_clusters=4, n_init=10, random_state=0).fit(Z)',
+    'df["cluster"] = km.labels_',
+    'print(df.groupby("cluster")[cols].mean())',
+  ],
+  explain: ' 先读表 → 标准化 → 聚类 fit → 写回标签列 → 按类汇总看画像，这就是标准的聚类分析流水线。',
   prog: 'L14E6',
 });

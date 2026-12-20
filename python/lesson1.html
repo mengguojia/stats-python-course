@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 1 课 · 引言：程序、Python 与 AI 助教 · Python</title>
+<title>第 1 课 · AI 工具通用使用前置课与环境配置 · Python</title>
 <link rel="stylesheet" href="../common/style.css">
 </head>
-<body data-course="python" data-lesson="1" data-total="14">
+<body data-course="python" data-lesson="1" data-total="16">
 <header class="top">
   <a class="home" href="index.html">🐍 Python</a>
   <span class="crumb">/ L1</span>
@@ -20,139 +20,149 @@
 <nav class="side"></nav>
 <main>
 <div class="hero">
-  <div class="kicker">第一部分 · 第 1 课</div>
-  <h1>引言：程序、Python 与 AI 助教</h1>
-  <p>正式学语法之前，先做三件事：① 弄明白“程序”和“Python 解释器”到底是什么；② 学会把 AI 用成<b>随时答疑的助教</b>，而不是代写作业的枪手；③ 把 Anaconda、VS Code / Jupyter、SPSS 全部装好，并学会<b>读报错</b>。
-     页面上深色代码框都能<b>直接改、直接运行</b>（Ctrl+Enter）。</p>
-  <div class="meta"><span class="pill day">📅 Day 1–2（AI 辅助学习前置课）</span><span class="pill src">📖 讲义 00 引言（速览）+ 学习计划第三章</span><span class="pill">⏱ 约 2 小时（另加装软件时间）</span></div>
+  <div class="kicker">阶段 0 · 第 1 课</div>
+  <h1>第 1 课 · AI 工具通用使用前置课与环境配置</h1>
+  <p>正式学双线正课前，先用 2 天建立面向大学全场景的 <b>AI 通用使用能力</b>（日常情景、文档报告撰写、PPT 制作、写代码与排错），养成<b>会提问、能核查、不依赖代写</b>的习惯；再在 Day 2 下午一次配齐 <b>Anaconda（含五大分析/绘图/网页包）+ VS Code / Jupyter + SPSS</b>，用 15 行苹果销售模拟 CSV 热身并走通报错排查。页面上的深色代码框均可<b>直接编辑并运行</b>（Ctrl+Enter）。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 1–2（共 8 小时 · AI 工具通用使用前置课）</span>
+    <span class="pill src">📖 讲义 00 引言 + 学习计划第三章</span>
+    <span class="pill">⏱ 每天上午 2h + 下午 2h</span>
+  </div>
 </div>
 
 <!-- ============ S1 ============ -->
-<section class="card" id="s1" data-nav="程序与解释器">
-  <div class="kicker">§1 · 程序是什么</div>
-  <h2>程序 = 写给计算机的菜谱，解释器 = 逐行照做的厨师</h2>
-  <p><b>程序</b>就是一行行写好的指令（源代码），保存在 <code>.py</code> 文件里。计算机看不懂中文，也看不懂 Python，真正干活的是 <b>Python 解释器</b>：它<b>从上到下、一行一行</b>读源代码，翻译成机器能执行的动作，再把结果显示出来。点“执行下一行”看看解释器怎么工作。</p>
-  <div class="toolbar"><button class="btn primary" id="itpNext">执行下一行 ▶</button><button class="btn ghost" id="itpReset">重来</button></div>
-  <div class="stage"><svg id="itpSvg" viewBox="0 0 860 280" width="860" height="280"></svg></div>
-  <div class="msg info" id="itpMsg"></div>
-  <div class="row">
-    <div class="col def"><b>解释型语言</b>：Python 边读边执行，写一行就能试一行，特别适合初学和数据分析。讲义里说的“交互式命令行”（<code>&gt;&gt;&gt;</code> 提示符）和“文件式”（运行整个 <code>.py</code> 文件）是同一个解释器的两种用法。</div>
-    <div class="col note"><b>为什么学 Python？</b>讲义总结了它的特点：简洁（代码短）、强制缩进（美观易读）、免费开源、<b>库极多</b>（pandas、statsmodels、scikit-learn 就是后面要用的三个“库”）。版本只认 <b>Python 3</b>，老旧的 Python 2 差异直接略过。</div>
-  </div>
-  <p>同样的四行代码，在真正的 Python 里跑一下（第一次运行要下载 Python 环境，约 10–30 秒）：</p>
+<section class="card" id="s1" data-nav="认知与四要素提问">
+  <div class="kicker">§1 · AI 底层认知、工具分工与四要素提问法</div>
+  <h2>先懂工具分工，再用“四要素”把模糊提问升级为专业提问</h2>
+  <p>大语言模型本质上是<b>基于海量文本做“上下文预测与推理”的智能助手</b>，不是万能搜索框，也不是精确计算器。大学常见任务里，先把四类主流 AI 工具分工理顺：</p>
+  <div class="row" id="toolGrid"></div>
+
+  <h3>通用四要素提问法：角色 + 背景 + 任务 + 格式约束</h3>
+  <p>同样问 AI，随口一句“帮我写个报告”和给出完整四要素，结果质量天差地别。点击下面 4 个典型高校场景，对比<b>模糊提问</b>与<b>四要素专业提问</b>的差别：</p>
+  <div class="toolbar" id="cmpTabs"></div>
+  <div class="stage" id="cmpStage"></div>
+
+  <h3>动手组装：四要素提问改写器</h3>
+  <p>试着修改下面四个要素，观察完整提问如何实时组装；如果漏填了某一项，下方会自动提醒。多轮对话时还可以继续追问（如“把第 2 点再展开举个例子”“压缩到 150 字以内”）。</p>
+  <div id="builderBox"></div>
+
+  <div class="note"><b>顺带认识 Python 解释器（讲义 00 引言）：</b>程序就是写给计算机的“菜谱”（<code>.py</code> 文件），<b>Python 解释器</b>会从上到下逐行读取并执行。先在浏览器里跑通你的第一段 Python 代码（首次运行需下载约 10MB 环境，请稍候）：</div>
   <div id="r1"></div>
-  <p class="muted">讲义 0.5 节还把 Python 当计算器用：试着在上面的代码末尾加一行 <code>print(17 / 3, 17 // 3, 17 % 3, 2 ** 8)</code> 再运行。</p>
 </section>
 
 <!-- ============ S2 ============ -->
-<section class="card" id="s2" data-nav="AI 的边界">
-  <div class="kicker">§2 · 认识 AI 的边界</div>
-  <h2>AI 擅长什么？哪些事绝不能交给它？</h2>
-  <p>AI（网页对话型大模型）是一个<b>脾气超好、但偶尔会一本正经胡说</b>的助教。它擅长“讲”和“查”：用大白话解释概念、解释报错、生成练习用的小表格、出小测题。它最不靠谱的是“算”和“替你做”：口算统计数字、编造 p 值、代写作业。把下面的卡片分到对应区域。</p>
-  <div id="aiGame"></div>
-  <div class="warnbox"><b>两条红线：</b>① 绝不让 AI 直接替写作业；② 绝不让 AI 口算统计数字和 p 值。大模型是“预测下一个字”的机器，不是计算器，它给出的数字<b>看起来很像真的</b>，但经常是编的。</div>
-  <h3>亲手验证：AI 说的均值对吗？</h3>
-  <p>假设你把 10 个同学的成绩发给 AI，它回答“均值是 78.6，标准差约 6.2”。别信，<b>让软件实算</b>：</p>
-  <div id="r2"></div>
-  <div class="tip"><b>分工口诀：</b>AI 负责<b>解释含义、排查步骤</b>；Python / SPSS 负责<b>算出每一个数字</b>。你负责<b>先动脑、下结论</b>。</div>
+<section class="card" id="s2" data-nav="文档报告与PPT">
+  <div class="kicker">§2 · 通用场景实操（一）：文档报告撰写 + PPT 制作</div>
+  <h2>人机协作两套标准工作流：报告五步法 &amp; PPT 逐页框架</h2>
+  <p>Day 1 下午重点攻克大学生最高频的两类书面与汇报任务。切换下方两个工作流标签，交互体验<b>文档报告五步法</b>和<b>8 页 PPT 逐页框架结构</b>：</p>
+  <div class="toolbar" id="wfTabs"></div>
+  <div class="stage" id="wfStage"></div>
+  <div class="tip"><b>核心心法：</b>写报告不要让 AI“一键写完直接交”；做 PPT 不要把大段文字直接贴上幻灯片。先用 AI 搭出<b>清晰骨架与逐页结构</b>，再由你补充真实数据、图表与个人判断。</div>
 </section>
 
 <!-- ============ S3 ============ -->
-<section class="card" id="s3" data-nav="三条铁律">
-  <div class="kicker">§3 · 防止“假性学会”</div>
-  <h2>三条铁律：看懂了 ≠ 会做了</h2>
-  <p>看别人（或 AI）写好的代码，每一行都“懂”；可一关掉答案自己写，脑子一片空白——这就是<b>假性学会</b>。下面三条铁律专治它：</p>
+<section class="card" id="s3" data-nav="日常编程与三条底线">
+  <div class="kicker">§3 · 通用场景实操（二）：日常情景、写代码排错与三条底线</div>
+  <h2>日常学习与编程协作闭环 + 认清幻觉边界</h2>
+  <p>Day 2 上午把 AI 用到<b>日常学习</b>与<b>写代码排错</b>两大情景。点下面的场景标签看对应操作思路：</p>
+  <div class="toolbar" id="dailyTabs"></div>
+  <div class="stage" id="dailyStage"></div>
+
+  <h3>高效使用 AI 的三条通用底线（学习计划 3.2 节）</h3>
   <div class="row">
-    <div class="col def"><b>铁律 1 · 写代码先动脑、再纠错</b><br>永远不把题目直接丢给 AI 要完整代码。先自己写 10–15 分钟（写不通、报错都没关系），再把<b>你的代码 + 报错</b>发给 AI，只要提示，不要答案。</div>
-    <div class="col note"><b>铁律 2 · 读统计表先自己说结论、再核对</b><br>SPSS 跑出结果后，先用自己的话写 2–3 句结论（有没有显著差异？正向还是负向？），再贴给 AI 检查有没有理解偏差。</div>
-    <div class="col tip"><b>铁律 3 · 所有数字必须靠软件实算</b><br>均值、p 值、回归系数、准确率，一律由 SPSS 或本地 Python 跑出来。AI 只负责解释含义和排查步骤。</div>
+    <div class="col def" style="margin:0"><b>底线 1 · 先搭框架/动脑，再让 AI 扩充或审查</b><br>写报告、做 PPT 或写代码，先确定自己的核心观点或初版思路，再让 AI 润色、挑刺或给优化方向，杜绝“一键生成后直接交稿”。</div>
+    <div class="col warnbox" style="margin:0"><b>底线 2 · 所有事实、引用与统计数字必须人工/软件核实</b><br>大模型会产生<b>幻觉</b>（编造参考文献、政策条文或口算出错）。引用务必查源头，均值、p 值、回归系数一律由 <b>SPSS 或本地 Python 实算</b>。</div>
+    <div class="col tip" style="margin:0"><b>底线 3 · 把 AI 当“助教/考官”而非“替身”</b><br>读完 AI 解释的概念或统计表结论后，合上界面用自己的话复述 2 句，防范“看着很懂、合上就忘”的假性掌握。</div>
   </div>
-  <h3>情景判官：这位同学违反了哪条铁律？</h3>
-  <div class="stage" id="judgeStage" style="min-height:120px"></div>
-  <h3>亲身体验“看懂 ≠ 会做”</h3>
-  <p>点下面的按钮，代码会显示 <b>8 秒</b>后消失。看懂它，然后<b>凭记忆</b>在代码框里敲出来并运行，输出要和原程序一样。</p>
-  <div class="toolbar"><button class="btn primary" id="memShow">显示代码 8 秒</button><span class="muted" id="memCount"></span></div>
-  <pre class="code" id="memCode" style="min-height:96px"></pre>
-  <div id="r3"></div>
+
+  <h3>边界分类挑战：哪些事交给 AI？哪些绝不能？</h3>
+  <p>把下面 9 张大学常见场景卡片分到对应的区域（点击卡片再点目标区域）：</p>
+  <div id="aiGame"></div>
+
+  <h3>亲手拆穿 AI 幻觉：它“口算”的苹果月销量均值对吗？</h3>
+  <p>假设你把 12 个月的苹果销量发给 AI，它自信地回答“月均销量 412.5 箱，标准差约 48.0”。别轻信，用 Python 实算验证：</p>
+  <div id="r2"></div>
 </section>
 
 <!-- ============ S4 ============ -->
-<section class="card" id="s4" data-nav="四套提问模板">
-  <div class="kicker">§4 · 四套高频提问模板</div>
-  <h2>问得好，AI 才答得好：四张可定制的模板卡</h2>
-  <p>同样问 AI，“PCA 是啥？”和“我是零基础大二学生，请用生活例子 + 4 行 3 列小表格讲主成分分析，并告诉我看 SPSS 表时盯哪几个数字”得到的回答天差地别。改一改每张卡片里的空格，下面会<b>自动生成完整提问</b>，点“复制”直接粘贴给 AI。</p>
+<section class="card" id="s4" data-nav="五套通用模板">
+  <div class="kicker">§4 · 五套高频通用 Prompt 模板</div>
+  <h2>填空即用、一键复制：覆盖日常、报告、PPT、编程与造数</h2>
+  <p>下面完整收录学习计划 3.3 节的 <b>5 套高频通用 Prompt 模板</b>。修改每张卡片里的输入框或点击“快速填入”标签，下方会<b>实时高亮生成完整提问</b>，点“复制”即可直接发给 AI（建议收藏到自己的笔记里反复复用）：</p>
   <div id="tplBox"></div>
-  <h3>模板 2 的产物长什么样？</h3>
-  <p>假设 AI 按模板 2 给了你下面这段“造数”代码（Day 2 演练 2：生成 15 行学生成绩模拟 CSV）。运行它：它会生成文件 <code>scores.csv</code> 并读回来打印。在你自己电脑上运行，文件会出现在当前文件夹，SPSS 用 <span class="menu-path"><span>文件</span><span>导入数据</span><span>CSV 数据</span></span> 即可打开。</p>
-  <div id="r4"></div>
-  <div class="note"><b>看不懂这段代码？完全正常！</b>今天的目标只是“走通流程”。<code>for</code> 循环第 4 课学，<code>import random</code> 第 5 课学，读写文件第 6 课学。学完再回来看，你会发现每一行都认识。</div>
 </section>
 
 <!-- ============ S5 ============ -->
-<section class="card" id="s5" data-nav="环境自检">
-  <div class="kicker">§5 · 配齐学习环境</div>
-  <h2>环境自检清单：Anaconda + VS Code / Jupyter + SPSS</h2>
-  <p>本网站的代码框能在浏览器里直接跑，但做作业、处理真实数据还是要在<b>自己电脑上</b>装好环境。逐项完成并打勾（进度保存在本浏览器）。卡住了？用模板 3 把报错发给 AI。</p>
+<section class="card" id="s5" data-nav="环境配置与自检">
+  <div class="kicker">§5 · 配齐本地学习环境</div>
+  <h2>一次配齐：Anaconda（五大包）+ VS Code / Jupyter + SPSS</h2>
+  <p>Day 2 下午把本课程 20 天要用的本地软件一次装齐。逐项完成并打勾（进度保存在本浏览器）：</p>
   <div id="envList"></div>
-  <h3>通关检测：三大包能 import 吗？</h3>
-  <p>Day 1 的通关标准是：Python 能成功运行 <code>import pandas, statsmodels, sklearn</code>。先在这里看看“正确的样子”（浏览器要额外下载几十 MB，请耐心等 30–90 秒），然后把同样的代码粘到你电脑上的 Jupyter / VS Code 里运行。</p>
+
+  <h3>通关检测：核心数据分析与绘图包能正常 import 吗？</h3>
+  <p>先在浏览器里看一眼“零报错自检”的正确输出（浏览器首次加载 <code>pandas / matplotlib / statsmodels / scikit-learn</code> 约需 30–90 秒，请耐心等待）；然后把同样的脚本粘贴到你电脑的 Jupyter / VS Code 运行，并额外确认 <code>streamlit</code> 安装成功。</p>
   <div id="r5"></div>
-  <div class="warnbox"><b>最常见的三个安装坑：</b><br>① <b>Windows 用户名或安装路径里有中文/空格</b> → 安装 Anaconda 时改装到 <code>D:\anaconda3</code> 这类纯英文路径。<br>② 在普通命令行里输入 <code>python</code> 提示“不是内部或外部命令” → 改用开始菜单里的 <b>Anaconda Prompt</b>，或在 VS Code 右下角选择 Anaconda 的解释器。<br>③ <code>ModuleNotFoundError: No module named 'statsmodels'</code> → 在 Anaconda Prompt 运行 <code>conda install statsmodels</code>。</div>
+  <div class="note"><b>本地完整自检（含网页包 <code>streamlit</code>）：</b>浏览器内的 Pyodide 沙箱不包含 <code>streamlit</code>，请在自己电脑的 <b>Anaconda Prompt</b> 中先执行 <code>pip install streamlit</code>，再运行 <code>python -c "import pandas, matplotlib, statsmodels, sklearn, streamlit; print('ALL OK')"</code> 验证五大包全部就绪。</div>
+  <div class="warnbox"><b>最常见的三个安装坑：</b><br>① <b>Windows 用户名或安装路径含中文/空格</b> → 安装 Anaconda 时改为纯英文路径（如 <code>D:\anaconda3</code>）。<br>② 普通命令行输入 <code>python</code> 提示“不是内部或外部命令” → 改用开始菜单里的 <b>Anaconda Prompt</b>，或在 VS Code 右下角选择 Anaconda 的 <code>base</code> 解释器。<br>③ 某个包提示 <code>ModuleNotFoundError</code> → 在 Anaconda Prompt 运行 <code>conda install 包名</code> 或 <code>pip install streamlit</code>，报错直接用模板 4 问 AI。</div>
 </section>
 
 <!-- ============ S6 ============ -->
-<section class="card" id="s6" data-nav="读报错">
-  <div class="kicker">§6 · 报错是朋友</div>
-  <h2>故意写错代码，学会读红色报错</h2>
-  <p>报错不是“电脑骂你”，而是解释器在告诉你<b>哪一行、出了什么类型的问题</b>。读报错的诀窍：<b>从最后一行往上读</b>。点下面报错里带虚线的部分，看看每块是什么意思。</p>
+<section class="card" id="s6" data-nav="热身CSV与排错">
+  <div class="kicker">§6 · 报错是朋友：模拟销售 CSV 热身与报错排查</div>
+  <h2>Day 2 综合热身：生成 15 行苹果销售 CSV + 故意制造报错</h2>
+  <p>我们的结业综合项目是<b>《苹果一年销售数据分析》</b>。下面先用模板 5 思路生成一份 15 行模拟销售 CSV（含月份、地区、品种、渠道、单价、是否促销、销量、销售额），运行它看看文件内容；在你自己电脑上运行后，用 SPSS 的 <span class="menu-path"><span>文件</span><span>导入数据</span><span>CSV 数据</span></span> 就能直接打开，走通双软件读取！</p>
+  <div id="r4"></div>
+  <div class="note"><b>看不懂循环和文件读写完全正常！</b>今天的目标只是走通“AI 写造数代码 → 本地生成 CSV → Python 与 SPSS 双软件打开”的流程，具体语法第 4–7 课会逐一细讲。</div>
+
+  <h3>读懂红色报错：从最后一行往上读</h3>
+  <p>报错不是“电脑骂你”，而是解释器给你的破案线索。点击下面报错里带虚线框的部分，看看每一块是什么意思：</p>
   <pre class="code" id="tbBox" style="background:#fbfaf6;color:var(--ink);border:1px solid var(--line)"></pre>
   <div class="msg info" id="tbMsg">👆 点击上面带虚线框的部分。</div>
-  <h3>报错工坊：亲手制造 5 种经典错误</h3>
-  <p>点一个按钮，代码框会换成一段“有毛病”的代码并自动运行。看红色报错和黄色的 💡 中文提示，再试着自己修好它。</p>
+
+  <h3>报错工坊：亲手触发 6 种经典错误并一键填入模板 4</h3>
+  <p>点下面任意 🐞 按钮，代码框会自动换成一段“有毛病”的代码并运行。看红色报错和底部的 💡 中文提示，再点一键按钮把<b>代码 + 完整报错</b>填进 §4 的<b>模板 4（防代写排错）</b>：</p>
   <div class="toolbar" id="bugBtns"></div>
   <div id="r6"></div>
-  <div class="toolbar"><button class="btn" id="toTpl3">📋 把这段代码和报错填进模板 3</button><span class="muted" style="font-size:13px">（Day 2 演练 3：把<b>完整</b>报错发给 AI 排查）</span></div>
-  <div class="tip"><b>发给 AI 时：</b>把<b>代码 + 完整红色报错</b>一起贴过去，并说明“先不要给我完整正确代码”。只贴一句“报错了怎么办”，AI 只能瞎猜。</div>
+  <div class="toolbar">
+    <button class="btn" id="toTpl4">📋 把这段代码和报错填进模板 4</button>
+    <span class="muted" style="font-size:13px">（Day 2 热身演练：贴完整报错 + 代码给 AI，只要思路提示）</span>
+  </div>
 </section>
 
 <!-- ============ EXERCISES ============ -->
 <section class="card" id="exercises">
   <div class="kicker">练习</div>
   <h2>轮到你了</h2>
-  <p class="muted">选择题和判断题点一下就能判分；编程题由浏览器里的 Python 自动判题。最后两题是 Day 1 / Day 2 的打卡清单，全部勾完才算完成。</p>
+  <p class="muted">选择题和判断题点一下就能判分；编程题由浏览器里的 Python 自动判题。最后两题是 Day 1 / Day 2 双日打卡清单（自动保存在本浏览器），全部勾完即算通关。</p>
 
-  <div class="ex" id="e1" data-prog="L1E1" data-nav="AI 用法情景">
-    <h3><span class="tag">E1</span>这样用 AI 对吗？</h3>
+  <div class="ex" id="e1" data-prog="L1E1" data-nav="四要素提问法">
+    <h3><span class="tag">E1</span>四要素提问法判断</h3>
     <div id="e1Box"></div>
   </div>
 
-  <div class="ex" id="e2" data-prog="L1E2" data-nav="程序与解释器">
-    <h3><span class="tag">E2</span>判断对错：程序、解释器与 Python</h3>
+  <div class="ex" id="e2" data-prog="L1E2" data-nav="三条底线判断">
+    <h3><span class="tag">E2</span>判断对错：三条通用底线与 AI 幻觉</h3>
     <div id="e2Box"></div>
   </div>
 
-  <div class="ex" id="e3" data-prog="L1E3" data-nav="读报错">
-    <h3><span class="tag">E3</span>读报错：错在哪？</h3>
-    <pre class="code" style="background:#fbfaf6;color:var(--false);border:1px solid var(--line)">Traceback (most recent call last):
-  第 4 行，in &lt;module&gt;
-    average = totl / 3
-NameError: name 'totl' is not defined</pre>
+  <div class="ex" id="e3" data-prog="L1E3" data-nav="报告与PPT规范">
+    <h3><span class="tag">E3</span>文档报告与 PPT 制作规范</h3>
     <div id="e3Box"></div>
   </div>
 
-  <div class="ex" id="e4" data-prog="L1E4" data-nav="修好三处错误">
-    <h3><span class="tag">E4</span>演练 3：修好这段有三处错误的代码</h3>
-    <p>先运行，读报错，一处一处修。修好后应输出两行：<code>你好，小红</code> 和 <code>明年你就19岁了</code>。提示：数字和字符串不能直接用 <code>+</code> 拼接，可以用 <code>str()</code> 转换。</p>
+  <div class="ex" id="e4" data-prog="L1E4" data-nav="修复报错编程">
+    <h3><span class="tag">E4</span>排错实战：修好这段有三处错误的苹果销售脚本</h3>
+    <p>先点运行，从最后一行往上读报错，一处一处修好。修好后应输出两行：<code>品种：红富士</code> 和 <code>1月销售额：1200元</code>。提示：整数和字符串不能直接用 <code>+</code> 拼接，可以用 <code>str()</code> 转换或 f-string。</p>
     <div id="e4Run"></div>
   </div>
 
   <div class="ex" id="e5" data-prog="L1E5" data-nav="Day 1 打卡">
-    <h3><span class="tag">E5</span>Day 1 打卡：铁律 + 环境</h3>
+    <h3><span class="tag">E5</span>Day 1 打卡：提问心法 + 报告大纲 + PPT 逐页框架</h3>
     <div id="e5Box"></div>
   </div>
 
   <div class="ex" id="e6" data-prog="L1E6" data-nav="Day 2 打卡">
-    <h3><span class="tag">E6</span>Day 2 打卡：模板 + 三个演练</h3>
+    <h3><span class="tag">E6</span>Day 2 打卡：日常/编程闭环 + 环境配齐 + 综合热身</h3>
     <div id="e6Box"></div>
   </div>
 </section>
@@ -160,7 +170,7 @@ NameError: name 'totl' is not defined</pre>
 <section class="card">
   <div class="kicker">下一课</div>
   <h2><a href="lesson2.html" style="color:inherit">第 2 课：基本语法元素 →</a></h2>
-  <p>环境装好、会问 AI、会读报错了，正式开始写 Python：注释与缩进、变量、数字运算、<code>print()</code> 与 <code>input()</code>。</p>
+  <p>AI 通用方法与本地环境已就绪，从 Day 3 下午正式进入 Python 双线正课：注释与缩进、变量赋值、数字运算、<code>print()</code> 与 <code>input()</code>。</p>
 </section>
 </main>
 </div>

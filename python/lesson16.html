@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 16 课 · 简单数据网页（streamlit）与《苹果一年销售数据分析》 · Python</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>
+  /* 命令条与折叠对比卡 */
+  .cmd-bar { display: flex; align-items: center; gap: 10px; background: #1e2128; color: #f1f3f5; padding: 10px 14px; border-radius: 12px; font-family: var(--mono); font-size: 14px; margin: 12px 0; overflow-x: auto; }
+  .cmd-bar .prompt { color: #69db7c; user-select: none; }
+  .cmd-bar code { background: none; color: #fff; padding: 0; font-size: 14px; flex: 1; white-space: nowrap; }
+  .flow-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; margin: 12px 0; }
+  .flow-box { flex: 1 1 170px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fbfaf6; transition: border-color .2s, background .2s; }
+  .flow-box.on { border-color: var(--accent); background: var(--accent-soft); }
+  .flow-box b { display: block; font-size: 14px; color: var(--ink); margin-bottom: 3px; }
+  .flow-box span { font-size: 13px; color: var(--muted); }
+  .tk-panel { border: 1px dashed var(--line); border-radius: 12px; background: #fbfaf6; padding: 14px 16px; margin-top: 10px; }
+
+  /* §2 组件互动实验室 */
+  .lab-grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr); gap: 14px; margin-top: 12px; }
+  @media (max-width: 780px) { .lab-grid { grid-template-columns: 1fr; } }
+  .lab-pane { border: 1px solid var(--line); border-radius: 14px; background: #fbfaf6; padding: 14px 16px; display: flex; flex-direction: column; }
+  .lab-pane h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .lab-preview { background: #fff; border: 1px solid #e6e3da; border-radius: 12px; padding: 14px 16px; flex: 1; }
+
+  /* §3 Streamlit 仪表盘模拟器 */
+  .st-app { border: 1.5px solid #d9d6cc; border-radius: 16px; overflow: hidden; background: #fff; margin: 14px 0; box-shadow: 0 4px 16px rgba(0,0,0,.04); }
+  .st-topbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: #faf9f6; border-bottom: 1px solid #e8e5dc; font-size: 12.5px; color: var(--muted); }
+  .st-topbar .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff4b4b; display: inline-block; }
+  .st-topbar .url { font-family: var(--mono); background: #fff; border: 1px solid #e2dfd6; border-radius: 6px; padding: 2px 10px; color: var(--ink); font-size: 12px; }
+  .st-body { display: grid; grid-template-columns: 220px 1fr; min-height: 460px; }
+  @media (max-width: 820px) { .st-body { grid-template-columns: 1fr; } }
+  .st-side { background: #f5f4ef; border-right: 1px solid #e6e3da; padding: 14px; }
+  .st-side h4 { margin: 0 0 10px; font-size: 13px; color: #555; letter-spacing: .04em; }
+  .st-field { margin-bottom: 12px; }
+  .st-field label { display: block; font-size: 12.5px; font-weight: 600; color: #444; margin-bottom: 4px; }
+  .st-field select { width: 100%; padding: 6px 8px; border: 1px solid #d5d2c8; border-radius: 8px; background: #fff; font-size: 13px; }
+  .st-chk { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; margin-top: 8px; }
+  .st-main { padding: 16px 18px; min-width: 0; }
+  .st-title { font-size: 20px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
+  .st-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .st-metrics { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 680px) { .st-metrics { grid-template-columns: repeat(2, 1fr); } }
+  .st-metric { background: #fbfaf6; border: 1px solid #e6e3da; border-radius: 10px; padding: 10px 12px; }
+  .st-metric .mk { font-size: 12px; color: var(--muted); }
+  .st-metric .mv { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--ink); margin: 2px 0; }
+  .st-metric .md { font-size: 11.5px; font-family: var(--mono); }
+  .st-metric .md.up { color: var(--true); }
+  .st-metric .md.dn { color: var(--false); }
+  .st-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .st-charts { grid-template-columns: 1fr; } }
+  .st-chart-box { border: 1px solid #ebe8df; border-radius: 10px; padding: 8px 10px; background: #fcfbf8; }
+  .st-chart-box .ct { font-size: 12.5px; font-weight: 700; color: #444; margin-bottom: 4px; }
+
+  /* §4 五大包卡片墙 */
+  .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-top: 12px; }
+  .tpl-card { border: 1px solid var(--line); border-radius: 14px; background: #fbfaf6; padding: 14px 16px; display: flex; flex-direction: column; }
+  .tpl-card .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .tpl-card .desc { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .tpl-card .pkg { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-family: var(--mono); }
+  .tpl-card .pkg.pd { background: var(--accent-soft); color: var(--accent); }
+  .tpl-card .pkg.plt { background: #fff0f6; color: #c2255c; }
+  .tpl-card .pkg.sm { background: var(--true-soft); color: #1b5e20; }
+  .tpl-card .pkg.sk { background: var(--gold-soft); color: #6b4500; }
+  .tpl-card .pkg.st { background: #ffe3e3; color: #c92a2a; }
+  .tpl-card pre.code { margin: 0; font-size: 12px; line-height: 1.5; flex: 1; }
+
+  /* §5 结业路线图 & 5区排序样式 */
+  .cap-steps { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .cap-step { flex: 1 1 170px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fbfaf6; }
+  .cap-step b { display: block; font-size: 14px; color: var(--accent); margin-bottom: 2px; }
+  .cap-step span { font-size: 13px; color: var(--muted); }
+  .zone.e { background: #fff0f6; border-color: #f3c6db; }
+  .zone.e h4 { color: #a61e4d; }
+</style>
+</head>
+<body data-course="python" data-lesson="16" data-total="16">
+<header class="top">
+  <a class="home" href="index.html">🐍 Python</a>
+  <span class="crumb">/ L16</span>
+  <span class="spacer"></span>
+  <span class="pystatus"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 16 课（收官课）</div>
+  <h1>简单数据网页（streamlit）与《苹果一年销售数据分析》</h1>
+  <p>辛苦算出的统计表和 <code>matplotlib</code> 图表，只能截图贴进 Word 吗？这一课我们用 <b>30–50 行纯 Python</b> 借助 <code>streamlit</code> 把分析结果变成<b>可下拉筛选、实时联动的交互数据网页</b>（零 HTML/CSS/JS 基础也能上手），并把前 15 课的五大 Python 工具包全部串联，一举拿下 <b>Day 20 结业综合项目《苹果一年销售数据分析》</b>！</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 19–20（收官综合项目）</span>
+    <span class="pill src">📖 streamlit + pandas + matplotlib + statsmodels + scikit-learn</span>
+    <span class="pill">⏱ 约 4 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="为什么用 streamlit">
+  <div class="kicker">§1 · 零前端做数据网页</div>
+  <h2>为什么用 <code>streamlit</code>？30–50 行纯 Python 做出交互看板</h2>
+  <p>传统做网页要学 HTML、CSS、JavaScript 三套语法；而 <b><code>streamlit</code></b> 是专门给数据分析师准备的 Python 工具包——你只需要像写普通 Python 脚本一样，从上往下调用 <code>st.title()</code>、<code>st.metric()</code>、<code>st.pyplot()</code>，保存后在终端敲一行命令，浏览器就会自动弹出漂亮的交互网页。</p>
+
+  <div class="cmd-bar">
+    <span class="prompt">$</span>
+    <code id="runCmd">streamlit run apple_app.py</code>
+    <button class="btn small ghost" id="copyRunCmd" style="color:#fff;border-color:#555">📋 复制命令</button>
+  </div>
+
+  <p class="muted" style="font-size:14px">👉 点击下方按钮，看懂 Streamlit 最核心的工作机制——<b>“每次操作，脚本从头到尾重跑一遍”</b>：</p>
+  <div class="toolbar">
+    <button class="btn small primary" id="flowStepBtn">模拟用户点了一下“筛选地区” ▶</button>
+    <span class="muted" id="flowHint" style="font-size:13px"></span>
+  </div>
+  <div class="flow-row" id="flowRow">
+    <div class="flow-box" data-step="0"><b>① 用户操作网页控件</b><span>例如在侧边栏把地区从“全部”切到 <code>East</code></span></div>
+    <div class="flow-box" data-step="1"><b>② Python 脚本从头重跑</b><span><code>region = st.selectbox(...)</code> 拿到新值 <code>"East"</code>，重新筛选 <code>df</code></span></div>
+    <div class="flow-box" data-step="2"><b>③ 网页自动局部刷新</b><span>指标卡、折线图、数据表全部同步变成 <code>East</code> 的数据！</span></div>
+  </div>
+
+  <div class="note"><b>安装方式：</b>在 Anaconda Prompt / VS Code 终端运行一次 <code>pip install streamlit</code> 即可。注意本网页内的 Pyodide 沙箱无法直接启动本地网页服务器，所以我们在 <b>§2–§3</b> 为你做了<b>高仿真 Streamlit 实验室与成品模拟器</b>，学完直接复制源码到本地运行即可！</div>
+
+  <div class="toolbar" style="margin-top:12px">
+    <button class="btn small ghost" id="tkToggle">🖥️ 拓展对比：如果只想做桌面小窗口（内置 tkinter）▾</button>
+  </div>
+  <div class="tk-panel" id="tkPanel" style="display:none">
+    <p style="margin-top:0"><b><code>tkinter</code></b> 是 Python 标准库自带的桌面界面库（无需 <code>pip install</code>），适合做极简离线小工具（如“输入单价和数量 → 点按钮算销售额”）。但做数据看板、展示表格和 <code>matplotlib</code> 图表时，<b><code>streamlit</code> 省事 10 倍</b>：</p>
+    <div id="tkCmpTbl"></div>
+    <pre class="code" data-py>
+import tkinter as tk
+
+win = tk.Tk()
+win.title("苹果销售额小计算器")
+tk.Label(win, text="输入销量(箱) × 8.5 元：").pack(pady=6)
+entry = tk.Entry(win); entry.pack()
+res = tk.Label(win, text="结果将显示在这里"); res.pack(pady=6)
+tk.Button(win, text="计算", command=lambda: res.config(
+    text=f"销售额 = {float(entry.get()) * 8.5:.1f} 元")).pack(pady=4)
+win.mainloop()
+</pre>
+  </div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="五大核心组件实验室">
+  <div class="kicker">§2 · 边点边学</div>
+  <h2>Streamlit 五大核心组件互动实验室</h2>
+  <p>做一份课程汇报或大创数据看板，其实记住下面 <b>5 个高频组件</b>就够用了！点击切换组件，左边看极简 Python 代码，右边看对应的网页渲染效果（部分组件可以直接操作）：</p>
+  <div class="toolbar" id="stTabs"></div>
+  <div class="lab-grid">
+    <div class="lab-pane">
+      <h4><span>🐍 Python 代码</span><button class="btn small ghost" id="stCopyBtn">📋 复制</button></h4>
+      <pre class="code" id="stCode" style="margin:0;flex:1"></pre>
+      <div class="tip" id="stTip" style="margin:10px 0 0;font-size:13px"></div>
+    </div>
+    <div class="lab-pane">
+      <h4><span>🌐 网页实时渲染效果</span><span class="muted" style="font-size:12px">Streamlit 风格预览</span></h4>
+      <div class="lab-preview" id="stPrev"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="苹果销售看板模拟器">
+  <div class="kicker">§3 · Day 19–20 成品预览</div>
+  <h2>《苹果一年销售数据分析》交互式 Streamlit 成品模拟器</h2>
+  <p>下面就是用 <code>apple_year.csv</code>（120 条清洗后的全年苹果销售记录）驱动的<b>双栏 Streamlit 看板模拟器</b>。试着拨动左侧边栏的地区、品种与促销开关，观察右侧 <b>4 张指标卡、3 张核心图（含实时 OLS 回归线）与数据表</b>同步联动：</p>
+
+  <div class="st-app">
+    <div class="st-topbar">
+      <span class="dot"></span>
+      <span>Streamlit App</span>
+      <span class="url">http://localhost:8501</span>
+      <span style="margin-left:auto" id="stMatchInfo">已匹配 120 条记录</span>
+    </div>
+    <div class="st-body">
+      <aside class="st-side">
+        <h4>🎛️ 侧边栏筛选器 (st.sidebar)</h4>
+        <div class="st-field">
+          <label for="fRegion">地区 region (st.selectbox)</label>
+          <select id="fRegion">
+            <option value="ALL">全部地区 (All)</option>
+            <option value="East">East（华东）</option>
+            <option value="North">North（华北）</option>
+            <option value="South">South（华南）</option>
+            <option value="West">West（西部）</option>
+          </select>
+        </div>
+        <div class="st-field">
+          <label for="fVariety">品种 variety (st.selectbox)</label>
+          <select id="fVariety">
+            <option value="ALL">全部品种 (All)</option>
+            <option value="Fuji">Fuji（红富士）</option>
+            <option value="Gala">Gala（嘎啦果）</option>
+            <option value="RedDelicious">RedDelicious（蛇果）</option>
+          </select>
+        </div>
+        <label class="st-chk">
+          <input type="checkbox" id="fPromo">
+          <span>仅看促销订单 (<code>promo == 1</code>)</span>
+        </label>
+        <div style="margin-top:14px">
+          <button class="btn small ghost" id="fReset" style="width:100%">重置筛选</button>
+        </div>
+        <div class="msg info" id="stOlsNote" style="margin-top:12px;font-size:12px;padding:8px 10px"></div>
+      </aside>
+      <div class="st-main">
+        <div class="st-title">🍎 苹果一年销售数据分析看板</div>
+        <p class="st-sub" id="stSub">当前视图：全部地区 · 全部品种 · 全部订单</p>
+        <div class="st-metrics" id="stMetrics"></div>
+        <div class="st-charts">
+          <div class="st-chart-box">
+            <div class="ct">📈 月度总销量趋势（淡旺季一目了然）</div>
+            <svg id="stLinePlot"></svg>
+          </div>
+          <div class="st-chart-box">
+            <div class="ct">📊 各地区总销售额对比（千元）</div>
+            <svg id="stBarPlot"></svg>
+          </div>
+        </div>
+        <div class="st-chart-box" style="margin-bottom:12px">
+          <div class="ct">🔵 单价-销量散点图与实时 OLS 趋势线（红点=促销，蓝点=常规）</div>
+          <svg id="stScatPlot"></svg>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;color:#444;margin-bottom:4px">📋 过滤后数据表预览（<code>st.dataframe</code>，显示前 8 条）</div>
+        <div id="stTable"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar" style="margin-top:14px">
+    <button class="btn small primary" id="copyFullApp">📋 一键复制完整 45 行 apple_app.py（本地直接运行）</button>
+    <button class="btn small ghost" id="toggleFullApp">展开 / 收起源码</button>
+  </div>
+  <pre class="code" id="fullAppCode" style="margin-top:8px;font-size:12.5px;line-height:1.5"></pre>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="五大工具包分工总览">
+  <div class="kicker">§4 · 对应学习计划 5.2 节</div>
+  <h2>五大 Python 工具包分工总览卡片</h2>
+  <p>走到第 16 课，你已经配齐了本科数据分析的<b>“五把瑞士军刀”</b>。做大创、数学建模或课程报告时，按任务挑对应工具，直接点“📋 复制”改列名就能跑：</p>
+  <div class="toolbar" id="pkgFilter"></div>
+  <div class="tpl-grid" id="pkgGrid"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="Day 20 综合项目路线图">
+  <div class="kicker">§5 · 结业实战</div>
+  <h2>Day 20 综合项目：《苹果一年销售数据分析》四步通关路线</h2>
+  <p>我们已在虚拟文件系统中准备好 <code>apple_year.csv</code>（原始共 <b>125 行</b>：含 <b>120 条有效销售记录 + 3 条缺失值行 + 2 条完全重复行</b>），共 9 列：<code>month, region, variety, channel, price, promo, sales, revenue, target_met</code>（英文列名方便浏览器内 <code>matplotlib</code> 无乱码作图）。</p>
+  <div class="cap-steps">
+    <div class="cap-step"><b>第 1 步 · E3（pandas）</b><span>读表、去重、删缺失得 <code>clean</code>，按月和按地区分组汇总</span></div>
+    <div class="cap-step"><b>第 2 步 · E4（matplotlib）</b><span><code>subplots(1, 2)</code> 画出月度销量折线图 + 地区销售额柱状图</span></div>
+    <div class="cap-step"><b>第 3 步 · E5（statsmodels）</b><span>跑 <code>smf.ols</code> 多元回归，读调整 R²、促销 p 值与 VIF</span></div>
+    <div class="cap-step"><b>第 4 步 · E6（sklearn）</b><span>标准化 + <code>KMeans(3)</code> 分群 + <code>LogisticRegression</code> 预测达标</span></div>
+  </div>
+  <p class="muted" style="font-size:14px">下方 <b>E3 → E4 → E5 → E6</b> 四个代码框共享同一个 Python 内存空间（<code>group: 'apple_capstone'</code>），请按顺序运行通关！先看 <code>apple_year.csv</code> 原始前 6 行（注意其中的缺失值与重复行）：</p>
+  <div id="applePreview"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了：热身 + 结业项目四连关</h2>
+  <p class="muted">先做两道速测（E1–E2），再按顺序跑通 E3–E6 完成《苹果一年销售数据分析》结业项目。</p>
+
+  <div class="ex" id="e1" data-prog="L16E1" data-nav="Streamlit 核心组件">
+    <h3><span class="tag">E1</span>Streamlit 核心组件与运行机制单选</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L16E2" data-nav="五大工具包分工">
+    <h3><span class="tag">E2</span>五大 Python 工具包分工配对</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L16E3" data-nav="结业① 清洗与汇总">
+    <h3><span class="tag">E3</span>《苹果一年销售数据分析》第 1 步：pandas 清洗与分组汇总</h3>
+    <p>读入 <code>apple_year.csv</code> 存为 <code>raw</code>，去重并删除含缺失值的行存为 <code>clean</code>；再按 <code>month</code> 汇总各月总销量存为 <code>by_month</code>，按 <code>region</code> 汇总各地区总销售额存为 <code>by_region</code>。</p>
+    <div id="e3Run"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L16E4" data-nav="结业② 核心图表">
+    <h3><span class="tag">E4</span>《苹果一年销售数据分析》第 2 步：matplotlib 双图可视化</h3>
+    <p>用上一步得到的 <code>by_month</code> 和 <code>by_region</code>，创建 <code>fig, axes = plt.subplots(1, 2, figsize=(10, 4))</code>：左图 <code>axes[0]</code> 画 1–12 月总销量折线图（<code>plot</code>），右图 <code>axes[1]</code> 画各地区总销售额柱状图（<code>bar</code>），并加上英文标题与坐标轴标签。</p>
+    <div id="e4Run"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L16E5" data-nav="结业③ 回归与 VIF">
+    <h3><span class="tag">E5</span>《苹果一年销售数据分析》第 3 步：statsmodels 多元回归与 VIF</h3>
+    <p>用 <code>smf.ols("sales ~ price + promo + C(region)", data=clean).fit()</code> 拟合多元回归存为 <code>ols_res</code>，提取调整 R² 存为 <code>adj_r2</code>，提取促销变量 <code>promo</code> 的 p 值存为 <code>promo_p</code>，并计算数值自变量 <code>["price", "promo"]</code> 的 VIF 检查共线性。</p>
+    <div id="e5Run"></div>
+  </div>
+
+  <div class="ex" id="e6" data-prog="L16E6" data-nav="结业④ 聚类与预测">
+    <h3><span class="tag">E6</span>《苹果一年销售数据分析》第 4 步：K-Means 分群 + Logistic 达标预测</h3>
+    <p>对 <code>clean</code> 做两件事：<br>
+       ① 对 <code>["price", "sales", "revenue"]</code> 用 <code>StandardScaler</code> 标准化后，跑 <code>KMeans(n_clusters=3, n_init=10, random_state=0)</code> 存为 <code>km</code>，把类别写入 <code>clean["cluster"]</code>；<br>
+       ② 以 <code>X = clean[["month", "price", "promo", "sales"]]</code>、<code>y = clean["target_met"]</code> 做 <code>train_test_split(..., test_size=0.25, random_state=42, stratify=y)</code>，标准化后训练 <code>LogisticRegression()</code>，把测试集准确率存为 <code>acc</code>。</p>
+    <div id="e6Run"></div>
+  </div>
+</section>
+
+<!-- ============ 全书结业 ============ -->
+<section class="card">
+  <div class="kicker">全书结业</div>
+  <h2>恭喜走完《Python 程序设计与数据分析》全部 16 课！</h2>
+  <p>从第一行的 <code>print("Hello")</code>，到 <code>pandas</code> 清洗、<code>matplotlib</code> 绘图、<code>statsmodels</code> 统计检验、<code>scikit-learn</code> 聚类与分类预测，再到用 <code>streamlit</code> 亲手把《苹果一年销售数据分析》变成可交互网页——你已经具备了独立完成本科课程数据分析、大创项目与数学建模实战的完整工具链！</p>
+  <div class="toolbar">
+    <a class="btn primary" href="index.html">← 返回 Python 课程地图</a>
+    <a class="btn" href="../stats/index.html">Σ 多元统计</a>
+    <a class="btn" href="../spss/index.html">📊 SPSS 实操</a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="../common/pyrunner.js"></script>
+<script src="assets/lesson16.js"></script>
+</body>
+</html>

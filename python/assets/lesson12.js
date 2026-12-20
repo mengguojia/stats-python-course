@@ -1,563 +1,838 @@
-// Python Lesson 12 · statsmodels：回归与统计报告
+// Python Lesson 12 · matplotlib.pyplot：四大统计图与出图
 
-/* ================= 教材真实例题数据 ================= */
-// 1. 教材例 6.7 / 例 6.14：24 位数学家 [x1 研究成果, x2 工作时间, x3 资助额, y 年工资]
-const MATH = [
-  [3.5, 9, 4, 33.2], [5.3, 20, 6, 40.3], [5.1, 18, 5.9, 38.7], [5.8, 33, 6.4, 46.8],
-  [4.2, 31, 5, 41.4], [6, 13, 6.7, 37.5], [6.8, 25, 7.5, 39], [5.5, 30, 6, 40.7],
-  [3.1, 5, 3.5, 30.1], [7.2, 47, 8, 52.9], [4.5, 25, 5, 38.2], [4.9, 11, 5.8, 31.8],
-  [8, 23, 8.3, 43.3], [6.5, 35, 7, 44.1], [6.6, 39, 7.4, 42.8], [3.7, 21, 4.3, 33.6],
-  [6.2, 7, 7, 34.2], [7, 40, 7.6, 48], [4, 35, 4.9, 38], [4.5, 23, 5, 35.9],
-  [5.9, 33, 6.4, 40.4], [5.6, 27, 6.1, 36.8], [4.8, 34, 5.5, 45.2], [3.9, 15, 4.4, 35.1],
-];
-// 2. 教材例 6.8（表 6.21）：27 户家庭储蓄 [y 储蓄增加额/元, x1 家庭总收入/万元, x2 学历(1=高学历,0=中低学历)]
-const SAV = [
-  [235, 2.3, 0], [346, 3.2, 1], [365, 2.8, 0], [468, 3.5, 1], [658, 2.6, 0], [867, 3.2, 1],
-  [1085, 2.6, 0], [1236, 3.4, 1], [1238, 2.2, 0], [1345, 2.8, 1], [2365, 2.3, 0], [2365, 3.7, 1],
-  [3256, 4.0, 1], [3256, 2.9, 0], [3256, 3.8, 1], [3256, 4.6, 1], [3567, 4.2, 1], [3658, 3.7, 1],
-  [4588, 3.5, 0], [6436, 4.8, 1], [9047, 5.0, 1], [7985, 4.2, 0], [8950, 3.9, 0], [9865, 4.8, 0],
-  [9866, 4.6, 0], [10235, 4.8, 0], [10140, 4.2, 0],
-];
-// 3. 教材例 13.3（表 13.9）：28 名工薪族通勤方式 [age 年龄x1, income 月收入x2, male 性别x3(1男0女), bus 乘公交y]
-const BUS = [
-  [18, 850, 0, 0], [21, 1200, 0, 0], [23, 850, 0, 1], [23, 950, 0, 1], [28, 1200, 0, 1],
-  [31, 850, 0, 0], [36, 1500, 0, 1], [42, 1000, 0, 1], [46, 950, 0, 1], [48, 1200, 0, 0],
-  [55, 1800, 0, 1], [56, 2100, 0, 1], [58, 1800, 0, 1], [18, 850, 1, 0], [20, 1000, 1, 0],
-  [25, 1200, 1, 0], [27, 1300, 1, 0], [28, 1500, 1, 0], [30, 950, 1, 1], [32, 1000, 1, 0],
-  [33, 1800, 1, 0], [33, 1000, 1, 0], [38, 1200, 1, 0], [41, 1500, 1, 0], [45, 1800, 1, 1],
-  [48, 1000, 1, 0], [52, 1500, 1, 1], [56, 1800, 1, 1],
-];
-// 4. 周五实操模拟 CSV：campus_reg.csv（60 行，含 4 个缺失值）
-function makeCampusRegCSV() {
+/* ================= 数据：apple_sales.csv（48 行） & apple_dirty.csv（51 行） ================= */
+const APPLE_COLS = ['month', 'region', 'variety', 'price', 'promo', 'sales', 'revenue'];
+const REGIONS = ['East', 'North', 'South', 'West'];
+const VARIETIES = ['Fuji', 'Gala', 'Honeycrisp'];
+
+function makeAppleSales() {
   const R = RNG(20261214);
-  const lines = ['性别,月消费,学习时长,成绩'];
-  for (let i = 0; i < 60; i++) {
-    const sex = R.next() < 0.5 ? '男' : '女';
-    const spend = Math.round(R.normal(1550 + (sex === '女' ? 80 : 0), 300) / 10) * 10;
-    const study = +Math.max(5, R.normal(18 + (sex === '女' ? 1.8 : 0), 4.5)).toFixed(1);
-    const score = +(Math.min(99, Math.max(45, 52 + 1.35 * study + 0.002 * spend + (sex === '女' ? 2.5 : 0) + R.normal(0, 4.5)))).toFixed(1);
-    lines.push([sex, i === 4 || i === 31 ? '' : spend, i === 15 ? '' : study, i === 44 ? '' : score].join(','));
+  const season = [1.15, 1.08, 0.94, 0.86, 0.82, 0.74, 0.70, 0.78, 0.96, 1.18, 1.38, 1.28];
+  const regMul = { East: 1.22, North: 1.05, South: 0.94, West: 0.80 };
+  const basePrice = { Gala: 6.2, Fuji: 8.2, Honeycrisp: 10.8 };
+  const rows = [];
+  for (let m = 1; m <= 12; m++) {
+    for (let r = 0; r < REGIONS.length; r++) {
+      const region = REGIONS[r];
+      const variety = VARIETIES[(m - 1 + r) % VARIETIES.length];
+      const promo = (m === 1 || m === 5 || m === 11 || m === 12 || R.next() < 0.25) ? 1 : 0;
+      const price = +Math.max(4.5, basePrice[variety] - (promo ? 0.9 : 0) + R.normal(0, 0.45)).toFixed(1);
+      let sales = Math.round(Math.max(85, (360 - 19 * price + (promo ? 95 : 0)) * season[m - 1] * regMul[region] + R.normal(0, 22)));
+      // 注入 2 个典型旺季爆单点，方便箱线图观察异常值
+      if (m === 11 && region === 'East') sales = 590;
+      if (m === 12 && region === 'North') sales = 520;
+      const revenue = +(price * sales).toFixed(1);
+      rows.push({ month: m, region, variety, price, promo, sales, revenue });
+    }
   }
-  return lines.join('\n') + '\n';
+  return rows;
 }
 
-Py.addFile('mathematicians.csv', 'x1,x2,x3,y\n' + MATH.map(r => r.join(',')).join('\n') + '\n');
-Py.addFile('savings.csv', 'y,x1,x2,edu\n' + SAV.map(([y, x1, x2]) => `${y},${x1},${x2},${x2 === 1 ? '高学历' : '中低学历'}`).join('\n') + '\n');
-Py.addFile('commute.csv', 'age,income,male,bus\n' + BUS.map(r => r.join(',')).join('\n') + '\n');
-Py.addFile('campus_reg.csv', makeCampusRegCSV());
+function makeAppleDirty(cleanRows) {
+  const rows = cleanRows.map(r => ({ ...r }));
+  // 注入 3 个 sales 缺失、3 个 price 缺失（分布在 6 个不同月份，保证 12 个月均有数据）
+  [5, 19, 34].forEach(i => { rows[i].sales = null; rows[i].revenue = null; });
+  [8, 23, 41].forEach(i => { rows[i].price = null; rows[i].revenue = null; });
+  // 追加 3 条完全重复行
+  rows.push({ ...rows[0] }, { ...rows[12] }, { ...rows[27] });
+  return rows;
+}
+
+const toCSV = rows =>
+  APPLE_COLS.join(',') + '\n' +
+  rows.map(r => APPLE_COLS.map(c => (r[c] === null || r[c] === undefined ? '' : r[c])).join(',')).join('\n') + '\n';
+
+const APPLE_SALES = makeAppleSales();
+const APPLE_DIRTY = makeAppleDirty(APPLE_SALES);
+Py.addFile('apple_sales.csv', toCSV(APPLE_SALES));
+Py.addFile('apple_dirty.csv', toCSV(APPLE_DIRTY));
 
 const codeHTML = s => pyHighlight(s).replace(/\n$/, '');
 
-/* ================= §1 公式写法互动 ================= */
+/* ================= §1 图表怎么选？交互式卡片选择器 ================= */
 (() => {
-  const names = ['x1', 'x2', 'x3'];
-  const cnNames = ['x1（研究成果）', 'x2（工作时间）', 'x3（资助额）'];
-  const y = MATH.map(r => r[3]);
-  const cbs = $$('#fChecks input');
-  const upd = () => {
-    const idxs = cbs.filter(c => c.checked).map(c => +c.value);
-    if (!idxs.length) {
-      $('#olsCode').innerHTML = codeHTML('# 请至少勾选一个自变量');
-      $('#olsOut').innerHTML = '';
-      $('#olsMsg').className = 'msg warn';
-      $('#olsMsg').textContent = '请至少勾选 1 个自变量。';
-      return;
-    }
-    const formula = `y ~ ${idxs.map(i => names[i]).join(' + ')}`;
-    $('#olsCode').innerHTML = codeHTML(`model = smf.ols("${formula}", data=df).fit()`);
-    const X = MATH.map(r => idxs.map(i => r[i]));
-    const r = St.ols(X, y);
-    const rows = [
-      ['Intercept（常数项）', fmt(r.b[0], 3), fmt(r.se[0], 3), fmt(r.t[0], 3), fmtP(r.p[0])],
-      ...idxs.map((idx, j) => [cnNames[idx], fmt(r.b[j + 1], 3), fmt(r.se[j + 1], 3), fmt(r.t[j + 1], 3), fmtP(r.p[j + 1])]),
-    ];
-    $('#olsOut').innerHTML = table(null, {
-      cls: 'spss-out',
-      caption: `R² = ${fmt(r.r2, 3)}　|　Adj. R² = ${fmt(r.adjR2, 3)}　|　F = ${fmt(r.F, 3)}（p ${fmtP(r.pF)}）`,
-      head: ['变量', 'coef (B)', 'std err', 't', 'P>|t| (Sig.)'],
-      rows,
-    });
-    const eq = `ŷ = ${fmt(r.b[0], 3)}` + idxs.map((idx, j) => ` ${r.b[j + 1] >= 0 ? '+' : '−'} ${fmt(Math.abs(r.b[j + 1]), 3)}·${names[idx]}`).join('');
-    const msg = $('#olsMsg');
-    if (idxs.includes(0) && idxs.includes(2)) {
-      msg.className = 'msg warn';
-      msg.innerHTML = `回归方程：<code>${eq}</code>。<br>⚠ 注意看 <b>x1 和 x3 的 P&gt;|t| 都突然变大了</b>！这是因为 x1（研究成果）和 x3（资助额）高度共线，§4 我们用 VIF 把它揪出来。`;
-    } else {
-      msg.className = 'msg info';
-      msg.innerHTML = `回归方程：<code>${eq}</code>。Adj. R² = <b>${fmt(r.adjR2, 3)}</b>，模型解释了年工资变异的 <b>${(r.adjR2 * 100).toFixed(1)}%</b>。`;
-    }
+  const cards = [
+    {
+      id: 'line',
+      q: '看随时间怎么变化？',
+      sub: '淡旺季、增长率、周期波动',
+      fn: 'plt.plot(x, y)',
+      title: '折线图（Line Chart）',
+      msg: '<b>适用场景：</b>横轴是有先后顺序的时间（月份、年份、日期），纵轴是连续数值。<br><b>苹果数据举例：</b>1–12 月总销量走势，一眼看出夏季淡季、双十一旺季。<br><b>别用错：</b>如果横轴是“东/南/西/北”四个无顺序的地区，不要连成折线！',
+      code: 'monthly = df.groupby("month")["sales"].sum()\nplt.plot(monthly.index, monthly.values, marker="o")',
+      svg: `<svg viewBox="0 0 280 160" width="100%">
+        <line x1="34" y1="130" x2="260" y2="130" stroke="#999" stroke-width="1.2"/>
+        <line x1="34" y1="20" x2="34" y2="130" stroke="#999" stroke-width="1.2"/>
+        <polyline fill="none" stroke="#3b5bdb" stroke-width="2.6" points="48,62 68,68 88,88 108,98 128,104 148,112 168,114 188,106 208,82 228,55 248,32"/>
+        ${[[48,62],[68,68],[88,88],[108,98],[128,104],[148,112],[168,114],[188,106],[208,82],[228,55],[248,32]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#3b5bdb"/>`).join('')}
+        <text x="148" y="150" text-anchor="middle" font-size="11" fill="#666">Month (Time)</text>
+        <text x="148" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#1e222d">plt.plot — Trend over Time</text>
+      </svg>`,
+    },
+    {
+      id: 'bar',
+      q: '比不同类别谁高谁低？',
+      sub: '地区排名、品种对比、渠道占比',
+      fn: 'plt.bar / plt.barh',
+      title: '柱状图（Bar Chart）',
+      msg: '<b>适用场景：</b>横轴是离散类别（地区、品种、专业），纵轴是各类的总和、均值或人数。<br><b>苹果数据举例：</b>对比 East / North / South / West 四个地区的总销售额。<br><b>小习惯：</b>先 <code>sort_values()</code> 排好序再画柱子，谁第一谁垫底一目了然。',
+      code: 'reg = df.groupby("region")["revenue"].sum().sort_values()\nplt.barh(reg.index, reg.values, color="#2f9e44")',
+      svg: `<svg viewBox="0 0 280 160" width="100%">
+        <line x1="34" y1="130" x2="260" y2="130" stroke="#999" stroke-width="1.2"/>
+        <line x1="34" y1="20" x2="34" y2="130" stroke="#999" stroke-width="1.2"/>
+        <rect x="52" y="38" width="36" height="92" rx="4" fill="#3b5bdb"/>
+        <rect x="104" y="56" width="36" height="74" rx="4" fill="#2f9e44"/>
+        <rect x="156" y="70" width="36" height="60" rx="4" fill="#f08c00"/>
+        <rect x="208" y="88" width="36" height="42" rx="4" fill="#ae3ec9"/>
+        <text x="70" y="146" text-anchor="middle" font-size="10.5" fill="#555">East</text>
+        <text x="122" y="146" text-anchor="middle" font-size="10.5" fill="#555">North</text>
+        <text x="174" y="146" text-anchor="middle" font-size="10.5" fill="#555">South</text>
+        <text x="226" y="146" text-anchor="middle" font-size="10.5" fill="#555">West</text>
+        <text x="148" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#1e222d">plt.bar — Compare Categories</text>
+      </svg>`,
+    },
+    {
+      id: 'scatter',
+      q: '看两个数值有没有关系？',
+      sub: '正相关、负相关、分群趋势',
+      fn: 'plt.scatter(x, y)',
+      title: '散点图（Scatter Plot）',
+      msg: '<b>适用场景：</b>x 和 y 都是连续数值，想看它们是“同升同降”还是“此消彼长”。<br><b>苹果数据举例：</b>横轴单价 <code>price</code>、纵轴销量 <code>sales</code>，再用颜色标出是否促销。<br><b>衔接统计课：</b>做相关分析和一元回归前，第一步永远是先画散点图看是不是直线关系！',
+      code: 'plt.scatter(df["price"], df["sales"], alpha=0.75)',
+      svg: `<svg viewBox="0 0 280 160" width="100%">
+        <line x1="34" y1="130" x2="260" y2="130" stroke="#999" stroke-width="1.2"/>
+        <line x1="34" y1="20" x2="34" y2="130" stroke="#999" stroke-width="1.2"/>
+        ${[[62,46,'#e03131'],[76,54,'#e03131'],[95,60,'#e03131'],[118,72,'#e03131'],[146,84,'#e03131'],[182,92,'#e03131'],
+           [72,72,'#3b5bdb'],[92,82,'#3b5bdb'],[115,90,'#3b5bdb'],[142,98,'#3b5bdb'],[170,108,'#3b5bdb'],[205,114,'#3b5bdb'],[232,120,'#3b5bdb']]
+           .map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" fill-opacity="0.78"/>`).join('')}
+        <text x="148" y="150" text-anchor="middle" font-size="11" fill="#666">Price vs Sales</text>
+        <text x="148" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#1e222d">plt.scatter — Relationship</text>
+      </svg>`,
+    },
+    {
+      id: 'box',
+      q: '看数据分布和异常值？',
+      sub: '中位数、波动跨度、极端爆单',
+      fn: 'plt.boxplot(groups)',
+      title: '箱线图（Box Plot）',
+      msg: '<b>适用场景：</b>比较几组数据的<b>分布形态</b>（中位数在哪、数据分散还是集中、有没有离群异常值）。<br><b>苹果数据举例：</b>对比 4 个地区的月销量箱线图，立刻揪出双十一的异常爆单点。<br><b>衔接统计课：</b>做方差分析（ANOVA）前，常画分组箱线图检查各组方差是否差不多。',
+      code: 'groups = [df[df["region"]==r]["sales"] for r in regs]\nplt.boxplot(groups)',
+      svg: `<svg viewBox="0 0 280 160" width="100%">
+        <line x1="34" y1="130" x2="260" y2="130" stroke="#999" stroke-width="1.2"/>
+        <line x1="34" y1="20" x2="34" y2="130" stroke="#999" stroke-width="1.2"/>
+        <line x1="88" y1="44" x2="88" y2="112" stroke="#3b5bdb" stroke-width="2"/>
+        <rect x="68" y="62" width="40" height="36" fill="#dbe4ff" stroke="#3b5bdb" stroke-width="2"/>
+        <line x1="68" y1="78" x2="108" y2="78" stroke="#e03131" stroke-width="2.5"/>
+        <circle cx="88" cy="28" r="4" fill="none" stroke="#e03131" stroke-width="2"/>
+        <line x1="188" y1="60" x2="188" y2="120" stroke="#2f9e44" stroke-width="2"/>
+        <rect x="168" y="76" width="40" height="30" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+        <line x1="168" y1="92" x2="208" y2="92" stroke="#e03131" stroke-width="2.5"/>
+        <text x="88" y="146" text-anchor="middle" font-size="10.5" fill="#555">Group A</text>
+        <text x="188" y="146" text-anchor="middle" font-size="10.5" fill="#555">Group B</text>
+        <text x="148" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#1e222d">plt.boxplot — Spread &amp; Outliers</text>
+      </svg>`,
+    },
+  ];
+  const grid = $('#pickGrid');
+  const sel = id => {
+    const c = cards.find(x => x.id === id);
+    $$('.pick-card', grid).forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+    $('#pickSvg').innerHTML = c.svg;
+    $('#pickMsg').innerHTML = `<b>${c.title}</b><br>${c.msg}`;
+    $('#pickCode').innerHTML = codeHTML(c.code);
   };
-  cbs.forEach(c => c.addEventListener('change', upd));
-  upd();
+  cards.forEach(c => {
+    const b = hel('button', { class: 'pick-card', 'data-id': c.id, onclick: () => sel(c.id) },
+      `<div class="pk-q">${c.q}</div><div class="pk-sub">${c.sub}</div><span class="pk-fn">${c.fn}</span>`, grid);
+    return b;
+  });
+  sel('line');
 })();
+
 PyRunner($('#r1'), {
-  title: 'ols_basic.py  ·  第 1 格（共享变量）',
+  title: 'first_plot.py  ·  第 1 格（共享变量，按顺序运行）',
   group: 'L12',
   code: `
 import pandas as pd
-import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
 
-# 教材例 6.7：24 位数学家年工资（x1=研究成果, x2=工作时间, x3=资助额, y=年工资）
-df = pd.read_csv("mathematicians.csv")
-model = smf.ols("y ~ x1 + x2", data=df).fit()
-print(model.summary())
+df = pd.read_csv("apple_sales.csv")
+print("数据维度：", df.shape)
+print(df.head(4))
+
+# 3 行代码画出第一张图：全年 12 个月总销量
+monthly = df.groupby("month")["sales"].sum()
+plt.figure(figsize=(6.5, 3.6))
+plt.plot(monthly.index, monthly.values, marker="o")
+plt.title("Monthly Apple Sales (First Plot)")
+plt.xlabel("Month")
+plt.ylabel("Total Sales (kg)")
 `,
 });
 
-/* ================= §2 summary() 逐项对照 SPSS 三张表 ================= */
+/* ================= §2 折线图 plt.plot 交互样式配置器 ================= */
 (() => {
-  const X = MATH.map(r => [r[0], r[1]]), y = MATH.map(r => r[3]);
-  const r = St.ols(X, y);
-  const exp = {
-    r2: `<b>R-squared = ${fmt(r.r2, 3)}</b> ↔ SPSS 模型汇总的 <b>R Square</b>：模型能解释因变量总变异的 ${(r.r2 * 100).toFixed(1)}%。但只要往模型里塞新变量，R² 就会变大，所以多元回归更看重下面的 <b>Adj. R-squared</b>。`,
-    adjr2: `<b>Adj. R-squared = ${fmt(r.adjR2, 3)}</b> ↔ SPSS 的 <b>Adjusted R Square</b>（调整判定系数）：扣除自变量个数惩罚后的解释力，写多元回归报告时<b>优先报这个数</b>！`,
-    fstat: `<b>F-statistic = ${fmt(r.F, 2)}</b> 与 <b>Prob (F-statistic) = ${fmtP(r.pF)}</b> ↔ SPSS ANOVA 表的 <b>F</b> 和 <b>Sig.</b>：检验“整条回归方程有没有用”。p &lt; 0.05 说明至少有一个自变量真有用。`,
-    coef: `<b>coef</b> ↔ SPSS 系数表的 <b>B（未标准化系数）</b>：控制其他变量不变，<code>x1</code> 每增 1 单位，年工资平均增 <b>${fmt(r.b[1], 3)}</b>；<code>x2</code> 每增 1 单位，年工资平均增 <b>${fmt(r.b[2], 3)}</b>。正负号决定影响方向！`,
-    se: `<b>std err</b> ↔ SPSS 系数表的 <b>Std. Error（标准误）</b>：衡量系数的“晃动幅度”。标准误越小，系数估计越稳；多重共线性会把标准误撑得很大。`,
-    tval: `<b>t</b> ↔ SPSS 系数表的 <b>t 统计量</b>：等于 <code>coef / std err</code>（比如 <code>${fmt(r.b[2], 3)} / ${fmt(r.se[2], 3)} = ${fmt(r.t[2], 3)}</code>）。|t| 越大，越说明系数不是偶然碰巧非零。`,
-    pval: `<b>P&gt;|t|</b> ↔ SPSS 系数表的 <b>Sig.</b>：<b>最核心的一列！</b>p &lt; 0.05 说明该自变量对 y 有统计显著影响。这里 x1（p = ${fmtP(r.p[1])}）和 x2（p = ${fmtP(r.p[2])}）都显著。`,
-    dw: `<b>Durbin-Watson = ${fmt(r.dw, 3)}</b> ↔ SPSS 模型汇总的 <b>Durbin-Watson</b>：检验残差有没有自相关。对<b>时间序列</b>数据，DW 越接近 <b>2</b> 越放心（1.5–2.5）；本例是 24 位独立数学家的<b>截面数据</b>（无时间先后），因此不需要按时间解读 DW。`,
-  };
-  const h = (k, text) => `<span class="sm-hot" data-key="${k}">${text}</span>`;
-  const pad = (s, w) => String(s).padStart(w, ' ');
-  $('#smSummary').innerHTML = [
-    '                     OLS Regression Results',
-    '================================================================',
-    `Dep. Variable:            y   ${h('r2', 'R-squared:            ' + fmt(r.r2, 3))}`,
-    `Model:                  OLS   ${h('adjr2', 'Adj. R-squared:       ' + fmt(r.adjR2, 3))}`,
-    `Method:       Least Squares   ${h('fstat', 'F-statistic:          ' + fmt(r.F, 2))}`,
-    `No. Obs:                 ${r.n}   ${h('fstat', 'Prob (F-stat):     ' + r.pF.toExponential(2))}`,
-    '================================================================',
-    `             ${h('coef', 'coef')}  ${h('se', 'std err')}       ${h('tval', 't')}   ${h('pval', 'P>|t|')}    [0.025    0.975]`,
-    '----------------------------------------------------------------',
-    `Intercept  ${h('coef', pad(fmt(r.b[0], 3), 6))}   ${h('se', pad(fmt(r.se[0], 3), 6))}  ${h('tval', pad(fmt(r.t[0], 3), 6))}   ${h('pval', pad(r.p[0] < 0.001 ? '0.000' : fmt(r.p[0], 3), 5))}    ${fmt(r.ci[0][0], 2)}    ${fmt(r.ci[0][1], 2)}`,
-    `x1         ${h('coef', pad(fmt(r.b[1], 3), 6))}   ${h('se', pad(fmt(r.se[1], 3), 6))}  ${h('tval', pad(fmt(r.t[1], 3), 6))}   ${h('pval', pad(fmt(r.p[1], 3), 5))}     ${fmt(r.ci[1][0], 2)}     ${fmt(r.ci[1][1], 2)}`,
-    `x2         ${h('coef', pad(fmt(r.b[2], 3), 6))}   ${h('se', pad(fmt(r.se[2], 3), 6))}  ${h('tval', pad(fmt(r.t[2], 3), 6))}   ${h('pval', pad(r.p[2] < 0.001 ? '0.000' : fmt(r.p[2], 3), 5))}     ${fmt(r.ci[2][0], 2)}     ${fmt(r.ci[2][1], 2)}`,
-    '================================================================',
-    `Omnibus:              2.882   ${h('dw', 'Durbin-Watson:        ' + fmt(r.dw, 3))}`,
-    '================================================================',
-  ].join('\n');
+  const monthly = [];
+  for (let m = 1; m <= 12; m++) {
+    monthly.push({ m, sales: St.sum(APPLE_SALES.filter(r => r.month === m).map(r => r.sales)) });
+  }
+  const avg = St.mean(monthly.map(d => d.sales));
+  const peak = monthly.reduce((a, b) => (b.sales > a.sales ? b : a));
+  const trough = monthly.reduce((a, b) => (b.sales < a.sales ? b : a));
 
-  // Render matching 3 SPSS tables
-  const td = (k, v) => `<td class="hot" data-key="${k}">${v}</td>`;
-  $('#spssTables').innerHTML = `
-    <table class="spss-out" style="margin-bottom:8px"><caption>① Model Summary（模型汇总）</caption>
-      <thead><tr><th>R</th><th>R Square</th><th>Adj. R Square</th><th>Durbin-Watson</th></tr></thead>
-      <tbody><tr><td>${fmt(r.r, 3)}</td>${td('r2', fmt(r.r2, 3))}${td('adjr2', fmt(r.adjR2, 3))}${td('dw', fmt(r.dw, 3))}</tr></tbody>
-    </table>
-    <table class="spss-out" style="margin-bottom:8px"><caption>② ANOVA（方差分析）</caption>
-      <thead><tr><th class="l">Model</th><th>df</th><th>Mean Square</th><th>F</th><th>Sig.</th></tr></thead>
-      <tbody>
-        <tr><td class="l">Regression</td><td>${r.dfR}</td><td>${fmt(r.ssr / r.dfR, 3)}</td>${td('fstat', fmt(r.F, 3))}${td('fstat', fmtP(r.pF))}</tr>
-        <tr><td class="l">Residual</td><td>${r.dfE}</td><td>${fmt(r.mse, 3)}</td><td></td><td></td></tr>
-      </tbody>
-    </table>
-    <table class="spss-out"><caption>③ Coefficients（回归系数）</caption>
-      <thead><tr><th class="l">变量</th><th>B</th><th>Std. Error</th><th>t</th><th>Sig.</th></tr></thead>
-      <tbody>
-        <tr><td class="l">(Constant)</td>${td('coef', fmt(r.b[0], 3))}${td('se', fmt(r.se[0], 3))}${td('tval', fmt(r.t[0], 3))}${td('pval', fmtP(r.p[0]))}</tr>
-        <tr><td class="l">x1 研究成果</td>${td('coef', fmt(r.b[1], 3))}${td('se', fmt(r.se[1], 3))}${td('tval', fmt(r.t[1], 3))}${td('pval', fmtP(r.p[1]))}</tr>
-        <tr><td class="l">x2 工作时间</td>${td('coef', fmt(r.b[2], 3))}${td('se', fmt(r.se[2], 3))}${td('tval', fmt(r.t[2], 3))}${td('pval', fmtP(r.p[2]))}</tr>
-      </tbody>
-    </table>`;
+  const draw = () => {
+    const mk = $('#lnMarker').value;
+    const ls = $('#lnStyle').value;
+    const col = $('#lnColor').value;
+    const grid = $('#lnGrid').checked;
+    const showMean = $('#lnMean').checked;
 
-  const selectKey = key => {
-    $$('#smSummary .sm-hot').forEach(el => el.classList.toggle('on', el.dataset.key === key));
-    $$('#spssTables [data-key]').forEach(el => el.classList.toggle('twin', el.dataset.key === key));
-    $('#sumMsg').innerHTML = exp[key];
+    const W = 440, H = 230, pad = { l: 48, r: 18, t: 28, b: 34 };
+    const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    const yMin = 400, yMax = Math.ceil(peak.sales / 100) * 100 + 100;
+    const sx = m => pad.l + ((m - 1) / 11) * iw;
+    const sy = v => pad.t + ih - ((v - yMin) / (yMax - yMin)) * ih;
+    const dash = ls === '--' ? '7,4' : ls === ':' ? '2,4' : '';
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+    if (grid) {
+      for (let v = yMin; v <= yMax; v += 300) {
+        svg += `<line x1="${pad.l}" y1="${sy(v)}" x2="${W - pad.r}" y2="${sy(v)}" stroke="#e6e4dc" stroke-dasharray="3,3"/>`;
+      }
+    }
+    svg += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#888"/>`;
+    svg += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#888"/>`;
+    for (let v = yMin; v <= yMax; v += 300) {
+      svg += `<text x="${pad.l - 6}" y="${sy(v) + 4}" text-anchor="end" font-size="10.5" fill="#666">${v}</text>`;
+    }
+    for (let m = 1; m <= 12; m++) {
+      svg += `<text x="${sx(m)}" y="${H - pad.b + 15}" text-anchor="middle" font-size="10.5" fill="#666">${m}</text>`;
+    }
+    if (showMean) {
+      svg += `<line x1="${pad.l}" y1="${sy(avg)}" x2="${W - pad.r}" y2="${sy(avg)}" stroke="#868e96" stroke-width="1.6" stroke-dasharray="6,4"/>`;
+      svg += `<text x="${W - pad.r - 4}" y="${sy(avg) - 5}" text-anchor="end" font-size="10.5" fill="#555">Mean = ${Math.round(avg)}</text>`;
+    }
+    const pts = monthly.map(d => `${sx(d.m).toFixed(1)},${sy(d.sales).toFixed(1)}`).join(' ');
+    svg += `<polyline fill="none" stroke="${col}" stroke-width="2.6" ${dash ? `stroke-dasharray="${dash}"` : ''} points="${pts}"/>`;
+    if (mk) {
+      monthly.forEach(d => {
+        const x = sx(d.m), y = sy(d.sales);
+        if (mk === 'o') svg += `<circle cx="${x}" cy="${y}" r="4.2" fill="#fff" stroke="${col}" stroke-width="2.2"/>`;
+        else if (mk === 's') svg += `<rect x="${x - 3.8}" y="${y - 3.8}" width="7.6" height="7.6" fill="#fff" stroke="${col}" stroke-width="2"/>`;
+        else if (mk === '^') svg += `<polygon points="${x},${y - 4.8} ${x - 4.4},${y + 3.8} ${x + 4.4},${y + 3.8}" fill="#fff" stroke="${col}" stroke-width="2"/>`;
+      });
+    }
+    svg += `<text x="${W / 2}" y="17" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e222d">Monthly Apple Sales Trend</text>`;
+    svg += `<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#555">Month</text>`;
+    svg += '</svg>';
+    $('#lnStage').innerHTML = svg;
+
+    const mkArg = mk ? `, marker="${mk}"` : '';
+    const lines = [
+      `plt.plot(monthly.index, monthly.values,`,
+      `         color="${col}", linestyle="${ls}"${mkArg},`,
+      `         linewidth=2, label="Monthly Sales")`,
+    ];
+    if (showMean) lines.push(`plt.axhline(monthly.mean(), color="gray", linestyle="--", label="Annual Mean")`);
+    lines.push(`plt.xticks(range(1, 13))`);
+    if (grid) lines.push(`plt.grid(True, linestyle="--", alpha=0.4)`);
+    lines.push(`plt.legend()`);
+    $('#lnCode').innerHTML = codeHTML(lines.join('\n'));
+    $('#lnMsg').innerHTML = `从图上一眼看出季节规律：<b>${peak.m} 月</b>是全年峰值（<b>${peak.sales}</b>），<b>${trough.m} 月</b>是夏季低谷（<b>${trough.sales}</b>），全年平均每月约 <b>${Math.round(avg)}</b>。`;
   };
-  $$('#smSummary .sm-hot, #spssTables [data-key]').forEach(e => e.addEventListener('click', () => selectKey(e.dataset.key)));
-  selectKey('adjr2');
+  ['#lnMarker', '#lnStyle', '#lnColor', '#lnGrid', '#lnMean'].forEach(s => $(s).addEventListener('change', draw));
+  draw();
 })();
+
 PyRunner($('#r2'), {
-  title: 'extract_metrics.py  ·  第 2 格',
+  title: 'line_trend.py  ·  第 2 格',
   group: 'L12',
   code: `
-# 不用肉眼抄数字：直接从 model 对象取属性！
-print("R² =", round(model.rsquared, 3), "，调整 R² =", round(model.rsquared_adj, 3))
-print("整体 F =", round(model.fvalue, 3), "，p =", f"{model.f_pvalue:.2e}")
-print("\\n系数与 p 值：")
-print(pd.DataFrame({"coef": model.params, "p值": model.pvalues}).round(4))
+monthly = df.groupby("month")["sales"].sum()
 
-# 用建好的模型预测：研究成果=6.0、工作时间=25 的数学家年工资
-new_x = pd.DataFrame({"x1": [6.0], "x2": [25]})
-print("\\n预测年工资：", round(model.predict(new_x).iloc[0], 2))
+plt.figure(figsize=(7.5, 4))
+plt.plot(monthly.index, monthly.values,
+         color="#3b5bdb", marker="o", linestyle="-", linewidth=2,
+         label="Monthly Sales")
+plt.axhline(monthly.mean(), color="#868e96", linestyle="--",
+            label=f"Mean ({monthly.mean():.0f})")
+
+plt.title("2025 Monthly Apple Sales Trend", fontsize=13)
+plt.xlabel("Month")
+plt.ylabel("Total Sales (kg)")
+plt.xticks(range(1, 13))
+plt.grid(True, linestyle="--", alpha=0.4)
+plt.legend()
 `,
 });
 
-/* ================= §3 C() 分类变量（教材例 6.8） ================= */
+/* ================= §3 柱状图 plt.bar / plt.barh 交互预览 ================= */
 (() => {
-  const P = Plot($('#cPlot'), { w: 430, h: 270, x: [2.0, 5.2], y: [0, 11500], xlabel: '家庭总收入 x1（万元）', ylabel: '储蓄增加额 y（元）', m: { l: 58, b: 40 } });
-  const upd = () => {
-    const refLow = $('#refSel').value === 'low';
-    const refStr = refLow ? '中低学历' : '高学历';
-    const otherStr = refLow ? '高学历' : '中低学历';
-    $('#cCode').innerHTML = codeHTML(`smf.ols("y ~ x1 + C(edu, Treatment(reference='${refStr}'))", data=df_sav).fit()`);
-    const X = SAV.map(([, x1, x2]) => [x1, refLow ? x2 : 1 - x2]);
-    const y = SAV.map(([yv]) => yv);
-    const r = St.ols(X, y);
-    P.clear();
-    // Draw points
-    SAV.forEach(([yv, x1, x2]) => {
-      P.dot(x1, yv, { r: 4.5, fill: x2 === 1 ? '#e03131' : '#3b5bdb', 'fill-opacity': 0.85 });
-    });
-    // Two parallel lines
-    const linePts = d => [[2.1, r.predict([2.1, d])], [5.1, r.predict([5.1, d])]];
-    P.line(linePts(refLow ? 0 : 1), { stroke: '#3b5bdb', 'stroke-width': 2.5 });
-    P.line(linePts(refLow ? 1 : 0), { stroke: '#e03131', 'stroke-width': 2.5 });
-    P.text(2.2, 10600, '● 蓝：中低学历', { fill: '#3b5bdb', 'font-weight': 700 });
-    P.text(2.2, 9500, '● 红：高学历', { fill: '#e03131', 'font-weight': 700 });
+  const palette = ['#3b5bdb', '#2f9e44', '#f08c00', '#ae3ec9'];
+  const draw = () => {
+    const grp = $('#brGroup').value;
+    const met = $('#brMetric').value;
+    const dir = $('#brDir').value;
+    const doSort = $('#brSort').checked;
+    const doLab = $('#brLab').checked;
 
-    $('#cTable').innerHTML = table(null, {
-      cls: 'spss-out',
-      caption: `R² = ${fmt(r.r2, 3)}　|　Adj. R² = ${fmt(r.adjR2, 3)}　|　F = ${fmt(r.F, 3)}`,
-      head: ['项', 'coef (B)', 't', 'P>|t|'],
+    const cats = grp === 'region' ? REGIONS : VARIETIES;
+    let items = cats.map(c => ({
+      name: c,
+      val: Math.round(St.sum(APPLE_SALES.filter(r => r[grp] === c).map(r => r[met]))),
+    }));
+    if (doSort) items.sort((a, b) => (dir === 'h' ? a.val - b.val : b.val - a.val));
+
+    const maxV = Math.max(...items.map(d => d.val)) * 1.16;
+    const W = 440, H = 225;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+    if (dir === 'v') {
+      const pad = { l: 54, r: 18, t: 28, b: 34 };
+      const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+      svg += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#888"/>`;
+      svg += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#888"/>`;
+      const bw = Math.min(54, (iw / items.length) * 0.56);
+      items.forEach((d, i) => {
+        const cx = pad.l + (i + 0.5) * (iw / items.length);
+        const bh = (d.val / maxV) * ih;
+        const y = H - pad.b - bh;
+        svg += `<rect x="${cx - bw / 2}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${palette[i % palette.length]}" fill-opacity="0.88"/>`;
+        svg += `<text x="${cx}" y="${H - pad.b + 16}" text-anchor="middle" font-size="11.5" fill="#333">${d.name}</text>`;
+        if (doLab) svg += `<text x="${cx}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e222d">${d.val.toLocaleString()}</text>`;
+      });
+    } else {
+      const pad = { l: 82, r: 58, t: 28, b: 28 };
+      const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+      svg += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#888"/>`;
+      svg += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#888"/>`;
+      const bh = Math.min(32, (ih / items.length) * 0.62);
+      // 横向柱图让最大值画在最上方
+      items.slice().reverse().forEach((d, i) => {
+        const cy = pad.t + (i + 0.5) * (ih / items.length);
+        const bw = (d.val / maxV) * iw;
+        svg += `<rect x="${pad.l}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="4" fill="${palette[i % palette.length]}" fill-opacity="0.88"/>`;
+        svg += `<text x="${pad.l - 8}" y="${cy + 4}" text-anchor="end" font-size="11.5" fill="#333">${d.name}</text>`;
+        if (doLab) svg += `<text x="${pad.l + bw + 6}" y="${cy + 4}" font-size="11" font-weight="700" fill="#1e222d">${d.val.toLocaleString()}</text>`;
+      });
+    }
+    svg += `<text x="${W / 2}" y="17" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e222d">Total ${met} by ${grp}</text></svg>`;
+    $('#brStage').innerHTML = svg;
+
+    const sortStr = doSort ? (dir === 'h' ? '.sort_values()' : '.sort_values(ascending=False)') : '';
+    const fn = dir === 'h' ? 'plt.barh' : 'plt.bar';
+    const lines = [
+      `s = df.groupby("${grp}")["${met}"].sum()${sortStr}`,
+      `${fn}(s.index, s.values, color="#3b5bdb")`,
+    ];
+    if (doLab) {
+      lines.push(dir === 'h'
+        ? `for i, v in enumerate(s.values):\n    plt.text(v, i, f" {v:,.0f}", va="center")`
+        : `for i, v in enumerate(s.values):\n    plt.text(i, v, f"{v:,.0f}", ha="center", va="bottom")`);
+    }
+    $('#brCode').innerHTML = codeHTML(lines.join('\n'));
+    const top = items.reduce((a, b) => (b.val > a.val ? b : a));
+    $('#brMsg').innerHTML = `当前最高的是 <b>${top.name}</b>（${met} = <b>${top.val.toLocaleString()}</b>）。${dir === 'h' ? '横向 <code>plt.barh</code> 更适合放长标签（如 Honeycrisp）和做排行榜。' : '竖向 <code>plt.bar</code> 最常见，适合 3–6 个短标签对比。'}`;
+  };
+  ['#brGroup', '#brMetric', '#brDir', '#brSort', '#brLab'].forEach(s => $(s).addEventListener('change', draw));
+  draw();
+})();
+
+PyRunner($('#r3'), {
+  title: 'bar_groupby.py  ·  第 3 格',
+  group: 'L12',
+  code: `
+# 1. 各地区总销售额：横向柱状图 + 数值标注
+reg_rev = df.groupby("region")["revenue"].sum().sort_values()
+
+plt.figure(figsize=(6.8, 3.6))
+plt.barh(reg_rev.index, reg_rev.values, color="#2f9e44", alpha=0.85)
+for i, v in enumerate(reg_rev.values):
+    plt.text(v + 600, i, f"{v:,.0f}", va="center", fontsize=10)
+plt.xlim(0, reg_rev.max() * 1.18)
+plt.title("Total Revenue by Region")
+plt.xlabel("Revenue (CNY)")
+plt.ylabel("Region")
+
+# 2. 各品种总销售额：竖向柱状图
+var_rev = df.groupby("variety")["revenue"].sum().sort_values(ascending=False)
+plt.figure(figsize=(6.2, 3.6))
+plt.bar(var_rev.index, var_rev.values, color=["#3b5bdb", "#f08c00", "#ae3ec9"], width=0.55)
+for i, v in enumerate(var_rev.values):
+    plt.text(i, v + 800, f"{v:,.0f}", ha="center", fontsize=10)
+plt.ylim(0, var_rev.max() * 1.16)
+plt.title("Total Revenue by Apple Variety")
+plt.xlabel("Variety")
+plt.ylabel("Revenue (CNY)")
+`,
+});
+
+/* ================= §4 散点图 plt.scatter 交互探索 ================= */
+(() => {
+  const draw = () => {
+    const flt = $('#scFilter').value;
+    const alpha = +$('#scAlpha').value;
+    const sz = +$('#scSize').value;
+    $('#scAlphaVal').textContent = alpha.toFixed(2);
+    $('#scSizeVal').textContent = String(sz);
+
+    const sub = flt === 'all' ? APPLE_SALES : APPLE_SALES.filter(r => String(r.promo) === flt);
+    const rVal = St.corr(sub.map(d => d.price), sub.map(d => d.sales));
+    const m0 = St.mean(APPLE_SALES.filter(d => d.promo === 0).map(d => d.sales));
+    const m1 = St.mean(APPLE_SALES.filter(d => d.promo === 1).map(d => d.sales));
+
+    $('#scStats').innerHTML = table(null, {
+      head: ['指标', '数值'],
       rows: [
-        [`Intercept（基准：${refStr}）`, fmt(r.b[0], 3), fmt(r.t[0], 3), fmtP(r.p[0])],
-        ['x1（家庭总收入）', fmt(r.b[1], 3), fmt(r.t[1], 3), fmtP(r.p[1])],
-        [`C(edu)[T.${otherStr}]`, fmt(r.b[2], 3), fmt(r.t[2], 3), fmtP(r.p[2])],
+        ['当前样本数', `${sub.length} 条`],
+        ['单价–销量相关 r', fmt(rVal, 3)],
+        ['促销组均销量', `${fmt(m1, 1)} kg`],
+        ['未促销均销量', `${fmt(m0, 1)} kg`],
       ],
     });
-    $('#cMsg').innerHTML = refLow
-      ? `以<b>中低学历</b>为基准：同收入下，高学历家庭年储蓄平均比中低学历<b>少 ${fmt(Math.abs(r.b[2]), 1)} 元</b>（与教材表 6.24 的 −3701.558 完全一致）。`
-      : `切换以<b>高学历</b>为基准：哑变量系数只是<b>正负号翻转</b>（变成 +${fmt(r.b[2], 1)}），而 <code>x1</code> 的斜率（3825.765）、R²（0.879）和两条平行线<b>纹丝不动</b>！`;
-  };
-  $('#refSel').addEventListener('change', upd);
-  upd();
-})();
-PyRunner($('#r3'), {
-  title: 'categorical_C.py',
-  code: `
-import pandas as pd
-import statsmodels.formula.api as smf
 
-# 教材例 6.8：27 户家庭储蓄增加额（y）、家庭总收入（x1）、文化程度（edu）
-df_sav = pd.read_csv("savings.csv")
-m_sav = smf.ols("y ~ x1 + C(edu, Treatment(reference='中低学历'))", data=df_sav).fit()
-print(m_sav.summary().tables[1])
-print(f"R² = {m_sav.rsquared:.3f}, Adj. R² = {m_sav.rsquared_adj:.3f}, F = {m_sav.fvalue:.3f}")
-`,
-});
+    const W = 450, H = 250, pad = { l: 48, r: 20, t: 28, b: 36 };
+    const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    const xMin = 4.5, xMax = 12.2, yMin = 80, yMax = 620;
+    const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * iw;
+    const sy = y => pad.t + ih - ((y - yMin) / (yMax - yMin)) * ih;
+    const rad = Math.sqrt(sz / Math.PI) * 1.15;
 
-/* ================= §4 VIF 共线性体检（教材例 6.7 / 例 6.14） ================= */
-(() => {
-  const y = MATH.map(r => r[3]);
-  let mode = 'full';
-  const upd = () => {
-    const idxs = mode === 'full' ? [0, 1, 2] : [0, 1];
-    const labels = ['x1 研究成果', 'x2 工作时间', 'x3 资助额'];
-    const X = MATH.map(r => idxs.map(i => r[i]));
-    const r = St.ols(X, y);
-    const maxV = Math.max(15, ...r.vif);
-    $('#vifBars').innerHTML = idxs.map((idx, j) => {
-      const v = r.vif[j], bad = v >= 10;
-      const pct = Math.min(100, (v / maxV) * 100);
-      return `<div class="vif-bar">
-        <span class="vif-name">${labels[idx]}</span>
-        <div class="vif-track"><div class="vif-fill" style="width:${pct.toFixed(1)}%;background:${bad ? 'var(--false)' : 'var(--true)'}"></div></div>
-        <span class="vif-val" style="color:${bad ? 'var(--false)' : 'var(--true)'}">${fmt(v, 2)} ${bad ? '🔴' : '🟢'}</span>
-      </div>`;
-    }).join('') + `<div class="muted" style="font-size:12px;margin-top:8px">警戒线：VIF &gt; 10（严重共线性）</div>`;
-
-    $('#vifCoef').innerHTML = table(null, {
-      cls: 'spss-out',
-      caption: '回归系数与 p 值变化',
-      head: ['变量', 'coef', 'std err', 'P>|t|', 'VIF'],
-      rows: idxs.map((idx, j) => [
-        labels[idx], fmt(r.b[j + 1], 3), fmt(r.se[j + 1], 3),
-        `<span class="${r.p[j + 1] < 0.05 ? 'hl-ok' : 'hl-bad'}">${fmtP(r.p[j + 1])}</span>`,
-        fmt(r.vif[j], 2),
-      ]),
-    });
-    const m = $('#vifMsg');
-    if (mode === 'full') {
-      m.className = 'msg warn';
-      m.innerHTML = `🔴 <b>严重共线性警报：</b>x1 和 x3 的 VIF 高达 <b>${fmt(r.vif[0], 1)} / ${fmt(r.vif[2], 1)}</b>！结果把 x1 的标准误撑大到了 ${fmt(r.se[1], 2)}，让本来很重要的研究成果看起来 <code>p = ${fmtP(r.p[1])}</code>（假装不显著）。`;
-    } else {
-      m.className = 'msg ok';
-      m.innerHTML = `🟢 <b>剔除 x3 后恢复健康：</b>x1 和 x2 的 VIF 全部降到 <b>${fmt(r.vif[0], 2)}</b>（远小于 10），x1 的标准误大幅缩小，<code>p = ${fmtP(r.p[1])}</code> 立刻恢复显著！`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+    for (let y = 100; y <= 600; y += 100) {
+      svg += `<line x1="${pad.l}" y1="${sy(y)}" x2="${W - pad.r}" y2="${sy(y)}" stroke="#eceae2" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${pad.l - 6}" y="${sy(y) + 4}" text-anchor="end" font-size="10.5" fill="#666">${y}</text>`;
     }
-    $('#vifFull').classList.toggle('sel', mode === 'full');
-    $('#vifDrop').classList.toggle('sel', mode === 'drop');
+    for (let x = 5; x <= 12; x += 1) {
+      svg += `<text x="${sx(x)}" y="${H - pad.b + 15}" text-anchor="middle" font-size="10.5" fill="#666">${x}</text>`;
+    }
+    svg += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#888"/>`;
+    svg += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#888"/>`;
+    sub.forEach((d, idx) => {
+      const col = d.promo === 1 ? '#e03131' : '#3b5bdb';
+      svg += `<circle class="sc-dot" data-i="${idx}" cx="${sx(d.price).toFixed(1)}" cy="${sy(d.sales).toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="${alpha}" stroke="#fff" stroke-width="0.9"/>`;
+    });
+    // 图例
+    svg += `<circle cx="${W - 135}" cy="20" r="4.5" fill="#e03131"/><text x="${W - 126}" y="24" font-size="11" fill="#333">Promo = 1</text>`;
+    svg += `<circle cx="${W - 65}" cy="20" r="4.5" fill="#3b5bdb"/><text x="${W - 56}" y="24" font-size="11" fill="#333">Promo = 0</text>`;
+    svg += `<text x="${pad.l + 4}" y="20" font-size="12" font-weight="700" fill="#1e222d">Price vs Sales</text>`;
+    svg += `<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#555">Price (CNY / kg)</text>`;
+    svg += '</svg>';
+    const st = $('#scStage');
+    st.innerHTML = svg;
+    $$('.sc-dot', st).forEach(el => {
+      el.addEventListener('click', () => {
+        const d = sub[+el.dataset.i];
+        $('#scMsg').innerHTML = `<b>选中样本：</b>第 <b>${d.month}</b> 月 · <b>${d.region}</b> · <b>${d.variety}</b><br>` +
+          `单价 <code>${d.price}</code> 元 · <b>${d.promo ? '促销 (1)' : '未促销 (0)'}</b> · 销量 <b>${d.sales}</b> kg（销售额 ${d.revenue}）`;
+      });
+    });
   };
-  $('#vifFull').addEventListener('click', () => { mode = 'full'; upd(); });
-  $('#vifDrop').addEventListener('click', () => { mode = 'drop'; upd(); });
+  ['#scFilter', '#scAlpha', '#scSize'].forEach(s => $(s).addEventListener('input', draw));
+  draw();
+})();
+
+PyRunner($('#r4'), {
+  title: 'scatter_promo.py  ·  第 4 格',
+  group: 'L12',
+  code: `
+# 按是否促销分成两组，用不同颜色画在同一张散点图里
+no_promo = df[df["promo"] == 0]
+is_promo = df[df["promo"] == 1]
+
+plt.figure(figsize=(7, 4.2))
+plt.scatter(no_promo["price"], no_promo["sales"],
+            color="#3b5bdb", alpha=0.75, s=60, label="No Promo (0)")
+plt.scatter(is_promo["price"], is_promo["sales"],
+            color="#e03131", alpha=0.75, s=60, label="Promo (1)")
+
+plt.title("Apple Price vs Sales (Colored by Promotion)")
+plt.xlabel("Price (CNY / kg)")
+plt.ylabel("Sales (kg)")
+plt.grid(True, linestyle="--", alpha=0.35)
+plt.legend()
+`,
+});
+
+/* ================= §5 箱线图 plt.boxplot 解剖图 + 真实分组对比 ================= */
+(() => {
+  const parts = {
+    outlier: '<b>异常值 / 离群点（Outlier）：</b>超出上下须范围（超过 Q3 + 1.5×IQR 或低于 Q1 − 1.5×IQR）的极端点，在图上用单独的圆圈标出。比如双十一东区爆单点！',
+    upper: '<b>上须（Upper Whisker）：</b>非异常值里的最大值（最高不超过 Q3 + 1.5×IQR）。须越长，说明高分段拉得越开。',
+    box: '<b>箱体（Q1 到 Q3）：</b>下边是 25% 分位数（Q1），上边是 75% 分位数（Q3），箱体高度叫 <b>四分位距 IQR = Q3 − Q1</b>，装下了中间 50% 的数据。箱子越扁，数据越集中稳定。',
+    median: '<b>中位数线（Median / Q2）：</b>把数据一分为二的“正中间水平”，不怕极端大值或小值干扰。',
+    lower: '<b>下须（Lower Whisker）：</b>非异常值里的最小值（最低不低于 Q1 − 1.5×IQR）。',
+  };
+  const ana = $('#bpAnatomy');
+  ana.innerHTML = `<svg viewBox="0 0 260 210" width="100%">
+    <text x="130" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#1e222d">箱线图各部位（点击查看）</text>
+    <g class="bp-part" data-p="outlier">
+      <circle cx="95" cy="36" r="5.5" fill="#fff5f5" stroke="#e03131" stroke-width="2.2"/>
+      <text x="115" y="40" font-size="11.5" fill="#e03131" font-weight="700">← 异常值 (Outlier)</text>
+    </g>
+    <g class="bp-part" data-p="upper">
+      <line x1="78" y1="62" x2="112" y2="62" stroke="#3b5bdb" stroke-width="2.4"/>
+      <line x1="95" y1="62" x2="95" y2="90" stroke="#3b5bdb" stroke-width="2" stroke-dasharray="4,3"/>
+      <text x="122" y="66" font-size="11.5" fill="#333">← 上须 (Max 非异常)</text>
+    </g>
+    <g class="bp-part" data-p="box">
+      <rect x="65" y="90" width="60" height="62" rx="3" fill="#dbe4ff" stroke="#3b5bdb" stroke-width="2.2"/>
+      <text x="134" y="102" font-size="11" fill="#3b5bdb" font-weight="700">Q3 (75%)</text>
+      <text x="134" y="150" font-size="11" fill="#3b5bdb" font-weight="700">Q1 (25%)</text>
+    </g>
+    <g class="bp-part" data-p="median">
+      <line x1="65" y1="120" x2="125" y2="120" stroke="#e03131" stroke-width="3.2"/>
+      <text x="134" y="124" font-size="11.5" fill="#e03131" font-weight="700">← 中位数 (Median)</text>
+    </g>
+    <g class="bp-part" data-p="lower">
+      <line x1="95" y1="152" x2="95" y2="184" stroke="#3b5bdb" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="78" y1="184" x2="112" y2="184" stroke="#3b5bdb" stroke-width="2.4"/>
+      <text x="122" y="188" font-size="11.5" fill="#333">← 下须 (Min 非异常)</text>
+    </g>
+  </svg>`;
+  $$('.bp-part', ana).forEach(g => {
+    g.addEventListener('click', () => {
+      $$('.bp-part', ana).forEach(x => x.classList.remove('sel'));
+      g.classList.add('sel');
+      $('#bpPartMsg').innerHTML = parts[g.dataset.p];
+    });
+  });
+
+  const drawBox = () => {
+    const dim = $('#bpDim').value;
+    const cats = dim === 'region' ? REGIONS : VARIETIES;
+    const stats = cats.map(c => ({ name: c, ...St.boxStats(APPLE_SALES.filter(r => r[dim] === c).map(r => r.sales)) }));
+    const W = 430, H = 220, pad = { l: 46, r: 16, t: 26, b: 32 };
+    const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    const yMin = 80, yMax = 620;
+    const sy = v => pad.t + ih - ((v - yMin) / (yMax - yMin)) * ih;
+    const cols = ['#3b5bdb', '#2f9e44', '#f08c00', '#ae3ec9'];
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+    for (let y = 100; y <= 600; y += 100) {
+      svg += `<line x1="${pad.l}" y1="${sy(y)}" x2="${W - pad.r}" y2="${sy(y)}" stroke="#eceae2" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${pad.l - 6}" y="${sy(y) + 4}" text-anchor="end" font-size="10.5" fill="#666">${y}</text>`;
+    }
+    svg += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#888"/>`;
+    svg += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#888"/>`;
+    stats.forEach((s, i) => {
+      const cx = pad.l + (i + 0.5) * (iw / stats.length);
+      const col = cols[i % cols.length];
+      svg += `<line x1="${cx}" y1="${sy(s.hi)}" x2="${cx}" y2="${sy(s.lo)}" stroke="${col}" stroke-width="1.8"/>`;
+      svg += `<line x1="${cx - 12}" y1="${sy(s.hi)}" x2="${cx + 12}" y2="${sy(s.hi)}" stroke="${col}" stroke-width="2"/>`;
+      svg += `<line x1="${cx - 12}" y1="${sy(s.lo)}" x2="${cx + 12}" y2="${sy(s.lo)}" stroke="${col}" stroke-width="2"/>`;
+      svg += `<rect x="${cx - 20}" y="${sy(s.q3)}" width="40" height="${Math.max(2, sy(s.q1) - sy(s.q3))}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2"/>`;
+      svg += `<line x1="${cx - 20}" y1="${sy(s.median)}" x2="${cx + 20}" y2="${sy(s.median)}" stroke="#e03131" stroke-width="2.6"/>`;
+      [...s.outliers, ...s.extremes].forEach(ov => {
+        svg += `<circle cx="${cx}" cy="${sy(ov)}" r="4.2" fill="#fff5f5" stroke="#e03131" stroke-width="2"/>`;
+      });
+      svg += `<text x="${cx}" y="${H - pad.b + 16}" text-anchor="middle" font-size="11.5" fill="#333">${s.name}</text>`;
+    });
+    svg += `<text x="${W / 2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#1e222d">Sales Distribution by ${dim}</text></svg>`;
+    $('#bpStage').innerHTML = svg;
+    const outCnt = stats.reduce((s, d) => s + d.outliers.length + d.extremes.length, 0);
+    const bestMed = stats.reduce((a, b) => (b.median > a.median ? b : a));
+    $('#bpStatMsg').className = 'msg ok';
+    $('#bpStatMsg').innerHTML = `按 <b>${dim}</b> 对比：中位数最高的是 <b>${bestMed.name}</b>（中位数 ${fmt(bestMed.median, 1)} kg）；共检测到 <b>${outCnt}</b> 个高销量异常值（红圈）。`;
+  };
+  $('#bpDim').addEventListener('change', drawBox);
+  drawBox();
+})();
+
+PyRunner($('#r5'), {
+  title: 'boxplot_region.py  ·  第 5 格',
+  group: 'L12',
+  code: `
+# 按地区拆成 4 组销量，画出箱线图对比分布与异常值
+regions = ["East", "North", "South", "West"]
+groups = [df[df["region"] == r]["sales"] for r in regions]
+
+fig, ax = plt.subplots(figsize=(6.8, 4))
+ax.boxplot(groups, patch_artist=True,
+           boxprops=dict(facecolor="#dbe4ff", color="#3b5bdb"),
+           medianprops=dict(color="#e03131", linewidth=2))
+ax.set_xticklabels(regions)
+ax.set_title("Apple Sales Distribution by Region")
+ax.set_xlabel("Region")
+ax.set_ylabel("Sales (kg)")
+ax.grid(True, axis="y", linestyle="--", alpha=0.4)
+`,
+});
+
+/* ================= §6 多子图、本地中文配置与 savefig ================= */
+(() => {
+  const upd = () => {
+    const lay = $('#subLayout').value;
+    const os = $('#osPick').value;
+    const is12 = lay === '12';
+    $('#subPreview').innerHTML = `
+      <div class="sub-grid" style="grid-template-columns:${is12 ? '1fr 1fr' : '1fr'}">
+        <div class="sub-cell"><div class="sub-tag">axes[0]</div><div class="muted" style="font-size:13px">图 1：月度销量折线图</div></div>
+        <div class="sub-cell"><div class="sub-tag">axes[1]</div><div class="muted" style="font-size:13px">图 2：地区销售额柱状图</div></div>
+      </div>
+      <div class="msg info" style="margin-top:8px"><code>fig, axes = plt.subplots(${is12 ? '1, 2, figsize=(10, 4)' : '2, 1, figsize=(6.5, 7)'})</code><br>
+      用 <code>axes[0]</code> 和 <code>axes[1]</code> 分别往两个格子里画图，互不干扰。</div>`;
+    const fontLine = os === 'win'
+      ? `plt.rcParams["font.sans-serif"] = ["SimHei", "Microsoft YaHei"]  # Windows 中文字体`
+      : `plt.rcParams["font.sans-serif"] = ["PingFang SC", "Arial Unicode MS"]  # macOS 中文字体`;
+    const code = [
+      `import matplotlib.pyplot as plt`,
+      ``,
+      `# 1. 本地电脑防中文乱码（两行固定套路）`,
+      fontLine,
+      `plt.rcParams["axes.unicode_minus"] = False  # 解决负号 '-' 显示为方块`,
+      ``,
+      `# 2. 创建 ${is12 ? '1 行 2 列' : '2 行 1 列'}子图`,
+      `fig, axes = plt.subplots(${is12 ? '1, 2, figsize=(10, 4)' : '2, 1, figsize=(6.5, 7)'})`,
+      `axes[0].plot(monthly.index, monthly.values, marker="o")`,
+      `axes[1].bar(reg_rev.index, reg_rev.values)`,
+      `plt.tight_layout()`,
+      ``,
+      `# 3. 先高清存图，再弹窗显示！`,
+      `plt.savefig("apple_report.png", dpi=150, bbox_inches="tight")`,
+      `plt.show()`,
+    ].join('\n');
+    $('#osCode').innerHTML = codeHTML(code);
+  };
+  $('#subLayout').addEventListener('change', upd);
+  $('#osPick').addEventListener('change', upd);
   upd();
 })();
-PyRunner($('#r4'), {
-  title: 'vif_check.py',
-  code: `
-import pandas as pd
-import statsmodels.formula.api as smf
-from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-df = pd.read_csv("mathematicians.csv")
-
-# 1. 全模型：直接用 m_full.model.exog（已经自带第 0 列 Intercept！）
-m_full = smf.ols("y ~ x1 + x2 + x3", data=df).fit()
-X = m_full.model.exog
-names = m_full.model.exog_names
-
-print("=== 全模型 VIF（注意 x1 和 x3 爆表！） ===")
-for i in range(1, X.shape[1]):       # 跳过第 0 列 Intercept
-    print(f"  {names[i]:>4}: VIF = {variance_inflation_factor(X, i):.2f}")
-
-# 2. 剔除高度共线的 x3 后再查一次 VIF
-m_ok = smf.ols("y ~ x1 + x2", data=df).fit()
-X2 = m_ok.model.exog
-print("\\n=== 剔除 x3 后的 VIF ===")
-for i in range(1, X2.shape[1]):
-    print(f"  {m_ok.model.exog_names[i]:>4}: VIF = {variance_inflation_factor(X2, i):.2f}")
-`,
-});
-
-/* ================= §5 smf.logit 与 Exp(B)（教材例 13.3） ================= */
-(() => {
-  const X = BUS.map(r => [r[0], r[2]]), y = BUS.map(r => r[3]);
-  const res = St.logistic(X, y);
-  const rows = [
-    ['Intercept（常数项）', 0, '截距项，一般不单独解释，用于把 S 形曲线定位到正确位置。'],
-    ['age（年龄 x₁）', 1, `<b>B = ${fmt(res.b[1], 3)} &gt; 0，p = ${fmtP(res.p[1])}（显著）</b>。<code>Exp(B) = ${fmt(res.expB[1], 3)} &gt; 1</code>：年龄每增加 1 岁，乘公交的优势变为原来的 ${fmt(res.expB[1], 3)} 倍。`],
-    ['male（男性 x₃）', 2, `<b>B = ${fmt(res.b[2], 3)} &lt; 0，p = ${fmtP(res.p[2])}（显著）</b>。<code>Exp(B) = ${fmt(res.expB[2], 3)} &lt; 1</code>：同龄男性乘公交的优势只有女性的 ${(res.expB[2] * 100).toFixed(1)}%（男性更倾向骑车）。`],
-  ];
-  const tb = $('#logitTable');
-  tb.innerHTML = `<table class="spss-out"><caption>教材例 13.3（表 13.12）：bus ~ age + male（分类正确率 ${(res.accuracy * 100).toFixed(1)}%）</caption>
-    <thead><tr><th class="l">变量</th><th>coef (B)</th><th>std err</th><th>Wald (z²)</th><th>P&gt;|z|</th><th>Exp(B)</th></tr></thead><tbody>` +
-    rows.map(([nm, i, ex]) => `<tr>
-      <td class="l">${nm}</td>
-      <td data-exp="${esc(ex)}">${fmt(res.b[i], 3)}</td>
-      <td>${fmt(res.se[i], 3)}</td>
-      <td data-exp="SPSS 报告 <b>Wald = z² = ${fmt(res.wald[i], 3)}</b>；statsmodels 报告 <code>z = ${fmt(res.b[i] / res.se[i], 3)}</code>，两者给出的 p 值完全一致！">${fmt(res.wald[i], 3)}</td>
-      <td data-exp="${esc(ex)}">${fmtP(res.p[i])}</td>
-      <td class="${i > 0 ? 'key' : ''}" data-exp="${esc(ex)}">${fmt(res.expB[i], 3)}</td>
-    </tr>`).join('') + '</tbody></table>';
-  bindExplain(tb, $('#logitCellMsg'));
-
-  const P = Plot($('#logitPlot'), { w: 400, h: 220, x: [16, 62], y: [-0.06, 1.08], xlabel: '年龄 age', ylabel: 'P(乘公交 = 1)', m: { l: 48, b: 38 } });
-  const drawPred = () => {
-    const age = +$('#ageSl').value, male = +$('#sexSel').value;
-    $('#ageVal').textContent = age;
-    P.clear();
-    P.seg(16, 0.5, 62, 0.5, { stroke: 'var(--muted)', 'stroke-dasharray': '5 4' });
-    // Two S-curves: female (0) and male (1)
-    const curve = m => [...Array(45).keys()].map(k => { const a = 17 + k; return [a, res.predict([a, m])]; });
-    P.line(curve(0), { stroke: '#ae3ec9', 'stroke-width': male === 0 ? 3 : 1.5, 'stroke-opacity': male === 0 ? 1 : 0.35 });
-    P.line(curve(1), { stroke: '#3b5bdb', 'stroke-width': male === 1 ? 3 : 1.5, 'stroke-opacity': male === 1 ? 1 : 0.35 });
-    BUS.forEach(([a, , m, bv]) => {
-      if (m === male) P.dot(a, bv, { r: 3.5, fill: male === 0 ? '#ae3ec9' : '#3b5bdb', 'fill-opacity': 0.55 });
-    });
-    const prob = res.predict([age, male]);
-    P.seg(age, 0, age, prob, { stroke: 'var(--gold)', 'stroke-dasharray': '3 3' });
-    P.dot(age, prob, { r: 6.5, fill: 'var(--gold)', stroke: 'var(--ink)', 'stroke-width': 2 });
-    const cls = prob >= 0.5 ? '乘公交（y = 1）' : '骑自行车（y = 0）';
-    $('#predMsg').className = 'msg ' + (prob >= 0.5 ? 'ok' : 'info');
-    $('#predMsg').innerHTML = `${age} 岁${male === 0 ? '女' : '男'}性：预测乘公交概率 <b>p̂ = ${(prob * 100).toFixed(1)}%</b> → 归类为 <b>${cls}</b>。`;
-  };
-  $('#ageSl').addEventListener('input', drawPred);
-  $('#sexSel').addEventListener('change', drawPred);
-  drawPred();
-})();
-PyRunner($('#r5'), {
-  title: 'logit_commute.py',
-  code: `
-import numpy as np
-import pandas as pd
-import statsmodels.formula.api as smf
-
-# 教材例 13.3：28 名工薪族通勤方式（bus=1 乘公交，0 骑自行车）
-df_bus = pd.read_csv("commute.csv")
-logit_m = smf.logit("bus ~ age + male", data=df_bus).fit(disp=False)
-print(logit_m.summary())
-
-# 计算 SPSS 里的 Exp(B)（优势比 OR）
-report = pd.DataFrame({
-    "B": logit_m.params,
-    "p值": logit_m.pvalues,
-    "Exp(B)": np.exp(logit_m.params),
-}).round(3)
-print("\\n=== 对照教材表 13.12 ===")
-print(report)
-
-# 分类正确率（阈值 0.5，对照教材表 13.13 的 75.0%）
-pred = (logit_m.predict(df_bus) >= 0.5).astype(int)
-print("\\n总体分类正确率：", f"{(pred == df_bus['bus']).mean():.1%}")
-
-# 教材第 280 页预测：45 岁女性（age=45, male=0）乘公交的概率
-p45 = logit_m.predict(pd.DataFrame({"age": [45], "male": [0]})).iloc[0]
-print(f"45 岁女性乘公交的预测概率：{p45:.3f}")
-`,
-});
-
-/* ================= §6 速查模板 ================= */
 PyRunner($('#r6'), {
-  title: 'report_template.py',
+  title: 'subplots_savefig.py  ·  第 6 格',
+  group: 'L12',
   code: `
-import pandas as pd
-import statsmodels.formula.api as smf
+import os
 
-# 可收藏复用的“课程报告一键摘要”函数
-def reg_report(formula, data):
-    m = smf.ols(formula, data=data).fit()
-    tbl = pd.DataFrame({
-        "B (coef)": m.params,
-        "Std.Err": m.bse,
-        "t": m.tvalues,
-        "Sig.(p)": m.pvalues,
-    }).round(3)
-    print(f"公式: {formula} | n={int(m.nobs)} | R²={m.rsquared:.3f} | 调整R²={m.rsquared_adj:.3f} | F={m.fvalue:.2f} (p={m.f_pvalue:.4f})")
-    return tbl
+monthly = df.groupby("month")["sales"].sum()
+reg_rev = df.groupby("region")["revenue"].sum().sort_values(ascending=False)
 
-df_m = pd.read_csv("mathematicians.csv")
-reg_report("y ~ x1 + x2", df_m)
+# 一图两子图：1 行 2 列
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+
+axes[0].plot(monthly.index, monthly.values, marker="o", color="#3b5bdb")
+axes[0].set_title("Monthly Sales Trend")
+axes[0].set_xlabel("Month")
+axes[0].set_ylabel("Sales (kg)")
+axes[0].set_xticks(range(1, 13))
+axes[0].grid(True, linestyle="--", alpha=0.4)
+
+axes[1].bar(reg_rev.index, reg_rev.values, color="#2f9e44", alpha=0.85)
+axes[1].set_title("Total Revenue by Region")
+axes[1].set_xlabel("Region")
+axes[1].set_ylabel("Revenue (CNY)")
+
+fig.suptitle("Apple Annual Sales Overview", fontsize=13, fontweight="bold")
+plt.tight_layout()
+
+# 高清存图：dpi=150, bbox_inches="tight" 防止裁切标题
+plt.savefig("apple_overview.png", dpi=150, bbox_inches="tight")
+print("存图成功！文件大小：", os.path.getsize("apple_overview.png"), "字节")
 `,
 });
 
-/* ================= exercises ================= */
-Quiz.mcqList($('#e1Box'), [
-  { q: '在 <code>smf.ols(...).fit().summary()</code> 里，哪一列对应 SPSS 系数表的 <b>Sig.</b>（单个变量是否显著）？', options: ['<code>coef</code>', '<code>std err</code>', '<code>P&gt;|t|</code>', '<code>Prob (F-statistic)</code>'], answer: 2, explain: 'P>|t| 是单个自变量系数的 p 值；Prob (F-statistic) 对应 ANOVA 表的整体 Sig.。' },
-  { q: '跑完 <code>res = smf.logit(...).fit()</code> 后，怎么算出 SPSS 报告里的 <b>Exp(B)</b>（优势比）？', options: ['<code>res.exp_b</code>', '<code>np.exp(res.params)</code>', '<code>np.log(res.params)</code>', '<code>res.params ** 2</code>'], answer: 1, explain: 'Exp(B) 就是 e 的 B 次方，用 np.exp(res.params) 一步算齐。' },
-  { q: '计算 VIF 发现某个自变量的 VIF = 38.5，这说明什么？', options: ['模型拟合极好', '存在严重多重共线性（远超警戒线 10）', '样本存在自相关', '因变量不是 0/1'], answer: 1, explain: 'VIF > 10 表示该自变量与其他自变量高度线性相关。' },
-  { q: '在 <code>smf.ols("y ~ x1 + C(region)", data=df)</code> 中，<code>C(region)</code> 的作用是？', options: ['把 region 居中标准化', '自动把 region 当作分类变量做哑变量编码（保留 k−1 列）', '删掉 region 列的缺失值', '计算 region 的相关系数'], answer: 1, explain: 'C() 告诉 statsmodels 这是分类变量，自动完成哑变量编码并留出基准组。' },
-], 'L12E1');
+/* ================= 练习题 L12E1 – L12E5 ================= */
+Quiz.sort($('#e1Box'), {
+  zones: [
+    { id: 'line', label: '折线图 plt.plot', cls: 'a' },
+    { id: 'bar', label: '柱状图 plt.bar', cls: 'b' },
+    { id: 'scatter', label: '散点图 plt.scatter', cls: 'c' },
+    { id: 'box', label: '箱线图 plt.boxplot', cls: 'd' },
+  ],
+  items: [
+    { text: '看 1–12 月苹果总销量的淡旺季走势', zone: 'line' },
+    { text: '追踪过去 10 年某城市房价的年度变化', zone: 'line' },
+    { text: '对比 4 个地区全年总销售额谁排第一', zone: 'bar' },
+    { text: '比较 Fuji / Gala / Honeycrisp 三个品种的总销量', zone: 'bar' },
+    { text: '探索苹果单价与销量之间是否存在负相关', zone: 'scatter' },
+    { text: '观察每周学习时长与期末成绩的相关关系', zone: 'scatter' },
+    { text: '检查 4 个地区销量的中位数、波动跨度与极端爆单点', zone: 'box' },
+    { text: '排查某列消费数据里有没有离群异常值', zone: 'box' },
+  ],
+  prog: 'L12E1',
+});
 
 Quiz.tf($('#e2Box'), [
-  { s: '写 <code>smf.ols("y ~ x1 + x2", data=df)</code> 时，必须自己手动在公式里写 <code>+ 1</code>，否则没有截距项。', a: false, why: 'smf.ols 默认自动包含截距项（Intercept），不需要手动加 + 1。' },
-  { s: '多元线性回归比较不同自变量数量的模型时，应优先看 <b>Adj. R-squared（调整 R²）</b> 而不是普通 R²。', a: true, why: '普通 R² 只要多塞变量就一定增大；调整 R² 会对多余变量施加惩罚。' },
-  { s: '<code>Durbin-Watson</code> 统计量越接近 2，越说明残差没有自相关。', a: true, why: 'DW 取值在 0 到 4 之间，接近 2 表示无自相关。' },
-  { s: '用 <code>variance_inflation_factor(X, i)</code> 计算 VIF 时，矩阵 <code>X</code> 可以不包含截距列，结果完全一样。', a: false, why: '不含截距列算出的 VIF 是错的！最稳妥的方法是直接用 model.model.exog（自带第 0 列 Intercept）。' },
-  { s: '在 Logistic 回归里，如果某变量的 <code>Exp(B) = 0.25</code> 且显著，说明它对事件发生起<b>负向抑制</b>作用。', a: true, why: 'Exp(B) < 1 对应 B < 0，表示优势缩小为原来的 0.25 倍。' },
+  { s: '在本地电脑配置中文字体后，加上 <code>plt.rcParams["axes.unicode_minus"] = False</code> 是为了防止坐标轴上的负号显示成方块。', a: true, why: '完全正确！中文字体常缺少标准 Unicode 负号字符，设为 False 后会改用普通连字符显示负号。' },
+  { s: '在本地 Python 脚本里，应该先写 <code>plt.show()</code>，看完图满意后再写 <code>plt.savefig("out.png")</code>。', a: false, why: '顺序反了！plt.show() 展示完毕会清空当前画布，写在后面的 savefig() 会存出一张全白空图。务必先 savefig 再 show。' },
+  { s: '存图时加上 <code>bbox_inches="tight"</code> 可以自动裁紧边距，防止长标题或坐标轴文字被裁掉。', a: true, why: '对！配合 dpi=150（或 300）是课程报告存图的黄金组合。' },
+  { s: '只要调用了 <code>plt.legend()</code>，就算 <code>plt.plot()</code> 里没写 <code>label=...</code>，matplotlib 也会自动帮我生成图例名称。', a: false, why: '不会自动生成。必须在 plot / bar / scatter 里写上 label="名称"，plt.legend() 才知道图例里该写什么。' },
+  { s: '想把 2 张关联图并排放在一张画布里，可以用 <code>fig, axes = plt.subplots(1, 2)</code>，再用 <code>axes[0]</code> 和 <code>axes[1]</code> 分别绘图。', a: true, why: '正确！1 表示 1 行，2 表示 2 列。' },
 ], 'L12E2');
 
 PyRunner($('#e3Run'), {
-  title: 'ex3_savings_ols.py',
+  title: 'ex3_monthly_line.py',
   code: `
 import pandas as pd
-import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
 
-df = pd.read_csv("savings.csv")
-# 拟合 y ~ x1 + C(edu, Treatment(reference='中低学历'))
-model = ...
+df = pd.read_csv("apple_sales.csv")
+# 1. 按 month 分组计算每月总销量 -> monthly
+monthly = ...
 
-# 提取调整 R² 到 adj_r2，提取 x1 的回归系数到 b_income
-adj_r2 = ...
-b_income = ...
-
-print(f"调整 R² = {adj_r2:.3f}, 收入系数 = {b_income:.3f}")
+# 2. 用 fig, ax = plt.subplots(figsize=(7, 4)) 画带圆点标记的折线图
+fig, ax = plt.subplots(figsize=(7, 4))
+# 在下面补充 ax.plot(...) 以及标题、x/y 轴标签（英文）
 `,
   solution: `
 import pandas as pd
-import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
 
-df = pd.read_csv("savings.csv")
-model = smf.ols("y ~ x1 + C(edu, Treatment(reference='中低学历'))", data=df).fit()
-adj_r2 = model.rsquared_adj
-b_income = model.params["x1"]
-print(f"调整 R² = {adj_r2:.3f}, 收入系数 = {b_income:.3f}")
+df = pd.read_csv("apple_sales.csv")
+monthly = df.groupby("month")["sales"].sum()
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(monthly.index, monthly.values, marker="o", color="#3b5bdb", linewidth=2)
+ax.set_title("Monthly Apple Sales Trend")
+ax.set_xlabel("Month")
+ax.set_ylabel("Total Sales (kg)")
+ax.set_xticks(range(1, 13))
+ax.grid(True, linestyle="--", alpha=0.4)
 `,
   pytest: `
-assert abs(adj_r2 - 0.86919) < 0.002, f"adj_r2 不对：你算出 {adj_r2}，教材表 6.22 为 0.869"
-assert abs(b_income - 3825.765) < 0.5, f"b_income 不对：你算出 {b_income}，教材表 6.24 为 3825.765"
-_edu_keys = [k for k in model.params.index if "edu" in k]
-assert len(_edu_keys) == 1, "公式中缺少 C(edu, ...)"
-assert abs(model.params[_edu_keys[0]] - (-3701.558)) < 0.5, "基准组请设为 '中低学历'（对应高学历系数 -3701.558）"
+import pandas as pd
+from matplotlib.axes import Axes
+_exp = pd.read_csv("apple_sales.csv").groupby("month")["sales"].sum()
+assert isinstance(monthly, pd.Series) and len(monthly) == 12, "monthly 应该是包含 12 个月总销量的 Series"
+assert (monthly.sort_index().values == _exp.sort_index().values).all(), "monthly 的月度销量汇总数值不对"
+assert isinstance(ax, Axes), "请保留变量名 ax（由 fig, ax = plt.subplots(...) 创建）"
+assert len(ax.lines) >= 1, "ax 上还没有折线，请调用 ax.plot(...)"
+_y = list(ax.lines[0].get_ydata())
+assert len(_y) == 12 and all(abs(a - b) < 1e-6 for a, b in zip(_y, _exp.sort_index().values)), "折线图画出的 12 个月数值与 monthly 不一致"
+assert ax.get_title().strip() != "", "请用 ax.set_title(...) 设置图表标题"
+assert ax.get_xlabel().strip() != "" and ax.get_ylabel().strip() != "", "请用 ax.set_xlabel 和 ax.set_ylabel 设置坐标轴标签"
 `,
   prog: 'L12E3',
 });
 
 PyRunner($('#e4Run'), {
-  title: 'ex4_friday_reg_vif.py',
+  title: 'ex4_region_bar.py',
   code: `
 import pandas as pd
-import statsmodels.formula.api as smf
-from statsmodels.stats.outliers_influence import variance_inflation_factor
+import matplotlib.pyplot as plt
 
-# 1. 读入 campus_reg.csv 并用 dropna() 清理缺失行 -> df_clean
-df_clean = ...
+df = pd.read_csv("apple_sales.csv")
+# 1. 按 region 分组计算总销售额并降序排列 -> reg_rev
+reg_rev = ...
 
-# 2. 拟合线性回归：成绩 ~ 学习时长 + 月消费 + C(性别) -> model
-model = ...
-
-# 3. 计算除截距外各变量的 VIF，存入字典 vifs = {变量名: VIF值}
-X = model.model.exog
-names = model.model.exog_names
-vifs = ...
-
-print("调整 R² =", round(model.rsquared_adj, 3))
-print("各变量 VIF：", {k: round(v, 2) for k, v in vifs.items()})
+# 2. 用 fig, ax = plt.subplots(figsize=(6, 4)) 画柱状图并配齐标题与坐标轴标签
+fig, ax = plt.subplots(figsize=(6, 4))
 `,
   solution: `
 import pandas as pd
-import statsmodels.formula.api as smf
-from statsmodels.stats.outliers_influence import variance_inflation_factor
+import matplotlib.pyplot as plt
 
-df_clean = pd.read_csv("campus_reg.csv").dropna()
-model = smf.ols("成绩 ~ 学习时长 + 月消费 + C(性别)", data=df_clean).fit()
-X = model.model.exog
-names = model.model.exog_names
-vifs = {names[i]: variance_inflation_factor(X, i) for i in range(1, X.shape[1])}
+df = pd.read_csv("apple_sales.csv")
+reg_rev = df.groupby("region")["revenue"].sum().sort_values(ascending=False)
 
-print("调整 R² =", round(model.rsquared_adj, 3))
-print("各变量 VIF：", {k: round(v, 2) for k, v in vifs.items()})
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.bar(reg_rev.index, reg_rev.values, color="#2f9e44", alpha=0.85)
+ax.set_title("Total Revenue by Region")
+ax.set_xlabel("Region")
+ax.set_ylabel("Total Revenue (CNY)")
 `,
   pytest: `
 import pandas as pd
-import statsmodels.formula.api as smf
-from statsmodels.stats.outliers_influence import variance_inflation_factor
-_df = pd.read_csv("campus_reg.csv").dropna()
-_m = smf.ols("成绩 ~ 学习时长 + 月消费 + C(性别)", data=_df).fit()
-assert len(df_clean) == len(_df), f"df_clean 行数不对：应为 {len(_df)} 行（检查 dropna）"
-assert abs(model.rsquared_adj - _m.rsquared_adj) < 1e-6, "回归模型公式或数据不对"
-assert isinstance(vifs, dict) and len(vifs) == 3, f"vifs 应包含 3 个自变量（不含 Intercept），当前有 {len(vifs) if isinstance(vifs, dict) else type(vifs)}"
-for i in range(1, _m.model.exog.shape[1]):
-    nm = _m.model.exog_names[i]
-    exp_v = variance_inflation_factor(_m.model.exog, i)
-    assert nm in vifs, f"vifs 缺少键 {nm}"
-    assert abs(vifs[nm] - exp_v) < 1e-4, f"{nm} 的 VIF 不对：你算出 {vifs[nm]}，应为 {exp_v:.4f}"
+from matplotlib.axes import Axes
+_exp = pd.read_csv("apple_sales.csv").groupby("region")["revenue"].sum().sort_values(ascending=False)
+assert isinstance(reg_rev, pd.Series) and len(reg_rev) == 4, "reg_rev 应该是 4 个地区总销售额的 Series"
+assert list(reg_rev.index) == list(_exp.index), "reg_rev 请按总销售额从高到低排序（sort_values(ascending=False)）"
+assert all(abs(a - b) < 1e-4 for a, b in zip(reg_rev.values, _exp.values)), "reg_rev 的销售额汇总不对"
+assert isinstance(ax, Axes), "请保留变量名 ax"
+assert len(ax.patches) >= 4, "ax 上还没有柱子，请调用 ax.bar(...) 或 ax.barh(...)"
+_sizes = sorted(max(p.get_height(), p.get_width()) for p in ax.patches[:4])
+assert all(abs(a - b) < 1e-2 for a, b in zip(_sizes, sorted(_exp.values))), "柱子的高度/长度与各地区总销售额不匹配"
+assert ax.get_title().strip() != "", "请用 ax.set_title(...) 设置标题"
+assert ax.get_xlabel().strip() != "" and ax.get_ylabel().strip() != "", "请设置 x 轴和 y 轴标签"
 `,
   prog: 'L12E4',
 });
 
 PyRunner($('#e5Run'), {
-  title: 'ex5_logit_expb.py',
+  title: 'ex5_friday_charts.py  ·  Day 15 周五实操',
   code: `
-import numpy as np
 import pandas as pd
-import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
 
-df = pd.read_csv("commute.csv")
-# 1. 用 smf.logit 拟合 bus ~ age + male -> logit_m
-logit_m = ...
+# 1. 读入 apple_dirty.csv 并清洗：去重 -> 删 sales 缺失 -> 用中位数补 price -> 重算 revenue
+df = pd.read_csv("apple_dirty.csv").drop_duplicates()
+df_clean = ...
 
-# 2. 计算优势比 Exp(B) -> exp_b
-exp_b = ...
+# 2. 图 1：全年各月总销量折线图，保存为 chart1_trend.png
+fig1, ax1 = plt.subplots(figsize=(6.5, 3.6))
 
-# 3. 按 0.5 阈值计算分类正确率 -> acc
-acc = ...
+# 3. 图 2：各地区总销售额柱状图，保存为 chart2_region.png
+fig2, ax2 = plt.subplots(figsize=(6.2, 3.6))
 
-print("Exp(B)：")
-print(exp_b.round(3))
-print(f"分类正确率：{acc:.1%}")
+# 4. 图 3：单价 vs 销量散点图，保存为 chart3_scatter.png
+fig3, ax3 = plt.subplots(figsize=(6.2, 3.6))
 `,
   solution: `
-import numpy as np
 import pandas as pd
-import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
 
-df = pd.read_csv("commute.csv")
-logit_m = smf.logit("bus ~ age + male", data=df).fit(disp=False)
-exp_b = np.exp(logit_m.params)
-pred = (logit_m.predict(df) >= 0.5).astype(int)
-acc = (pred == df["bus"]).mean()
+# 1. 清洗 apple_dirty.csv
+df = pd.read_csv("apple_dirty.csv").drop_duplicates()
+df_clean = df.dropna(subset=["sales"]).copy()
+df_clean["price"] = df_clean["price"].fillna(df_clean["price"].median())
+df_clean["revenue"] = df_clean["price"] * df_clean["sales"]
+print("清洗后行数：", len(df_clean))
 
-print("Exp(B)：")
-print(exp_b.round(3))
-print(f"分类正确率：{acc:.1%}")
+# 2. 图 1：月度总销量折线图
+monthly = df_clean.groupby("month")["sales"].sum()
+fig1, ax1 = plt.subplots(figsize=(6.5, 3.6))
+ax1.plot(monthly.index, monthly.values, marker="o", color="#3b5bdb")
+ax1.set_title("Monthly Apple Sales Trend (Cleaned)")
+ax1.set_xlabel("Month")
+ax1.set_ylabel("Total Sales (kg)")
+ax1.set_xticks(range(1, 13))
+ax1.grid(True, linestyle="--", alpha=0.4)
+fig1.savefig("chart1_trend.png", dpi=150, bbox_inches="tight")
+
+# 3. 图 2：各地区总销售额柱状图
+reg_rev = df_clean.groupby("region")["revenue"].sum().sort_values(ascending=False)
+fig2, ax2 = plt.subplots(figsize=(6.2, 3.6))
+ax2.bar(reg_rev.index, reg_rev.values, color="#2f9e44", alpha=0.85)
+ax2.set_title("Total Revenue by Region (Cleaned)")
+ax2.set_xlabel("Region")
+ax2.set_ylabel("Revenue (CNY)")
+fig2.savefig("chart2_region.png", dpi=150, bbox_inches="tight")
+
+# 4. 图 3：单价 vs 销量散点图
+fig3, ax3 = plt.subplots(figsize=(6.2, 3.6))
+ax3.scatter(df_clean["price"], df_clean["sales"], color="#e03131", alpha=0.75, s=55)
+ax3.set_title("Price vs Sales (Cleaned)")
+ax3.set_xlabel("Price (CNY / kg)")
+ax3.set_ylabel("Sales (kg)")
+ax3.grid(True, linestyle="--", alpha=0.35)
+fig3.savefig("chart3_scatter.png", dpi=150, bbox_inches="tight")
 `,
   pytest: `
-import numpy as np
-assert abs(exp_b["age"] - 1.108) < 0.005, f"age 的 Exp(B) 不对：你算出 {exp_b['age']}，应约 1.108"
-assert abs(exp_b["male"] - 0.108) < 0.005, f"male 的 Exp(B) 不对：你算出 {exp_b['male']}，应约 0.108"
-assert abs(acc - 0.75) < 1e-4, f"分类正确率不对：你算出 {acc}，教材表 13.13 应为 0.75（75.0%）"
+import os
+import pandas as pd
+from matplotlib.axes import Axes
+
+_raw = pd.read_csv("apple_dirty.csv").drop_duplicates()
+_exp = _raw.dropna(subset=["sales"]).copy()
+_exp["price"] = _exp["price"].fillna(_exp["price"].median())
+_exp["revenue"] = _exp["price"] * _exp["sales"]
+
+assert isinstance(df_clean, pd.DataFrame), "df_clean 应为 DataFrame"
+assert len(df_clean) == len(_exp), f"df_clean 行数不对：你得到 {len(df_clean)}，应为 {len(_exp)}（检查去重和 dropna(subset=['sales'])）"
+assert df_clean[["price", "sales", "revenue"]].isna().sum().sum() == 0, "df_clean 里 price/sales/revenue 还有缺失值"
+assert abs(df_clean["revenue"].sum() - _exp["revenue"].sum()) < 1e-2, "revenue 总和不对，记得用中位数填补 price 后重算 revenue = price * sales"
+
+for name, ax in [("ax1", ax1), ("ax2", ax2), ("ax3", ax3)]:
+    assert isinstance(ax, Axes), f"请保留变量名 {name}"
+    assert ax.get_title().strip() != "", f"{name} 缺少标题（set_title）"
+    assert ax.get_xlabel().strip() != "" and ax.get_ylabel().strip() != "", f"{name} 缺少坐标轴标签（set_xlabel/set_ylabel）"
+
+assert len(ax1.lines) >= 1 and len(ax1.lines[0].get_ydata()) == 12, "图 1（ax1）应画出 12 个月的折线图"
+assert len(ax2.patches) >= 4, "图 2（ax2）应画出 4 个地区的柱状图"
+assert len(ax3.collections) >= 1, "图 3（ax3）应画出散点图（ax3.scatter）"
+
+for fn in ["chart1_trend.png", "chart2_region.png", "chart3_scatter.png"]:
+    assert os.path.exists(fn) and os.path.getsize(fn) > 1000, f"未找到有效的存图文件 {fn}，请调用 savefig('{fn}', ...)"
 `,
   prog: 'L12E5',
 });
