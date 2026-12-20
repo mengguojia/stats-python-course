@@ -33,7 +33,7 @@
           columns: [
             [
               { en: 'Descriptive Statistics', zh: '描述统计', arrow: true },
-              { en: 'Compare Means', zh: '比较均值', arrow: true },
+              { en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true },
               { en: 'Correlate', zh: '相关', arrow: true },
               { en: 'Regression', zh: '回归', arrow: true },
               { en: 'Classify', zh: '分类', hi: true, arrow: true, sep: true },
@@ -400,7 +400,7 @@
           columns: [
             [
               { en: 'Descriptive Statistics', zh: '描述统计', arrow: true },
-              { en: 'Compare Means', zh: '比较均值', arrow: true },
+              { en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true },
               { en: 'Regression', zh: '回归', arrow: true },
               { en: 'Classify', zh: '分类', hi: true, arrow: true, sep: true },
               { en: 'Dimension Reduction', zh: '降维', arrow: true },

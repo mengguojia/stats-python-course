@@ -22,8 +22,11 @@ const SpssUI = (() => {
   // Render an SPSS menu cascade step.
   // cfg: { topMenu: 'Analyze', columns: [ [ {en, zh, hi, arrow, sep} ], ... ] }
   function renderMenu(cfg) {
-    const tops = ['File', 'Edit', 'View', 'Data', 'Transform', 'Analyze', 'Graphs', 'Utilities', 'Window', 'Help'];
-    const bar = tops.map(t => `<span class="${t === cfg.topMenu ? 'hi' : ''}">${t}</span>`).join('');
+    const tops = ['File', 'Edit', 'View', 'Data', 'Transform', 'Analyze', 'Graphs', 'Utilities', 'Extensions', 'Window', 'Help'];
+    const appHi = cfg.topMenu === 'IBM SPSS Statistics' || cfg.topMenu === 'SPSS Statistics';
+    const appleIco = '<svg style="width:12px;height:13px;vertical-align:-2px;fill:currentColor" viewBox="0 0 14 17"><path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.5-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.4 2.1 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.5.6 2.6.6 1.1 0 1.8-1 2.4-1.9.8-1.1 1.1-2.2 1.1-2.2 0-.1-2.1-.8-2.1-3.2zM9.6 3.1c.5-.7.9-1.6.8-2.6-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.3-1z"/></svg>';
+    const bar = `<span class="mac-app">${appleIco}</span><span class="mac-app${appHi ? ' hi' : ''}">IBM SPSS Statistics</span>` +
+      tops.map(t => `<span class="${t === cfg.topMenu ? 'hi' : ''}">${t}</span>`).join('');
     const cols = cfg.columns.map(col => {
       const items = col.map(it =>
         `<div class="mi${it.hi ? ' hi' : ''}${it.sep ? ' sep' : ''}"><span>${esc(it.en)}${it.zh ? ` <span class="zh">${esc(it.zh)}</span>` : ''}</span>${it.arrow ? '<span>▸</span>' : ''}</div>`
@@ -31,7 +34,7 @@ const SpssUI = (() => {
       return `<div class="spss-menu">${items}</div>`;
     }).join('');
     return `<div class="spss-win">
-      <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>SPSS Data Editor · 菜单路径<span class="sub">${esc(cfg.path || '')}</span></div>
+      <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>macOS 顶部全局菜单栏 · IBM SPSS Statistics 32<span class="sub">${esc(cfg.path || '')}</span></div>
       <div class="spss-menubar">${bar}</div>
       <div class="spss-cascade">${cols}</div>
     </div>`;
@@ -85,7 +88,7 @@ const SpssUI = (() => {
     }
 
     return `<div class="spss-win">
-      <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>${esc(cfg.title)}<span class="sub">SPSS 对话框示意图</span></div>
+      <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>${esc(cfg.title)}<span class="sub">IBM SPSS Statistics 32 (macOS) 对话框</span></div>
       <div class="spss-body${hasSide ? '' : ' no-side'}">${left}${arrows}${right}${side}</div>
       ${subHtml}
       <div class="spss-foot">

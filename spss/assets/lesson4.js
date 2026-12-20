@@ -30,11 +30,11 @@ const EX31 = [
         type: 'menu',
         cfg: {
           topMenu: 'Analyze',
-          path: 'Analyze › Compare Means › One-Sample T Test...',
+          path: 'Analyze › Compare Means and Proportions › One-Sample T Test...',
           columns: [
             [
               { en: 'Descriptive Statistics', zh: '描述统计', arrow: true },
-              { en: 'Compare Means', zh: '比较均值', arrow: true, hi: true },
+              { en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true, hi: true },
               { en: 'General Linear Model', zh: '一般线性模型', arrow: true },
             ],
             [
@@ -46,7 +46,7 @@ const EX31 = [
             ],
           ],
         },
-        note: '三种 t 检验和单因子方差分析全都在 <code>Analyze › Compare Means</code> 下。先点 <b>One-Sample T Test...</b>。',
+        note: '三种 t 检验和单因子方差分析全都在 <code>Analyze › Compare Means and Proportions</code> 下。先点 <b>One-Sample T Test...</b>。',
       },
       {
         label: '选变量并改 Test Value = 36',
@@ -146,9 +146,9 @@ const EX31 = [
         type: 'menu',
         cfg: {
           topMenu: 'Analyze',
-          path: 'Analyze › Compare Means › Independent-Samples T Test...',
+          path: 'Analyze › Compare Means and Proportions › Independent-Samples T Test...',
           columns: [
-            [{ en: 'Compare Means', zh: '比较均值', arrow: true, hi: true }],
+            [{ en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true, hi: true }],
             [
               { en: 'One-Sample T Test...', zh: '单样本 T 检验' },
               { en: 'Independent-Samples T Test...', zh: '独立样本 T 检验', hi: true },
@@ -265,9 +265,9 @@ const EX31 = [
         type: 'menu',
         cfg: {
           topMenu: 'Analyze',
-          path: 'Analyze › Compare Means › Paired-Samples T Test...',
+          path: 'Analyze › Compare Means and Proportions › Paired-Samples T Test...',
           columns: [
-            [{ en: 'Compare Means', zh: '比较均值', arrow: true, hi: true }],
+            [{ en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true, hi: true }],
             [
               { en: 'One-Sample T Test...', zh: '单样本 T 检验' },
               { en: 'Independent-Samples T Test...', zh: '独立样本 T 检验' },
@@ -352,9 +352,9 @@ const EX31 = [
         type: 'menu',
         cfg: {
           topMenu: 'Analyze',
-          path: 'Analyze › Compare Means › One-Way ANOVA...',
+          path: 'Analyze › Compare Means and Proportions › One-Way ANOVA...',
           columns: [
-            [{ en: 'Compare Means', zh: '比较均值', arrow: true, hi: true }],
+            [{ en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true, hi: true }],
             [
               { en: 'One-Sample T Test...', zh: '单样本 T 检验' },
               { en: 'Independent-Samples T Test...', zh: '独立样本 T 检验' },
@@ -507,7 +507,7 @@ const EX31 = [
           path: 'Analyze › General Linear Model › Univariate...',
           columns: [
             [
-              { en: 'Compare Means', zh: '比较均值', arrow: true },
+              { en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true },
               { en: 'General Linear Model', zh: '一般线性模型', arrow: true, hi: true },
               { en: 'Correlate', zh: '相关', arrow: true },
             ],

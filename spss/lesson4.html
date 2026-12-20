@@ -33,16 +33,17 @@
 
 <!-- ============ S1: One-Sample T Test ============ -->
 <section class="card" id="s1" data-nav="单样本 t 检验">
-  <div class="kicker">§1 · Analyze › Compare Means › One-Sample T Test（例 2.1）</div>
+  <div class="kicker">§1 · Analyze › Compare Means and Proportions › One-Sample T Test（例 2.1）</div>
   <h2>单样本 t 检验：样本均值与已知标准值比</h2>
   <p>教材例 2.1：随机抽取 20 名员工的工资水平（<code>salary</code>，单位：千美元），检验总体平均工资是否等于 <b>36</b> 千美元。
      操作非常短，但 90% 的初学者会漏改右下角的 <code>Test Value</code>！</p>
+  <div class="tip"><b>SPSS 32 (macOS) 两处贴心提示：</b>① 菜单名已从教材旧版的 <code>Compare Means</code> 扩展为 <b><code>Compare Means and Proportions</code>（比较平均值和比例）</b>；② 三种 t 检验输出表默认并列给出 <b><code>One-Sided p</code>（单侧）</b>与 <b><code>Two-Sided p</code>（双侧）</b>两列，常规双侧检验一律看 <b><code>Two-Sided p</code></b>（即旧版教材的 <code>Sig. (2-tailed)</code>），对话框左下角默认勾选的 <code>Estimate effect sizes</code> 会额外附带效应量表。</div>
   <div id="wT1" data-prog="L4S1"></div>
 </section>
 
 <!-- ============ S2: Independent-Samples T Test ============ -->
 <section class="card" id="s2" data-nav="独立样本 t 检验">
-  <div class="kicker">§2 · Analyze › Compare Means › Independent-Samples T Test（例 2.2）</div>
+  <div class="kicker">§2 · Analyze › Compare Means and Proportions › Independent-Samples T Test（例 2.2）</div>
   <h2>独立样本 t 检验：两组互不相干对象比均值</h2>
   <p>教材例 2.2：比较男性（12 人，编码 <code>0</code>）与女性（8 人，编码 <code>1</code>）员工的平均工资是否有显著差异。
      操作必踩点是 <b>Define Groups</b>；读表必会<b>两步读表法（先 Levene 后选行）</b>。</p>
@@ -52,7 +53,7 @@
 
 <!-- ============ S3: Paired-Samples T Test ============ -->
 <section class="card" id="s3" data-nav="配对样本 t 检验">
-  <div class="kicker">§3 · Analyze › Compare Means › Paired-Samples T Test（例 2.3）</div>
+  <div class="kicker">§3 · Analyze › Compare Means and Proportions › Paired-Samples T Test（例 2.3）</div>
   <h2>配对样本 t 检验：同一批对象的前后配对比较</h2>
   <p>教材例 2.3：检验同一批 20 名员工的<b>目前工资（<code>salary</code>）</b>与<b>初始工资（<code>salbegin</code>）</b>是否有显著差异。
      注意数据格式：配对的两个变量必须是数据视图里的<b>两列</b>（宽格式），而不是一列数值加一列分组！</p>
@@ -61,7 +62,7 @@
 
 <!-- ============ S4: One-Way ANOVA ============ -->
 <section class="card" id="s4" data-nav="One-Way ANOVA">
-  <div class="kicker">§4 · Analyze › Compare Means › One-Way ANOVA（例 3.1）</div>
+  <div class="kicker">§4 · Analyze › Compare Means and Proportions › One-Way ANOVA（例 3.1）</div>
   <h2>单因子方差分析：3 组及以上均值对比 + 齐性与事后比较</h2>
   <p>教材例 3.1：比较周围竞争者数量（<code>0个 / 1个 / 2个 / 3个以上</code>，共 4 组）对超市年销售额的影响。
      如果只放变量直接点 OK，只能看到一张总 F 检验表，<b>既不知道方差齐不齐，也不知道究竟哪两组有差异</b>——所以一定要点开 <b>Post Hoc</b> 和 <b>Options</b>！</p>

@@ -12,8 +12,8 @@
       note: '<b>Data Editor 数据编辑窗口（.sav）：</b>启动 SPSS 时的默认窗口，用于录入、编辑和管理数据。它同时包含 <b>Data View（数据视图）</b>和 <b>Variable View（变量视图）</b>两个标签页，保存为 <code>.sav</code> 才能完整保留变量属性。',
       render() {
         return `<div class="spss-win fadein">
-          <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>employeedata.sav — IBM SPSS Statistics Data Editor<span class="sub">文件后缀：.sav</span></div>
-          <div class="spss-menubar"><span>File</span><span>Edit</span><span>View</span><span>Data</span><span>Transform</span><span>Analyze</span><span>Graphs</span><span>Utilities</span><span>Window</span><span>Help</span></div>
+          <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>employeedata.sav — IBM SPSS Statistics 32 (macOS) Data Editor<span class="sub">文件后缀：.sav</span></div>
+          <div class="spss-menubar"><span class="mac-app"><svg style="width:12px;height:13px;vertical-align:-2px;fill:currentColor" viewBox="0 0 14 17"><path d="M11.6 9.1c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.5-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.4 2.1 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.5.6 2.6.6 1.1 0 1.8-1 2.4-1.9.8-1.1 1.1-2.2 1.1-2.2 0-.1-2.1-.8-2.1-3.2zM9.6 3.1c.5-.7.9-1.6.8-2.6-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.3-1z"/></svg></span><span class="mac-app">IBM SPSS Statistics</span><span>File</span><span>Edit</span><span>View</span><span>Data</span><span>Transform</span><span>Analyze</span><span>Graphs</span><span>Utilities</span><span>Extensions</span><span>Window</span><span>Help</span></div>
           <div style="overflow-x:auto">
             <table class="spss-grid">
               <thead><tr><th></th><th>id</th><th>gender</th><th>edu</th><th>salary</th></tr></thead>
@@ -88,6 +88,31 @@
         </div>`;
       },
     },
+    workbook: {
+      note: '<b>Workbook 工作簿模式（.spwb，SPSS 28–32 新增）：</b>类似 Jupyter Notebook，把<b>文字说明、语法块和统计输出表</b>整合在同一个窗口里。若习惯教材的传统分窗风格，可在右下角或 <code>IBM SPSS Statistics › Settings... › General › Application Mode</code> 切回 <b>Classic</b> 模式（<code>.spv</code>）。',
+      render() {
+        return `<div class="spss-win fadein">
+          <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>Workbook1.spwb — IBM SPSS Statistics 32 Workbook<span class="sub">文件后缀：.spwb</span></div>
+          <div style="padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:10px">
+            <div style="border-left:3px solid var(--accent);padding:6px 10px;background:#f8fafc;border-radius:0 6px 6px 0">
+              <div style="font-size:11.5px;color:#64748b">Text 段落块</div>
+              <div><b>员工工资描述统计</b>：对比初始工资与当前工资分布。</div>
+            </div>
+            <div style="background:#1e293b;color:#e2e8f0;padding:8px 12px;border-radius:6px;font-family:var(--mono);font-size:12.5px">
+              <span style="color:#38bdf8">DESCRIPTIVES</span> VARIABLES=salary salbegin /STATISTICS=MEAN STDDEV.
+            </div>
+            <div style="border:1px solid #d5dce6;border-radius:6px;padding:8px 10px">
+              <div style="font-size:11.5px;color:#0c8599;font-weight:700;margin-bottom:4px">Output 嵌入输出块（支持右侧 AI Output Assistant 解读）</div>
+              <table class="spss-grid"><thead><tr><th>变量</th><th>N</th><th>Mean</th><th>Std. Deviation</th></tr></thead>
+              <tbody><tr><td>salary</td><td class="num">474</td><td class="num">34419.57</td><td class="num">17075.66</td></tr></tbody></table>
+            </div>
+          </div>
+          <div class="spss-foot">
+            <span class="spss-fbtn">Application Mode: Workbook ⇄ Classic</span>
+          </div>
+        </div>`;
+      },
+    },
   };
 
   function showWin(k) {
@@ -99,15 +124,17 @@
   tabs.forEach(b => b.addEventListener('click', () => showWin(b.dataset.win)));
   showWin('data');
 
-  // Interactive Menubar Explorer
+  // Interactive Menubar Explorer (macOS IBM SPSS Statistics 32)
   const MENUS = [
-    { id: 'File', zh: '文件', role: '新建、打开、导入外部数据、保存与导出', cmds: ['New › Data / Output / Syntax', 'Open › Data (.sav / .xlsx)', 'Import Data › Excel / CSV Data', 'Save / Save As (.sav)'] },
-    { id: 'Edit', zh: '编辑', role: '复制粘贴、查找替换、插入变量/个案，以及软件全局设置', cmds: ['Undo / Redo（撤销/重做）', 'Insert Variable / Insert Cases', 'Find / Replace（查找替换）', 'Options › Language（切换中英文界面）'] },
-    { id: 'View', zh: '视图', role: '控制窗口外观与数据视图显示方式', cmds: ['Value Labels（切换显示 1/2 还是 男/女）', 'Toolbars › Customize（自定义工具栏）', 'Grid Lines（显示/隐藏网格线）', 'Fonts（字号与字体）'] },
+    { id: 'IBM SPSS Statistics', zh: '应用', role: 'macOS 专属应用菜单：全局偏好设置、语言切换与工作模式', cmds: ['Settings...（⌘ + , 全局设置）', 'Settings › Language（中英文切换）', 'Settings › General › Application Mode（Classic / Workbook）', 'Quit SPSS Statistics（⌘ + Q）'] },
+    { id: 'File', zh: '文件', role: '新建、打开、导入外部数据、保存与导出', cmds: ['New › Data / Output / Syntax / Workbook', 'Import Data › Excel / CSV Data（新版推荐）', 'Open › Data (.sav)', 'Save / Save As (.sav / .spv / .spwb)'] },
+    { id: 'Edit', zh: '编辑', role: '复制粘贴、查找替换、插入变量/个案（亦含 Options 入口）', cmds: ['Undo / Redo（⌘Z / ⇧⌘Z）', 'Insert Variable / Insert Cases', 'Find / Replace（⌘F）', 'Options...（同左上角 Settings...）'] },
+    { id: 'View', zh: '视图', role: '控制窗口外观与数据视图显示方式', cmds: ['Value Labels（切换显示 1/2 还是 男/女）', 'Toolbars › Customize（自定义工具栏）', 'Menu Editor（自定义菜单）', 'Grid Lines / Fonts'] },
     { id: 'Data', zh: '数据', role: '对“个案（行）”与整体数据表结构做整理（不改变量公式）', cmds: ['Sort Cases（个案排序）', 'Select Cases（样本筛选）', 'Split File（拆分文件分组分析）', 'Aggregate（分类汇总） / Transpose（转置）'] },
     { id: 'Transform', zh: '转换', role: '对“变量（列）”做数学变换、派生新列或重新编码', cmds: ['Compute Variable（公式计算新变量）', 'Recode into Different Variables（重编码为新变量）', 'Count Values within Cases（个案计数）', 'Rank Cases（生成秩次新变量）'] },
-    { id: 'Analyze', zh: '分析', role: '核心统计分析主菜单，90% 的统计方法都在这里', cmds: ['Descriptive Statistics（频数/描述/探索/交叉表）', 'Compare Means（三种 t 检验 / 单因子方差分析）', 'Correlate & Regression（相关与回归）', 'Classify（聚类/判别） / Dimension Reduction（因子分析）'] },
+    { id: 'Analyze', zh: '分析', role: '核心统计分析主菜单，90% 的统计方法都在这里', cmds: ['Descriptive Statistics（频数/描述/探索/交叉表）', 'Compare Means and Proportions（三种 t 检验 / 单因子方差分析）', 'Correlate & Regression（相关与回归）', 'Classify（聚类/判别） / Dimension Reduction（因子分析）'] },
     { id: 'Graphs', zh: '图形', role: '绘制高质量统计图，支持可视化拖拽构建', cmds: ['Chart Builder（图形构建器）', 'Legacy Dialogs › Bar / Boxplot / Scatter / Histogram', '箱线图、散点图、直方图、折线图'] },
+    { id: 'Extensions', zh: '扩展', role: 'SPSS 24–32 新增菜单：管理 Python / R 插件与扩展命令', cmds: ['Extension Hub（安装官方扩展插件）', 'Install Local Extension Bundle', 'Python / R 集成扩展'] },
   ];
   const bar = $('#menuExplorerBar');
   const body = $('#menuExplorerBody');

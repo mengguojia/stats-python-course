@@ -22,7 +22,7 @@
           columns: [
             [
               { en: 'Descriptive Statistics', zh: '描述统计', arrow: true },
-              { en: 'Compare Means', zh: '比较均值', arrow: true },
+              { en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true },
               { en: 'General Linear Model', zh: '一般线性模型', arrow: true },
               { en: 'Correlate', zh: '相关', arrow: true, hi: true },
               { en: 'Regression', zh: '回归', arrow: true },
@@ -194,7 +194,7 @@
           path: 'Analyze › Regression › Linear...',
           columns: [
             [
-              { en: 'Compare Means', zh: '比较均值', arrow: true },
+              { en: 'Compare Means and Proportions', zh: '比较平均值和比例', arrow: true },
               { en: 'Correlate', zh: '相关', arrow: true },
               { en: 'Regression', zh: '回归', arrow: true, hi: true },
               { en: 'Classify', zh: '分类', arrow: true },
