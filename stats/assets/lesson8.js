@@ -282,7 +282,7 @@ const constRow = r => `<tr><td class="l">(Constant)</td><td>${fmt(r.b[0], 3)}</t
     <tr><th>Model</th><th>R</th><th>R Square</th><th>Adjusted R Square</th><th>Std. Error of the Estimate</th><th>Durbin-Watson</th></tr>
     <tr><td>1</td><td>${fmt(r.r, 3)}</td><td data-exp="R² = ${fmt(r.r2, 3)}：拟合得非常好。但 R² 高<b>不代表</b>没有诊断问题！">${fmt(r.r2, 3)}</td><td>${fmt(r.adjR2, 3)}</td>
     <td data-exp="估计标准误 = √MSE，残差的典型大小（亿美元）。ZRESID 就是残差除以它。">${fmt(r.seEst, 3)}</td>
-    <td class="key" data-exp="<b>自相关看这里！</b>DW = ${fmt(r.dw, 3)}，明显小于 2；查表 n = 19 时 d<sub>L</sub> = 1.18，DW &lt; d<sub>L</sub> → 存在<b>正自相关</b>（教材 p.136）。DW 一列只有勾选 Statistics → Durbin-Watson 才会出现。">${fmt(r.dw, 3)}</td></tr></table>
+    <td class="key" data-exp="<b>自相关看这里！</b>DW = ${fmt(r.dw, 3)}，明显小于 2；查表 n = 19 时 d<sub>L</sub> = 1.18，DW &lt; d<sub>L</sub> → 存在<b>正自相关</b>（教材 p.136）。">${fmt(r.dw, 3)}</td></tr></table>
     <table class="spss-out"><caption>Coefficients</caption><tr><th></th><th>B</th><th>Std. Error</th><th>t</th><th>Sig.</th></tr>
     <tr><td class="l">(Constant)</td><td>${fmt(r.b[0], 3)}</td><td>${fmt(r.se[0], 3)}</td><td>${fmt(r.t[0], 3)}</td><td>${fmtP(r.p[0])}</td></tr>
     <tr><td class="l">GDP</td><td data-exp="GDP 每增加 1 亿元，进口约增加 ${fmt(r.b[1], 3)} 亿美元（教材 m̂ = −796.787 + 0.035GDP）。但有自相关时，它的标准误和 Sig. 偏乐观。">${fmt(r.b[1], 4)}</td><td>${fmt(r.se[1], 4)}</td><td>${fmt(r.t[1], 3)}</td><td>${fmtP(r.p[1])}</td></tr></table>`;
@@ -305,7 +305,7 @@ Quiz.sort($('#sortGame'), {
 
 /* ================= exercises ================= */
 Quiz.mcqList($('#e1Box'), [
-  { q: '想检查多重共线性，应该看 SPSS 输出的哪里？', options: ['Model Summary 的 R²', 'Coefficients 表最右边的 Tolerance / VIF', 'ANOVA 表的 F 值', '残差直方图'], answer: 1, explain: 'Statistics 里勾选 Collinearity diagnostics 后出现。' },
+  { q: '想检查多重共线性，应该看回归结果表的哪个指标？', options: ['Model Summary 的 R²', 'Coefficients 表中的容差 Tolerance / VIF', 'ANOVA 表的 F 值', '残差直方图'], answer: 1, explain: 'VIF（方差膨胀因子）和 Tolerance（容差）专门用于量化自变量间的多重共线性程度。' },
   { q: 'ZRESID–ZPRED 残差图呈“喇叭口”，说明什么？', options: ['自相关', '多重共线性', '异方差', '模型完美'], answer: 2, explain: '误差的波动随预测值变化。' },
   { q: 'Durbin-Watson = 1.98，说明什么？', options: ['存在严重正自相关', '基本不存在一阶自相关', '存在负自相关', '共线性严重'], answer: 1, explain: 'DW ≈ 2(1 − ρ̂)，接近 2 即 ρ̂ ≈ 0。' },
   { q: '经验上，VIF 多大开始算“严重共线”？', options: ['≥ 1', '≥ 2', '≥ 10', '≥ 100'], answer: 2, explain: '对应容差 Tolerance ≤ 0.1。' },

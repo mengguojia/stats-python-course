@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L6</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,9 +22,9 @@
   <div class="kicker">第二部分 · 第 6 课</div>
   <h1>一元线性回归</h1>
   <p>上一课的相关分析告诉我们“收入和消费有关联”，但没回答更实际的问题：<b>收入每多 100 元，消费平均多花多少？如果收入是 300 元，大概会消费多少？</b>
-    这一课先让你亲手拖动直线找“最贴合数据的那一条”，看清<b>最小二乘、R²、残差</b>的图形直觉，再学会读懂 SPSS 的回归三张核心表。</p>
+    这一课先让你亲手拖动直线找“最贴合数据的那一条”，看清<b>最小二乘、R²、残差</b>的图形直觉，再学会读懂回归分析的三张核心结果表。</p>
   <div class="meta">
-    <span class="pill day">📅 Day 8（Day 10 周五上机）</span>
+    <span class="pill day">📅 Day 8</span>
     <span class="pill src">📖 第 6 章 6.1 一元线性回归 p.95–107</span>
     <span class="pill">⏱ 约 1.5 小时</span>
   </div>
@@ -111,11 +112,11 @@
 </section>
 
 <!-- ============ S5 ============ -->
-<section class="card" id="s5" data-nav="读懂 SPSS 回归三张表">
-  <div class="kicker">§5 · 教材例 6.5 · SPSS 输出详解</div>
-  <h2>读懂 SPSS 回归三张核心表</h2>
+<section class="card" id="s5" data-nav="读懂回归三张核心表">
+  <div class="kicker">§5 · 教材例 6.5 · 回归结果表详解</div>
+  <h2>读懂回归三张核心结果表</h2>
   <p>教材<b>例 6.5（表 6.1）</b>：我国 2000–2015 年（共 16 年）城镇居民人均可支配收入 <code>x</code> 与人均消费支出 <code>y</code>。
-    SPSS 跑完回归后，重点只看下面<b>三张表</b>（你也可以切换成<b>例 6.1</b> 对比）。<b>点击表格里的黄色格子</b>查看逐项解读！</p>
+    跑完线性回归后，重点只看下面<b>三张核心结果表</b>（你也可以切换成<b>例 6.1</b> 对比）。<b>点击表格里的黄色格子</b>查看逐项解读！</p>
   <div class="toolbar">
     <button class="btn small sel" id="s5Ex65">例 6.5：城镇收入与消费（n=16）</button>
     <button class="btn small" id="s5Ex61">例 6.1：10 户家庭周收入（n=10）</button>
@@ -124,10 +125,7 @@
     <div class="col" style="flex:0 1 340px"><div class="stage"><svg id="s5Plot"></svg></div></div>
     <div class="col" style="flex:1 1 460px"><div id="s5Tables"></div><div class="msg" id="s5Exp"></div></div>
   </div>
-  <div class="spss">
-    <div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Linear 线性</span></div>
-    把因变量 <code>y</code>（人均消费支出）选入 <b>Dependent</b>，自变量 <code>x</code>（人均可支配收入）选入 <b>Independent(s)</b>，Method 保持 <b>Enter</b>。点 <b>Statistics</b> 可勾选 Confidence intervals（95% 置信区间）和 Casewise diagnostics（残差诊断），点 OK。
-  </div>
+  <div class="note"><b>想在 SPSS 中亲手跑一遍？</b>线性回归的菜单路径与置信区间勾选详见 <a href="../spss/lesson5.html">SPSS 实操 · 第 5 课（相关与线性回归）</a>。</div>
 </section>
 
 <!-- ============ S6 ============ -->
@@ -135,7 +133,7 @@
   <div class="kicker">§6 · 教材例 6.4 · 预测与避坑</div>
   <h2>用回归方程做预测：点预测、区间预测与外推风险</h2>
   <p>方程显著通过检验后，就能代入新的 <code>x₀</code> 预测 <code>y</code>。在教材<b>例 6.4</b>（基于例 6.1）中，收入 <code>x₀ = 300</code> 时，点预测为 <code>ŷ₀ = 24.45 + 0.509×300 = 177.18</code>。
-    但实际值不会正好落在直线上，所以 SPSS 还能给出两种 95% 区间：较窄的<b>均值置信区间</b>（平均水平在哪）和较宽的<b>个体预测区间</b>（单个家庭可能落在哪）。拖动 <code>x₀</code> 试试看：</p>
+    但实际值不会正好落在直线上，所以回归分析还能给出两种 95% 区间：较窄的<b>均值置信区间</b>（平均水平在哪）和较宽的<b>个体预测区间</b>（单个家庭可能落在哪）。拖动 <code>x₀</code> 试试看：</p>
   <div class="toolbar">
     <label class="ctl">给定每周收入 x₀ <input type="range" id="s6X0" min="60" max="360" step="5" value="300"><b id="s6X0V"></b></label>
     <button class="btn small" id="s6Center">回到均值 x̄ = 170</button>
@@ -159,7 +157,7 @@
 
   <div class="ex" id="e2" data-prog="L6E2" data-nav="读回归三张表">
     <h3><span class="tag">E2</span>读回归三张表（随机生成数据）</h3>
-    <p>下面是一份随机生成的一元线性回归 SPSS 输出表。回答三个核心问题，点“换一份”可以反复练。</p>
+    <p>下面是一份随机生成的一元线性回归结果表。回答三个核心问题，点“换一份”可以反复练。</p>
     <div id="e2Tables"></div>
     <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
     <div id="e2Q"></div>
@@ -178,7 +176,7 @@
 
   <div class="ex" id="e5" data-prog="L6E5" data-nav="写出规范结论">
     <h3><span class="tag">E5</span>用一句话写回归结论</h3>
-    <p>根据教材例 6.5（城镇居民人均可支配收入 x 与人均消费支出 y，n=16）的 SPSS 输出：<code>R² = 0.999</code>，<code>F(1, 14) = 25061.26</code>，<code>Sig. = .000</code>，<code>B₀ = 941.31</code>，<code>B₁ = 0.656</code>（<code>t = 158.31, Sig. = .000</code>）。哪一句结论最规范？</p>
+    <p>根据教材例 6.5（城镇居民人均可支配收入 x 与人均消费支出 y，n=16）的回归结果：<code>R² = 0.999</code>，<code>F(1, 14) = 25061.26</code>，<code>Sig. = .000</code>，<code>B₀ = 941.31</code>，<code>B₁ = 0.656</code>（<code>t = 158.31, Sig. = .000</code>）。哪一句结论最规范？</p>
     <div id="e5Box"></div>
   </div>
 </section>

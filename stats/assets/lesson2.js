@@ -183,7 +183,7 @@ const MALE = SALARY.slice(0, 12), FEMALE = SALARY.slice(12);
     <table class="spss-out"><caption>Paired Samples Test</caption>
       <tr><th></th><th>Mean</th><th>Std. Deviation</th><th>Std. Error Mean</th><th>95% CI Lower</th><th>Upper</th><th>t</th><th>df</th><th>Sig. (2-tailed)</th></tr>
       <tr><td class="l">目前 − 初始</td><td data-exp="20 个差值的平均数：平均涨了约 21 千美元。">${fmt(r.mean, 5)}</td><td data-exp="差值的标准差。">${fmt(r.sd, 5)}</td><td>${fmt(r.se, 5)}</td><td>${fmt(r.ci[0], 5)}</td><td>${fmt(r.ci[1], 5)}</td>
-      <td data-exp="t = 差值均值 ÷ 差值的标准误 = ${fmt(r.mean, 3)} ÷ ${fmt(r.se, 3)}。">${fmt(r.t, 3)}</td><td>${r.df}</td><td class="key" data-exp="p 值 &lt; 0.001（SPSS 显示为 .000，意思是“小于 0.0005”，<b>不是</b>概率为零）。目前工资与初始工资差异显著。">${r.p < 0.0005 ? '.000' : fmtP(r.p)}</td></tr>
+      <td data-exp="t = 差值均值 ÷ 差值的标准误 = ${fmt(r.mean, 3)} ÷ ${fmt(r.se, 3)}。">${fmt(r.t, 3)}</td><td>${r.df}</td><td class="key" data-exp="p 值 &lt; 0.001（统计表常显示为 .000，意思是“小于 0.0005”，<b>不是</b>概率为零）。目前工资与初始工资差异显著。">${r.p < 0.0005 ? '.000' : fmtP(r.p)}</td></tr>
     </table>
     <div class="msg warn">如果<b>错误地</b>把这两列当成独立样本：t = ${fmt(wrong.equal.t, 3)}，自由度 ${wrong.equal.df}，标准误 ${fmt(wrong.equal.se, 3)}（配对时只有 ${fmt(r.se, 3)}）。分母变大，检验变迟钝——个体差异把信号淹没了。</div>`;
   bindExplain($('#prTable'), $('#prExp'));
@@ -247,14 +247,14 @@ Quiz.mcq($('#e1Box'), {
 })();
 
 Quiz.tf($('#e3Box'), [
-  { s: 'Sig. = .000 表示 p 值恰好等于 0。', a: false, why: 'SPSS 只显示三位小数，.000 表示 p &lt; 0.0005，应写成 p &lt; 0.001。' },
+  { s: 'Sig. = .000 表示 p 值恰好等于 0。', a: false, why: '统计软件常只显示三位小数，.000 表示 p &lt; 0.0005，应写成 p &lt; 0.001。' },
   { s: '样本量越大，同样的均值差越容易显著。', a: true, why: '标准误 S/√n 随 n 增大而变小，t 值随之变大。' },
   { s: '“不能拒绝 H₀”就等于“证明了两组均值相等”。', a: false, why: '没有足够证据说明不同 ≠ 证明相同，就像“证据不足”不等于“证明无罪”。' },
   { s: '比较同一组人训练前后的体重，应使用配对样本 t 检验。', a: true, why: '同一对象两次测量，数据成对相关。' },
   { s: '独立样本 t 检验中，Levene 检验 Sig. = 0.01，应该读第一行（方差相等）。', a: false, why: 'Sig. &lt; 0.05 说明方差不齐，应读第二行 Equal variances not assumed。' },
 ], 'L2E3');
 
-Quiz.fill($('#e4Box'), { answer: -1.67, tol: 0.011, placeholder: '例如 2.35', explain: 't = (6.5 − 7) / (1.2/√16) = −0.5 / 0.3 ≈ −1.67。|t| 小于 t₀.₀₂₅(15) = 2.131，不显著。以后这种计算统统交给 SPSS！', prog: 'L2E4', hint: '√16 = 4，所以标准误 = 1.2 / 4。' });
+Quiz.fill($('#e4Box'), { answer: -1.67, tol: 0.011, placeholder: '例如 2.35', explain: 't = (6.5 − 7) / (1.2/√16) = −0.5 / 0.3 ≈ −1.67。|t| 小于 t₀.₀₂₅(15) = 2.131，不显著。以后这种计算统统交给统计软件！', prog: 'L2E4', hint: '√16 = 4，所以标准误 = 1.2 / 4。' });
 
 Quiz.mcq($('#e5Box'), {
   options: ['p = 0，目前工资和初始工资完全不同。', '配对样本 t 检验显示，员工目前工资显著高于初始工资（平均高 20.98 千美元，t(19) = 6.40，p < 0.001）。', 't = 6.397 大于 0.05，所以显著。', '两组工资相关系数很高，所以没有差异。'],

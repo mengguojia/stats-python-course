@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L10</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,8 +22,8 @@
   <div class="kicker">第三部分 · 第 10 课</div>
   <h1>判别分析</h1>
   <p>银行已经掌握几千个历史客户“违约 / 正常”的记录，现在新来一位贷款申请人，怎么根据他的收入、负债率等指标，自动判断他会属于哪一类？
-     这就是<b>判别分析（Discriminant Analysis）</b>——先用<b>已有标签</b>的样本建规则，再给<b>新样本</b>归类。本课跳过 8.5 逐步判别与矩阵推导，聚焦图形直觉、分类正确率表、SPSS 实战，以及<b>聚类 vs 判别</b>的彻底区分。</p>
-  <div class="meta"><span class="pill day">📅 Day 13（含 Day 15 周五上机清单）</span><span class="pill src">📖 第 8 章 判别分析 p.173–190</span><span class="pill">⏱ 约 1.5 小时</span></div>
+     这就是<b>判别分析（Discriminant Analysis）</b>——先用<b>已有标签</b>的样本建规则，再给<b>新样本</b>归类。本课跳过 8.5 逐步判别与矩阵推导，聚焦图形直觉、判别分类结果表解读、<b>聚类 vs 判别</b>的彻底区分，并附 <b>Day 15 阶段复盘清单</b>。</p>
+  <div class="meta"><span class="pill day">📅 Day 13（含阶段复盘清单）</span><span class="pill src">📖 第 8 章 判别分析 p.173–190</span><span class="pill">⏱ 约 1.5 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -89,19 +90,12 @@
 </section>
 
 <!-- ============ S4 ============ -->
-<section class="card" id="s4" data-nav="SPSS 例 8.1 读表">
-  <div class="kicker">§4 · 教材例 8.1 & SPSS 实战</div>
-  <h2>SPSS 怎么点？Classification Results 表怎么看？</h2>
+<section class="card" id="s4" data-nav="判别分类结果表解读">
+  <div class="kicker">§4 · 教材例 8.1 · 判别结果表解读</div>
+  <h2>判别分类结果表（Classification Results）怎么看？</h2>
   <p>下面完整复现<b>教材例 8.1（p.183–190）</b>：13 个已知类别的省市（第 1 类 6 个，第 2 类 7 个）+ 3 个待判省（山东、河南、湖北），共 7 项经济效益指标（x₁–x₇），全部由本页 <code>St.lda</code> 实时计算，数值与教材表 8.3、表 8.5 逐位吻合。
      <b>点击黄色格子</b>可查看每一格的解读。</p>
-  <div class="spss">
-    <div class="menu-path"><span>Analyze 分析</span><span>Classify 分类</span><span>Discriminant 判别分析</span></div>
-    ① 把已知类别变量 <code>group</code> 选入 <b>Grouping Variable</b>，点 Define Range 输入最小值 <b>1</b>、最大值 <b>2</b>（待判样本的 group 留空）；<br>
-    ② 把 <code>x1 ~ x7</code> 选入 <b>Independents</b>（默认 Enter independents together）；<br>
-    ③ 点 <b>Statistics</b> 勾选 <b>Fisher's</b>（输出分类函数系数）；<br>
-    ④ 点 <b>Classify</b> 勾选 <b>Summary table</b>（自身验证）和 <b>Leave-one-out classification</b>（留一交叉验证，必勾！）；<br>
-    ⑤ 点 <b>Save</b> 勾选 Predicted group membership，把每个省（含待判省）的预测类别存回数据表。
-  </div>
+  <div class="note"><b>想在 SPSS 中亲手跑一遍？</b>判别分析的菜单路径、留一交叉验证勾选与待判样本预测输出详见 <a href="../spss/lesson6.html">SPSS 实操 · 第 6 课（判别分析）</a>。</div>
 
   <div class="row">
     <div class="col" style="flex:1 1 460px">
@@ -113,7 +107,7 @@
       <div class="note" style="margin-top:10px"><b>例 8.1 的“反面教材”提醒：</b>本例只有 13 个训练样本却塞进了 7 个自变量，结果自身验证高达 <b>100.0%</b>，一做留一交叉验证就跌到 <b>69.2%</b>（第 1 类更是只有 50%）——这是典型的<b>样本太少、指标太多导致的过拟合</b>。</div>
     </div>
   </div>
-  <div class="def"><b>前提条件（记住两条）：</b>① 各组自变量近似服从多元正态分布、各组协方差矩阵大致相等（SPSS 可看 Box's M 检验）；② <b>每组样本量最好明显大于自变量个数</b>（否则就像例 8.1 一样，自身验证虚高、交叉验证大跳水）。</div>
+  <div class="def"><b>前提条件（记住两条）：</b>① 各组自变量近似服从多元正态分布、各组协方差矩阵大致相等（可用 Box's M 检验核查）；② <b>每组样本量最好明显大于自变量个数</b>（否则就像例 8.1 一样，自身验证虚高、交叉验证大跳水）。</div>
 </section>
 
 <!-- ============ S5 ============ -->
@@ -147,7 +141,7 @@
   </div>
 
   <div class="ex" id="e2" data-prog="L10E2" data-nav="读混淆矩阵表">
-    <h3><span class="tag">E2</span>读 SPSS 分类结果表（随机生成）</h3>
+    <h3><span class="tag">E2</span>读判别分类结果表（随机生成）</h3>
     <p>下面是一份随机生成的判别分析 <code>Classification Results</code> 表（Cross-validated 留一交叉验证计数）。计算整体正确率并找出最容易被错判的类别。点“换一份”可以反复练。</p>
     <div id="e2Table"></div>
     <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
@@ -167,9 +161,9 @@
     <div id="e4Box"></div>
   </div>
 
-  <div class="ex" id="e5" data-prog="L10E5" data-nav="Day 15 周五上机清单">
-    <h3><span class="tag">E5</span>Day 15 周五 SPSS 集中上机打卡清单</h3>
-    <p>对应《20 天自学计划》第 3 周周五上午的 2 小时 SPSS 上机任务（覆盖第 8、9、10 课）。在你的 SPSS 里依次跑通下面 4 项实操，每完成一项并核对关键指标后勾选，全部完成即可打卡过关！</p>
+  <div class="ex" id="e5" data-prog="L10E5" data-nav="Day 15 阶段复盘清单">
+    <h3><span class="tag">E5</span>Day 15 阶段复盘打卡清单（回归诊断 · 聚类 · 判别）</h3>
+    <p>覆盖第 8、9、10 课（回归诊断、聚类分析与判别分析）的核心原理与读表要点。逐项自查并确认掌握后勾选，全部完成即可打卡过关！（如需在 SPSS 中同步实操，请对照 <a href="../spss/lesson5.html">SPSS 第 5 课</a>、<a href="../spss/lesson7.html">第 7 课</a> 与 <a href="../spss/lesson6.html">第 6 课</a>。）</p>
     <div id="e5List"></div>
     <div class="toolbar">
       <button class="btn primary" id="e5Done" disabled>全部完成，打卡过关 ✓</button>

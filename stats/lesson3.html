@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L3</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,8 +22,8 @@
   <div class="kicker">第一部分 · 第 3 课</div>
   <h1>单因子方差分析</h1>
   <p>一家连锁超市想看周边有 <b>0 个、1 个、2 个、3 个以上</b>竞争者时，年销售额有没有显著差异。
-    要比较 <b>3 组及以上</b>的均值，为什么不能两两反复做 t 检验？这一课先看清多重比较怎样让“冤案率”飙升，再亲手拖动各组数据体会<b>组间 vs 组内变异</b>，最后读懂 SPSS 的 One-Way ANOVA 表与事后多重比较。</p>
-  <div class="meta"><span class="pill day">📅 Day 6（Day 10 周五上机）</span><span class="pill src">📖 第 3 章 3.1–3.2 p.31–38</span><span class="pill">⏱ 约 2 小时</span></div>
+    要比较 <b>3 组及以上</b>的均值，为什么不能两两反复做 t 检验？这一课先看清多重比较怎样让“冤案率”飙升，再亲手拖动各组数据体会<b>组间 vs 组内变异</b>，最后读懂单因子方差分析表与事后多重比较。</p>
+  <div class="meta"><span class="pill day">📅 Day 6</span><span class="pill src">📖 第 3 章 3.1–3.2 p.31–38</span><span class="pill">⏱ 约 2 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -76,7 +77,7 @@
   <div class="kicker">§3 · 前提条件</div>
   <h2>跑单因子方差分析前，先看哪三道门槛？</h2>
   <p>教材 p.33 给出三个基本假定：<b>① 独立性</b>（各组样本相互独立）、<b>② 正态性</b>（每组近似服从正态分布，样本稍大时较稳健）、<b>③ 方差齐性</b>（各组离散程度大致相等）。
-    在 SPSS 里最常盯住的门槛指标是 <b>Levene 方差齐性检验</b>。拖动下方滑块让第 3 组变散，观察 Levene 的 Sig. 何时跌破 0.05。</p>
+    在统计检验中最常盯住的门槛指标是 <b>Levene 方差齐性检验</b>。拖动下方滑块让第 3 组变散，观察 Levene 的 Sig. 何时跌破 0.05。</p>
   <div class="toolbar">
     <label class="ctl">第 3 组离散倍数 <input type="range" id="lvMul" min="0.5" max="5.0" step="0.1" value="1.0"><b id="lvMulV"></b></label>
     <button class="btn small" id="lvOk">恢复方差齐</button>
@@ -90,15 +91,15 @@
       <div class="msg" id="lvOut"></div>
     </div>
   </div>
-  <div class="warnbox"><b>如果方差不齐（Levene Sig. &lt; 0.05）怎么办？</b>不要硬看普通 ANOVA 表！在 SPSS 的 One-Way ANOVA → Options 里勾选 <b>Welch</b> 稳健检验，并在 Post Hoc 里改用不假定方差齐性的方法（如 <b>Tamhane's T2</b> 或 Games-Howell）。</div>
+  <div class="warnbox"><b>如果方差不齐（Levene Sig. &lt; 0.05）怎么办？</b>不要硬看普通 ANOVA 表！应改用 <b>Welch</b> 稳健方差分析检验，事后比较也应改用不假定方差齐性的方法（如 <b>Tamhane's T2</b> 或 Games-Howell）。</div>
 </section>
 
 <!-- ============ S4 ============ -->
-<section class="card" id="s4" data-nav="SPSS 结果表（例 3.1）">
+<section class="card" id="s4" data-nav="方差分析表（例 3.1）">
   <div class="kicker">§4 · 教材例 3.1（表 3.1 &amp; 表 3.19）</div>
-  <h2>读懂 SPSS One-Way ANOVA 表：竞争者数量影响销售额吗？</h2>
+  <h2>读懂单因子方差分析表：竞争者数量影响销售额吗？</h2>
   <p>教材例 3.1：在某区域按周边竞争者数量（0 个、1 个、2 个、3 个以上）各抽 3 家超市，共 12 家，记录年销售额。
-    <b>上下拖动任意一家超市的圆点</b>，观察右侧 SPSS 输出表如何实时重算；<b>点击表格里的黄色格子</b>查看每一列的含义。</p>
+    <b>上下拖动任意一家超市的圆点</b>，观察右侧方差分析表如何实时重算；<b>点击表格里的黄色格子</b>查看每一列的含义。</p>
   <div class="row">
     <div class="col" style="flex:0 1 400px">
       <div class="stage"><svg id="exPlot"></svg></div>
@@ -113,8 +114,6 @@
       <div class="msg" id="exOut"></div>
     </div>
   </div>
-  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Compare Means 比较均值</span><span>One-Way ANOVA 单因素 ANOVA</span></div>
-    将“销售额”选入 <b>Dependent List（因变量列表）</b>，“竞争者”选入 <b>Factor（因子）</b>；点 <b>Options</b> 勾选 <i>Descriptive</i>（描述统计）和 <i>Homogeneity of variance test</i>（方差齐性检验），点 OK。</div>
 </section>
 
 <!-- ============ S5 ============ -->
@@ -138,8 +137,6 @@
     <div class="col def"><b>LSD vs Bonferroni：</b>LSD 沿用 pooled MSW 做两两 t 检验，最容易检出差异但未校正误判率；Bonferroni 直接把每个 p 值乘以比较对数（4 组有 6 对，p × 6，最大为 1），更保守稳健。</div>
     <div class="col warnbox"><b>常见误区：</b>如果总体 ANOVA 表的 F 检验本身<b>不显著</b>（Sig. ≥ 0.05），就说明整体没发现差异，<b>不要</b>再去翻事后比较表挑显著的配对！</div>
   </div>
-  <div class="spss"><div class="menu-path"><span>One-Way ANOVA 对话框</span><span>Post Hoc... 两两比较</span></div>
-    在上方 <i>Equal Variances Assumed</i>（假定方差齐）栏勾选 <b>LSD</b> 或 <b>Bonferroni</b>（科研论文也常用 Tukey）；若 Levene 不齐，则改选下方 <i>Equal Variances Not Assumed</i> 栏的 <b>Tamhane's T2</b>。</div>
 </section>
 
 <!-- ============ S6 ============ -->
@@ -148,6 +145,7 @@
   <h2>该用哪种检验？动手分分类</h2>
   <p>把下面的实际问题分到最合适的检验方法里，巩固第 2 课与本课的边界。</p>
   <div id="sortGame"></div>
+  <div class="note" style="margin-top:14px"><b>💻 软件实操指路：</b>如需在 SPSS 里运行单因子方差分析、方差齐性检验与事后多重比较，见 <a href="../spss/lesson4.html">📊 SPSS 实操第 4 课</a>。</div>
 </section>
 
 <!-- ============ EXERCISES ============ -->
@@ -162,7 +160,7 @@
   </div>
 
   <div class="ex" id="e2" data-prog="L3E2" data-nav="读 ANOVA 表">
-    <h3><span class="tag">E2</span>读懂 SPSS 单因子方差分析表（随机生成）</h3>
+    <h3><span class="tag">E2</span>读懂单因子方差分析表（随机生成）</h3>
     <p>下面是一份随机生成的 4 组单因子 ANOVA 输出（含 Levene 检验与方差分析表）。先判断方差齐性，再判断总体均值差异是否显著。点“换一份”可反复练习。</p>
     <div id="e2Table"></div>
     <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
@@ -181,8 +179,8 @@
   </div>
 
   <div class="ex" id="e5" data-prog="L3E5" data-nav="写出规范结论">
-    <h3><span class="tag">E5</span>用一句话写结论（对应周五 SPSS 上机）</h3>
-    <p>教材例 3.1 的 SPSS 结果：Levene Sig. = .554；ANOVA 表 F(3, 8) = 5.124，Sig. = .029；LSD 事后比较显示“2 个竞争者”（526.67）显著高于“0 个”（388.33，p = .016）和“1 个”（360.00，p = .006），其余两两不显著。哪一句结论最规范？</p>
+    <h3><span class="tag">E5</span>用一句话写结论</h3>
+    <p>教材例 3.1 的方差分析结果：Levene Sig. = .554；ANOVA 表 F(3, 8) = 5.124，Sig. = .029；LSD 事后比较显示“2 个竞争者”（526.67）显著高于“0 个”（388.33，p = .016）和“1 个”（360.00，p = .006），其余两两不显著。哪一句结论最规范？</p>
     <div id="e5Box"></div>
   </div>
 </section>

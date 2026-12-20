@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课 · 均值比较与方差分析实操 · SPSS 实操</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+</head>
+<body data-course="spss" data-lesson="4" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L4</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 4 课</div>
+  <h1>均值比较与方差分析实操</h1>
+  <p>从“1 组均值和标准比”到“2 组独立/配对对比”，再到“3 组以上单因子 ANOVA”以及“多因子交互与协方差分析 ANCOVA”——
+     这一课覆盖教材第 2–3 章全部 5 种均值检验的完整 SPSS 菜单路径、关键子对话框勾选与真实输出表读数。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 5 · Day 10</span>
+    <span class="pill src">📖 第 2 章 + 第 3 章</span>
+    <span class="pill">⏱ 约 2 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1: One-Sample T Test ============ -->
+<section class="card" id="s1" data-nav="单样本 t 检验">
+  <div class="kicker">§1 · Analyze › Compare Means › One-Sample T Test（例 2.1）</div>
+  <h2>单样本 t 检验：样本均值与已知标准值比</h2>
+  <p>教材例 2.1：随机抽取 20 名员工的工资水平（<code>salary</code>，单位：千美元），检验总体平均工资是否等于 <b>36</b> 千美元。
+     操作非常短，但 90% 的初学者会漏改右下角的 <code>Test Value</code>！</p>
+  <div id="wT1" data-prog="L4S1"></div>
+</section>
+
+<!-- ============ S2: Independent-Samples T Test ============ -->
+<section class="card" id="s2" data-nav="独立样本 t 检验">
+  <div class="kicker">§2 · Analyze › Compare Means › Independent-Samples T Test（例 2.2）</div>
+  <h2>独立样本 t 检验：两组互不相干对象比均值</h2>
+  <p>教材例 2.2：比较男性（12 人，编码 <code>0</code>）与女性（8 人，编码 <code>1</code>）员工的平均工资是否有显著差异。
+     操作必踩点是 <b>Define Groups</b>；读表必会<b>两步读表法（先 Levene 后选行）</b>。</p>
+  <div id="wTind" data-prog="L4S2"></div>
+  <div class="warnbox"><b>经典排错：为什么 OK 按钮一直是灰的？</b>把 <code>gender</code> 放进 <code>Grouping Variable</code> 后，框里会显示 <code>gender(? ?)</code>——两个问号表示 SPSS 还不知道你要拿哪两个编码去比。必须点开 <b>Define Groups...</b> 填好 <code>Group 1</code> 和 <code>Group 2</code>（必须与数据视图里的真实编码完全一致，比如 0/1 或 1/2），问号消失后 <b>OK</b> 才会亮起！</div>
+</section>
+
+<!-- ============ S3: Paired-Samples T Test ============ -->
+<section class="card" id="s3" data-nav="配对样本 t 检验">
+  <div class="kicker">§3 · Analyze › Compare Means › Paired-Samples T Test（例 2.3）</div>
+  <h2>配对样本 t 检验：同一批对象的前后配对比较</h2>
+  <p>教材例 2.3：检验同一批 20 名员工的<b>目前工资（<code>salary</code>）</b>与<b>初始工资（<code>salbegin</code>）</b>是否有显著差异。
+     注意数据格式：配对的两个变量必须是数据视图里的<b>两列</b>（宽格式），而不是一列数值加一列分组！</p>
+  <div id="wTpair" data-prog="L4S3"></div>
+</section>
+
+<!-- ============ S4: One-Way ANOVA ============ -->
+<section class="card" id="s4" data-nav="One-Way ANOVA">
+  <div class="kicker">§4 · Analyze › Compare Means › One-Way ANOVA（例 3.1）</div>
+  <h2>单因子方差分析：3 组及以上均值对比 + 齐性与事后比较</h2>
+  <p>教材例 3.1：比较周围竞争者数量（<code>0个 / 1个 / 2个 / 3个以上</code>，共 4 组）对超市年销售额的影响。
+     如果只放变量直接点 OK，只能看到一张总 F 检验表，<b>既不知道方差齐不齐，也不知道究竟哪两组有差异</b>——所以一定要点开 <b>Post Hoc</b> 和 <b>Options</b>！</p>
+  <div id="wAnova1" data-prog="L4S4"></div>
+</section>
+
+<!-- ============ S5: GLM Univariate ============ -->
+<section class="card" id="s5" data-nav="GLM Univariate">
+  <div class="kicker">§5 · Analyze › General Linear Model › Univariate（例 3.3 / 3.4）</div>
+  <h2>多因子方差分析与协方差分析（GLM Univariate）</h2>
+  <p>当同时存在 <b>2 个及以上分类因子</b>（如教材例 3.3：竞争者数量 × 超市位置，看主效应与交互作用），或者需要控制一个<b>连续协变量</b>（如教材例 3.4：控制初始工资 <code>salbegin</code>，看工作类别 <code>jobcat</code> 对目前工资的影响）时，统一走 <code>Analyze › General Linear Model › Univariate</code>！</p>
+  <div id="wGlm" data-prog="L4S5"></div>
+
+  <h3 style="margin-top:18px">教材例 3.3 与例 3.4 真实输出表对照（点击黄色格子看解读）</h3>
+  <div class="toolbar">
+    <button class="btn sel small" id="glmEx33">例 3.3 · 双因子有交互（表 3.23）</button>
+    <button class="btn small" id="glmEx34">例 3.4 · 协方差分析 ANCOVA（表 3.27）</button>
+  </div>
+  <div id="glmOut"></div>
+  <div class="msg" id="glmExp"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L4E1" data-nav="5 种均值检验归类">
+    <h3><span class="tag">E1</span>5 种均值检验菜单归类</h3>
+    <p>把下面 10 个研究场景卡片放进对应的 SPSS 菜单入口。</p>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L4E2" data-nav="Define Groups 排错">
+    <h3><span class="tag">E2</span>Independent-Samples T Test 常见报错排错</h3>
+    <p>某同学在数据视图里把“性别”编码为 <code>1 = 男, 2 = 女</code>，但在独立样本 t 检验的 <code>Define Groups</code> 中填了 <code>Group 1 = 0, Group 2 = 1</code> 并点 OK，结果 SPSS 报错 <i>"The t cannot be computed because at least one of the groups is empty."</i> 最直接的原因是？</p>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L4E3" data-nav="One-Way ANOVA 必点项">
+    <h3><span class="tag">E3</span>One-Way ANOVA 子对话框与读表判断（判断对错）</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L4E4" data-nav="GLM 交互图步骤排序">
+    <h3><span class="tag">E4</span>排列 GLM Univariate 双因子交互分析与交互折线图的正确步骤</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L4E5" data-nav="独立样本 t 检验读表">
+    <h3><span class="tag">E5</span>两步读表实战（随机独立样本 t 检验）</h3>
+    <p>下面是一份由 <code>St.tTestInd</code> 实时生成的独立样本 t 检验输出表。先看 Levene 决定读哪一行，再判断均值差异是否显著。点“换一份”可反复练习。</p>
+    <div id="e5Table"></div>
+    <div class="toolbar"><button class="btn small" id="e5New">换一份 🎲</button></div>
+    <div id="e5Q"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson5.html" style="color:inherit">第 5 课：相关分析与线性回归实操 →</a></h2>
+  <p>比较完组间均值，下一步进入连续变量之间的关联与预测：Bivariate/Partial 相关，以及 Linear 回归（Enter/Stepwise、VIF、DW 与残差图）。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson4.js"></script>
+</body>
+</html>

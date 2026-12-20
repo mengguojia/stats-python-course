@@ -5,7 +5,8 @@ const METHODS = [
     id: 'ttest', name: 't 检验（单样本/独立/配对）', cat: '均值比较', ch: 'Ch2', lesson: 2,
     problem: '比较 2 组平均值有没有差异（或与已知标准值比较）',
     data: '1 个二分类分组变量 + 1 个连续数值变量（或同一批人前后两次测量）',
-    spss: ['Analyze', 'Compare Means', 'Independent / Paired / One-Sample T Test'],
+    spssLink: { url: '../spss/lesson4.html', label: 'SPSS 第 4 课' },
+    pyLink: { url: '../python/index.html', label: 'Python 课程' },
     keys: 'Levene 方差齐性 Sig.（决定读哪一行）、t 检验 Sig.(2-tailed) < 0.05',
     tip: '同一批人前后对比必须用配对 t 检验，不能当成独立样本！',
   },
@@ -13,7 +14,8 @@ const METHODS = [
     id: 'anova', name: '方差分析 ANOVA（单/双因子）', cat: '均值比较', ch: 'Ch3', lesson: 3,
     problem: '比较 3 组及以上平均值有没有差异，或同时看两个因素及其交互作用',
     data: '1–2 个分类分组变量 + 1 个连续数值变量',
-    spss: ['Analyze', 'Compare Means / General Linear Model', 'One-Way ANOVA / Univariate'],
+    spssLink: { url: '../spss/lesson4.html', label: 'SPSS 第 4 课' },
+    pyLink: { url: '../python/lesson12.html', label: 'Python 第 12 课' },
     keys: '组间 F 检验 Sig. < 0.05、事后多重比较（LSD/Bonferroni）、交互折线图是否交叉',
     tip: '3 组以上切忌反复两两做 t 检验，否则假阳性率会飙升。',
   },
@@ -21,7 +23,8 @@ const METHODS = [
     id: 'corr', name: '相关分析（Pearson / Spearman / 偏相关）', cat: '相关与回归', ch: 'Ch5', lesson: 5,
     problem: '看两个数值变量之间有没有同步变化关系（不区分谁预测谁）',
     data: '2 个数值变量（等级/偏态数据用 Spearman；控制第三变量用偏相关）',
-    spss: ['Analyze', 'Correlate', 'Bivariate / Partial'],
+    spssLink: { url: '../spss/lesson5.html', label: 'SPSS 第 5 课' },
+    pyLink: { url: '../python/lesson11.html', label: 'Python 第 11 课' },
     keys: '相关系数 r 的正负与绝对值大小（|r| 越近 1 越强）、Sig. < 0.05',
     tip: '相关 ≠ 因果！看到强相关先想想背后有没有“第三变量”。',
   },
@@ -29,7 +32,8 @@ const METHODS = [
     id: 'ols', name: '一元 / 多元线性回归（含哑变量与诊断）', cat: '相关与回归', ch: 'Ch6', lesson: 7,
     problem: '用多个因素解释或预测一个连续数值结果，量化每个因素的影响大小',
     data: '多个自变量（分类自变量转 0/1 哑变量）+ 1 个连续数值因变量',
-    spss: ['Analyze', 'Regression', 'Linear'],
+    spssLink: { url: '../spss/lesson5.html', label: 'SPSS 第 5 课' },
+    pyLink: { url: '../python/lesson12.html', label: 'Python 第 12 课' },
     keys: '调整 R²、ANOVA 整体 F 检验 Sig.、各变量 B 与 Sig.、共线性 VIF (<10)、DW (≈2)',
     tip: '建模后别忘排雷：VIF 查共线性、残差散点图看喇叭口（异方差）、DW 看自相关。',
   },
@@ -37,7 +41,8 @@ const METHODS = [
     id: 'cluster', name: '聚类分析（系统聚类 / K-Means）', cat: '分类与分群', ch: 'Ch7', lesson: 9,
     problem: '没有事先标签，想按相似度自动把样本分成几群（无监督分群）',
     data: '多个数值指标（没有因变量 Y）',
-    spss: ['Analyze', 'Classify', 'Hierarchical Cluster / K-Means Cluster'],
+    spssLink: { url: '../spss/lesson7.html', label: 'SPSS 第 7 课' },
+    pyLink: { url: '../python/lesson13.html', label: 'Python 第 13 课' },
     keys: '聚类前务必先做 Z 标准化、树状图（层次聚类）或各类中心均值（K-Means）',
     tip: '不同指标量纲不同（如元 vs 百分比），不标准化会被大数字指标完全主导！',
   },
@@ -45,41 +50,46 @@ const METHODS = [
     id: 'lda', name: '判别分析（LDA）', cat: '分类与分群', ch: 'Ch8', lesson: 10,
     problem: '已有明确的分类标签（2 类或 3+ 类），想建规则给新样本归类',
     data: '多个数值指标 + 1 个已知分类标签（有监督分类）',
-    spss: ['Analyze', 'Classify', 'Discriminant'],
-    keys: 'Classification Results 分类结果表（混淆矩阵）的整体判别正确率',
+    spssLink: { url: '../spss/lesson6.html', label: 'SPSS 第 6 课' },
+    pyLink: { url: '../python/lesson14.html', label: 'Python 第 14 课' },
+    keys: '分类结果表（混淆矩阵）的整体判别正确率与留一交叉验证准确率',
     tip: '有标签用判别，没标签用聚类——这是两者最本质的分界线。',
   },
   {
     id: 'pca', name: '主成分分析（PCA）', cat: '降维浓缩', ch: 'Ch9', lesson: 11,
     problem: '指标太多且高度相关，想浓缩成 2–3 个互不相关的综合得分或排名',
     data: '多个高度相关的连续数值指标（无因变量）',
-    spss: ['Analyze', 'Dimension Reduction', 'Factor（主成分法，不旋转）'],
-    keys: '特征值 > 1、总方差解释表累计贡献率（通常 ≥ 80%）、碎石图拐点',
+    spssLink: { url: '../spss/lesson8.html', label: 'SPSS 第 8 课' },
+    pyLink: { url: '../python/lesson13.html', label: 'Python 第 13 课' },
+    keys: '特征值 > 1、总方差解释表累计贡献率（通常 ≥ 80%）、碎石图拐点、载荷 ÷ √特征值',
     tip: 'PCA 侧重数学降维、综合评价排名或消除回归共线性，不强求给主成分命名。',
   },
   {
     id: 'fa', name: '因子分析（FA）', cat: '降维浓缩', ch: 'Ch10', lesson: 12,
     problem: '从众多表面指标（如问卷题项）中挖掘背后的少数潜在维度并命名',
     data: '多个相关性较强的数值指标（需通过 KMO 与 Bartlett 检验）',
-    spss: ['Analyze', 'Dimension Reduction', 'Factor（勾选 KMO + Varimax 旋转 + 按大小排序）'],
-    keys: 'KMO > 0.6、Bartlett Sig. < 0.05、共同度 h²、旋转后成分矩阵（载荷黑白分明）',
+    spssLink: { url: '../spss/lesson8.html', label: 'SPSS 第 8 课' },
+    pyLink: { url: '../python/lesson13.html', label: 'Python 第 13 课' },
+    keys: 'KMO > 0.6、Bartlett Sig. < 0.05、共同度 h²、Varimax 旋转后因子载荷表（黑白分明）',
     tip: '算综合得分若用旋转后因子得分，权重必须同步使用旋转后的特征根！',
   },
   {
     id: 'chi2', name: '列联表卡方检验', cat: '定性数据', ch: 'Ch13.2', lesson: 13,
     problem: '看两个分类变量（如性别 × 消费偏好）之间是否存在关联',
     data: '2 个分类变量（整理成交叉计数表）',
-    spss: ['Analyze', 'Descriptive Statistics', 'Crosstabs（勾选 Chi-square）'],
-    keys: 'Pearson Chi-Square 卡方值与 Sig. < 0.05、期望频数 < 5 的格子比例',
+    spssLink: { url: '../spss/lesson3.html', label: 'SPSS 第 3 课' },
+    pyLink: { url: '../python/lesson11.html', label: 'Python 第 11 课' },
+    keys: 'Pearson 卡方值与 Sig. < 0.05、期望频数 < 5 的格子比例（≤ 20%）、Cramer\'s V',
     tip: '若超过 20% 格子期望频数 < 5（或 2×2 表有 < 5），要看 Fisher 精确检验。',
   },
   {
     id: 'logit', name: '二元 Logistic 回归', cat: '定性数据', ch: 'Ch13.4', lesson: 14,
     problem: '用多个因素预测“是/否（0/1）”二分类结果，并量化各因素的促升/抑制作用',
     data: '多个自变量（数值或分类）+ 1 个 0/1 二分类因变量',
-    spss: ['Analyze', 'Regression', 'Binary Logistic'],
-    keys: 'Variables in the Equation 的 B 正负、Sig. < 0.05、Exp(B)（>1 促升、<1 抑制）、分类正确率',
-    tip: 'Exp(B) 是“优势比”不是“概率比”；SPSS 默认预测 y = 1 的概率。',
+    spssLink: { url: '../spss/lesson6.html', label: 'SPSS 第 6 课' },
+    pyLink: { url: '../python/lesson12.html', label: 'Python 第 12 课' },
+    keys: 'Logistic 回归参数表的 B 正负、Sig. < 0.05、Exp(B)（>1 促升、<1 抑制）、分类正确率',
+    tip: 'Exp(B) 是“优势比”不是“概率比”；模型默认预测 y = 1 的发生概率。',
   },
 ];
 const METHOD_MAP = Object.fromEntries(METHODS.map(m => [m.id, m]));
@@ -201,18 +211,19 @@ const METHOD_MAP = Object.fromEntries(METHODS.map(m => [m.id, m]));
     panel.innerHTML = '';
     if (METHOD_MAP[cur.id]) {
       const m = METHOD_MAP[cur.id];
-      const pathHtml = m.spss.map(s => `<span>${s}</span>`).join('');
       panel.innerHTML = `
         <div class="def" style="margin:8px 0">
           <div style="font-size:12px;font-weight:700;color:var(--accent)">推荐方法（${m.ch}）</div>
           <div style="font-size:20px;font-weight:800;margin:2px 0 6px">${m.name}</div>
           <p style="margin:4px 0"><b>适用问题：</b>${m.problem}</p>
           <p style="margin:4px 0"><b>数据要求：</b>${m.data}</p>
-          <p style="margin:4px 0"><b>SPSS 必盯数字：</b><span style="background:var(--gold-soft);padding:1px 6px;border-radius:5px;color:#6b4500;font-weight:600">${m.keys}</span></p>
+          <p style="margin:4px 0"><b>核心判断指标：</b><span style="background:var(--gold-soft);padding:1px 6px;border-radius:5px;color:#6b4500;font-weight:600">${m.keys}</span></p>
         </div>
-        <div class="spss"><div class="menu-path">${pathHtml}</div>${m.tip}</div>
+        <div class="tip"><b>避坑提醒：</b>${m.tip}</div>
         <div class="toolbar">
           <a class="btn primary small" href="lesson${m.lesson}.html">直达第 ${m.lesson} 课复习 →</a>
+          <a class="btn small" href="${m.spssLink.url}">📊 ${m.spssLink.label}</a>
+          <a class="btn small" href="${m.pyLink.url}">🐍 ${m.pyLink.label}</a>
           <button class="btn small" id="s1BackBtn">← 返回上一步</button>
           <button class="btn ghost small" id="s1RestartBtn">再查一个问题</button>
         </div>`;
@@ -244,7 +255,7 @@ const METHOD_MAP = Object.fromEntries(METHODS.map(m => [m.id, m]));
     const list = METHODS.filter(m => {
       if (cat !== 'all' && m.cat !== cat) return false;
       if (!q) return true;
-      return (m.name + m.problem + m.data + m.keys + m.spss.join(' ') + m.ch).toLowerCase().includes(q);
+      return (m.name + m.problem + m.data + m.keys + m.tip + m.ch).toLowerCase().includes(q);
     });
     const grid = $('#s2Grid');
     grid.innerHTML = '';
@@ -258,7 +269,7 @@ const METHOD_MAP = Object.fromEntries(METHODS.map(m => [m.id, m]));
         <h3 class="mtitle">${m.name}</h3>
         <div class="mmeta"><b>解决：</b>${m.problem}<br><b>数据：</b>${m.data}</div>
         <div class="mkey"><b>盯住：</b>${m.keys}</div>
-        <div class="mmeta" style="font-family:var(--mono);font-size:12px;color:var(--teal)">SPSS: ${m.spss.join(' › ')}</div>
+        <div class="mmeta" style="font-size:12px"><b>对应实操课：</b><a href="${m.spssLink.url}">📊 ${m.spssLink.label}</a> · <a href="${m.pyLink.url}">🐍 ${m.pyLink.label}</a></div>
       `, grid);
     });
   };
@@ -278,7 +289,7 @@ const METHOD_MAP = Object.fromEntries(METHODS.map(m => [m.id, m]));
       rows: [
         ['适用组数', '独立/配对 t 检验：恰好 <b>2 组</b>', '单因子方差分析 ANOVA：<b>3 组及以上</b>'],
         ['为什么不能混用', '2 组时 F 检验与独立 t 检验完全等价（F = t²）', '3 组以上反复做 t 检验会让总体假阳性率飙升'],
-        ['SPSS 关键步', '独立 t 看 Levene Sig. 选行；配对 t 看差值 Sig.', '先看整体 F 检验 Sig.，显著后再看事后两两比较'],
+        ['核心读表步骤', '独立 t 看 Levene Sig. 选行；配对 t 看差值 Sig.', '先看整体 F 检验 Sig.，显著后再看事后两两比较'],
       ],
       q: '想比较大一、大二、大三、大四四个年级学生的平均每周运动时长，应该用？',
       opts: ['做 6 次独立样本 t 检验', '单因子方差分析（One-Way ANOVA）+ 事后多重比较', '配对样本 t 检验'],
@@ -393,59 +404,59 @@ const METHOD_MAP = Object.fromEntries(METHODS.map(m => [m.id, m]));
       }
     };
     ask('① 优先选用哪种统计方法？', mOpts, sc.m, () => { if (!step1Ok) { step1Ok = true; updateScore(); } });
-    ask('② 跑出 SPSS 结果后，最该盯住哪几个数字？', kOpts, sc.k, () => { if (!step2Ok) { step2Ok = true; updateScore(); } });
+    ask('② 看到统计结果表后，最该盯住哪几个核心数字？', kOpts, sc.k, () => { if (!step2Ok) { step2Ok = true; updateScore(); } });
   };
   $('#s4Next').addEventListener('click', draw);
   draw();
 })();
 
-/* ================= §5 Day 20 SPSS Capstone Checklist (persisted) ================= */
+/* ================= §5 Full-Course Statistical Review Checklist (persisted) ================= */
 (() => {
-  const KEY = 'stats-day20-checklist';
+  const KEY = 'stats-review-checklist';
   const GROUPS = [
     {
-      title: '任务 1 · 主成分分析（PCA）综合评价',
-      hint: 'Analyze › Dimension Reduction › Factor（Extraction 选 Principal components，不旋转）',
+      title: '模块 1 · 描述统计与均值比较（L1–L4）',
+      hint: '正态性、方差齐性、t 检验、单/双因子 ANOVA 与交互效应',
       items: [
-        ['p1', '导入模拟或教材多指标 CSV/SAV，确认全部指标为数值型且无异常缺失'],
-        ['p2', '查看 Total Variance Explained 与碎石图，确定保留的主成分个数（累计贡献率 ≥ 80%）'],
-        ['p3', '勾选 Scores → Save as variables，用特征值权重在 Transform → Compute 中算出综合得分并排序'],
+        ['m1', '能根据偏态/异常值选择“均值±标准差”还是“中位数与四分位距”描述分布'],
+        ['m2', '能区分单样本、独立样本与配对样本 t 检验，并用 Levene 方差齐性检验选对结果行'],
+        ['m3', '能用 F 检验 + 事后多重比较分析 3 组以上差异，并从折线图判断是否交叉（交互作用）'],
       ],
     },
     {
-      title: '任务 2 · 因子分析（KMO + Varimax 旋转命名）',
-      hint: 'Analyze › Dimension Reduction › Factor（勾选 KMO & Bartlett + Varimax + Sorted by size）',
+      title: '模块 2 · 相关分析与线性回归（L5–L8）',
+      hint: '相关 ≠ 因果、调整 R²、哑变量解释、VIF 共线性与残差诊断',
       items: [
-        ['f1', '先过两道安检：核对 KMO > 0.6 且 Bartlett 球形检验 Sig. < 0.05'],
-        ['f2', '对比旋转前与旋转后（Varimax + 按大小排序）的载荷矩阵，确认载荷“黑白分明”'],
-        ['f3', '根据高载荷指标为每个公因子写出贴切的现实名称，并保存因子得分变量'],
+        ['r1', '能区分 Pearson、Spearman 与偏相关，写结论时严格避免把“相关”说成“因果”'],
+        ['r2', '能完整读懂线性回归的调整 R²、整体 F 检验、各变量偏回归系数 B、Sig. 与哑变量参照组'],
+        ['r3', '会用 VIF (<10) 排查多重共线性、残差图查异方差（喇叭口）、DW (≈2) 查自相关'],
       ],
     },
     {
-      title: '任务 3 · 列联表卡方检验',
-      hint: 'Analyze › Descriptive Statistics › Crosstabs（Statistics 勾选 Chi-square，Cells 勾选 Expected）',
+      title: '模块 3 · 无监督聚类与有监督判别（L9–L10）',
+      hint: 'Z 标准化、树状图 / K-Means、有无标签分界线与混淆矩阵',
       items: [
-        ['c1', '把两个分类变量分别放入 Row(s) 和 Column(s)，生成交叉频数表'],
-        ['c2', '检查表底注释：确认期望频数 < 5 的格子比例是否超过 20%（决定看 Pearson 卡方还是 Fisher）'],
-        ['c3', '读取卡方检验 Sig.，用一句话写出两个分类变量是否显著关联的结论'],
+        ['c1', '牢记聚类前必须先做 Z 标准化，避免大数值量纲指标主导欧氏距离'],
+        ['c2', '能对比系统聚类（树状图）与 K-Means（类中心均值），解释各群组的特征画像'],
+        ['c3', '明确“无标签用聚类、有标签用判别”，会读判别分类结果表（混淆矩阵）与留一验证准确率'],
       ],
     },
     {
-      title: '任务 4 · 二元 Logistic 回归',
-      hint: 'Analyze › Regression › Binary Logistic（Dependent 放 0/1 因变量，Covariates 放自变量）',
+      title: '模块 4 · 降维浓缩：主成分与因子分析（L11–L12）',
+      hint: '总方差解释表、载荷 ÷ √特征值、KMO/Bartlett 与 Varimax 旋转',
       items: [
-        ['l1', '确认因变量编码为 0/1，明确 SPSS 预测的是 y = 1 的发生概率'],
-        ['l2', '读 Variables in the Equation：挑出 Sig. < 0.05 的显著变量，按 Exp(B) > 1 或 < 1 解释促升/抑制'],
-        ['l3', '试着删去最不显著的自变量重跑一次，对比 Classification Table 整体预测正确率'],
+        ['d1', '会用“累计贡献率 ≥ 80%、特征值 > 1、碎石图拐点”确定主成分个数，并用载荷 ÷ √特征值求系数'],
+        ['d2', '做因子分析前先过两道安检：KMO > 0.6 且 Bartlett 球形检验 Sig. < 0.05'],
+        ['d3', '理解 Varimax 旋转“共同度与总方差不变、载荷黑白分明”，并会用旋转后特征根加权算综合得分'],
       ],
     },
     {
-      title: '任务 5 · 结业报告与 AI 审校（三条铁律）',
-      hint: '所有数字来自 SPSS 实算 → 自己先写 2–3 句结论 → 交给 AI 核对表述',
+      title: '模块 5 · 定性数据：卡方检验与 Logistic 回归（L13–L14）',
+      hint: '期望频数门槛、S 形曲线、Exp(B) 优势比与分类阈值',
       items: [
-        ['r1', '为上面 4 个任务各写 2–3 句规范结论（方向 + 大小 + 统计量 + Sig.）'],
-        ['r2', '把自写结论发给 AI 审校，重点排查是否把 Exp(B) 误写成“概率倍数”或误读 p 值'],
-        ['r3', '打开 Python 课程站，用 pandas + statsmodels + scikit-learn 复现同一份数据并核对一致'],
+        ['q1', '卡方检验先看期望频数 < 5 的格子占比（≤ 20%）与最小期望（≥ 1），再看 Pearson χ² 与 Cramer\'s V'],
+        ['q2', '理解 S 形曲线为何适合 0/1 因变量，明确模型默认预测 y = 1 的发生概率'],
+        ['q3', '能准确解读 Exp(B) 优势比（>1 促升、<1 抑制，不是概率倍数）与分类阈值对正判率的权衡'],
       ],
     },
   ];
@@ -456,7 +467,7 @@ const METHOD_MAP = Object.fromEntries(METHODS.map(m => [m.id, m]));
   const render = () => {
     const st = load();
     const nDone = ALL_IDS.filter(id => st[id]).length;
-    $('#s5ProgTxt').textContent = `已完成 ${nDone} / ${ALL_IDS.length} 步（${Math.round(nDone / ALL_IDS.length * 100)}%）`;
+    $('#s5ProgTxt').textContent = `已完成 ${nDone} / ${ALL_IDS.length} 条（${Math.round(nDone / ALL_IDS.length * 100)}%）`;
     $('#s5Bar').style.width = (nDone / ALL_IDS.length * 100) + '%';
 
     const list = $('#s5List');
@@ -544,18 +555,30 @@ Quiz.mcq($('#e4Box'), {
 
 Quiz.mcqList($('#e5Box'), [
   {
-    q: '<b>PCA 与因子分析</b>在 SPSS 中的统一菜单路径是？',
-    options: ['Analyze › Compare Means › One-Way ANOVA', 'Analyze › Dimension Reduction › Factor', 'Analyze › Classify › K-Means Cluster'],
-    answer: 1, explain: 'PCA 和因子分析都在 Dimension Reduction › Factor 中，差别在于是否看 KMO、做旋转与命名。',
+    q: '做<b>因子分析</b>前必须通过的两道“安检”，以及让因子载荷黑白分明的关键步骤分别是？',
+    options: [
+      'Levene 方差齐性检验；事后多重比较（LSD）',
+      'KMO (> 0.6) 与 Bartlett 球形检验 (Sig. < 0.05)；Varimax 正交旋转',
+      'VIF (< 10) 与 DW (≈ 2)；残差散点图诊断',
+    ],
+    answer: 1, explain: '因子分析先过 KMO 与 Bartlett 安检，再通过 Varimax 旋转让载荷向 0 和 ±1 两极分化以便命名。',
   },
   {
-    q: '<b>列联表卡方检验</b>在 SPSS 中的菜单路径是？',
-    options: ['Analyze › Descriptive Statistics › Crosstabs（勾选 Chi-square）', 'Analyze › Correlate › Bivariate', 'Analyze › Regression › Linear'],
-    answer: 0, explain: '交叉表与卡方检验都在 Descriptive Statistics › Crosstabs 中。',
+    q: '做<b>列联表卡方检验</b>时，检验结果是否可信的核心前提，以及衡量关联强弱的指标分别是？',
+    options: [
+      '期望频数 < 5 的格子不超过 20%（且无 < 1）；Cramer\'s V',
+      '总方差累计贡献率 ≥ 80%；碎石图拐点',
+      '调整 R² 接近 1；偏回归系数 B',
+    ],
+    answer: 0, explain: '卡方检验先看期望频数门槛，再读 Pearson χ² 的 Sig.，并用 Cramer\'s V（0–1）评估关联强弱。',
   },
   {
-    q: '<b>二元 Logistic 回归</b>在 SPSS 中的菜单路径与核心优势比列分别是？',
-    options: ['Analyze › Regression › Linear，看 Beta', 'Analyze › Classify › Discriminant，看 Wilks Lambda', 'Analyze › Regression › Binary Logistic，看 Variables in the Equation 中的 Exp(B)'],
-    answer: 2, explain: 'Binary Logistic 是 0/1 因变量回归的标准入口，核心解读 B、Sig.、Exp(B) 和分类正确率。',
+    q: '解读<b>二元 Logistic 回归参数表</b>时，判断变量显著性与促升/抑制方向的两个核心指标分别是？',
+    options: [
+      '方差贡献率与共同度 h²',
+      '组间 F 值与类中心均值',
+      'Wald 检验的 Sig. (< 0.05) 与优势比 Exp(B)（> 1 促升、< 1 抑制）',
+    ],
+    answer: 2, explain: 'Logistic 回归参数表的核心是 Wald Sig. 判断是否显著、Exp(B) 相对 1 的大小判断促升还是抑制，再配合分类表看预测准确率。',
   },
 ], 'L15E5');

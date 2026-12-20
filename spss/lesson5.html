@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 课 · 相关分析与线性回归实操 · SPSS 实操</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+</head>
+<body data-course="spss" data-lesson="5" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L5</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 5 课</div>
+  <h1>相关分析与线性回归实操</h1>
+  <p>从“两两看相关性”到“建立多元线性回归方程并做体检诊断”，这一课带你走通 SPSS 中最常用的四大实操流程：
+     <b>双变量与偏相关</b>、<b>Enter 强行进入 vs Stepwise 逐步回归</b>、<b>VIF / Durbin-Watson / 残差图诊断勾选</b>，以及<b>分类自变量转 0/1 哑变量入模</b>。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 10 · Day 15</span>
+    <span class="pill src">📖 第 5–6 章（例 5.1/5.2、例 6.6/6.7/6.12–6.14）</span>
+    <span class="pill">⏱ 约 45 分钟</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="双变量与偏相关">
+  <div class="kicker">§1 · 相关分析 · Analyze › Correlate</div>
+  <h2>双变量相关（Bivariate）与偏相关（Partial）</h2>
+  <p>在建立回归模型之前，先用<b>双变量相关</b>摸清变量两两之间的线性（<code>Pearson</code>）或单调等级（<code>Spearman</code>）关系；若怀疑两个变量之间的高相关其实是受“第三变量”牵连（如例 5.1 中 24 位数学家的<b>研究成果 x₁</b>、<b>工作时间 x₂</b>、<b>资助额 x₃</b> 与<b>年工资额 y</b>），就用<b>偏相关</b>固定干扰变量再看净相关。</p>
+
+  <h3 style="margin-top:16px">1.1 双变量相关（例 5.1：24 位数学家数据）</h3>
+  <div id="wBiv"></div>
+
+  <h3 style="margin-top:22px">1.2 偏相关分析（例 5.2：控制 x₁ 研究成果、x₂ 工作时间）</h3>
+  <p>简单相关矩阵里，年工资额 <code>y</code> 与资助额 <code>x3</code> 的 <code>r = 0.673 (p &lt; .001)</code>；但研究成果 <code>x1</code> 与资助额 <code>x3</code> 高度共线（<code>r = 0.992</code>）。下面用 <b>Partial</b> 剔除 <code>x1</code>、<code>x2</code> 的影响：</p>
+  <div id="wPart"></div>
+
+  <div class="note"><b>选 Pearson 还是 Spearman？</b>两个都是连续数值变量且近似正态 → 默认勾 <code>Pearson</code>；若含顺序等级变量（如 1–5 满意度）或有明显离群点/偏态 → 改勾或加勾 <code>Spearman</code>。显著性检验除非事先明确知道单向关系，一律保持默认 <code>Two-tailed</code>（双侧），并保留勾选 <code>Flag significant correlations</code> 让 SPSS 自动标 <code>*</code> / <code>**</code>。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="线性回归：Enter vs Stepwise">
+  <div class="kicker">§2 · 一元与多元线性回归 · Analyze › Regression › Linear</div>
+  <h2>线性回归基础：Enter 强行进入 vs Stepwise 逐步回归</h2>
+  <p>一元线性回归与多元线性回归在 SPSS 里使用<b>完全相同的菜单和主对话框</b>：<code>Dependent</code> 框放 1 个连续因变量，<code>Independent(s)</code> 框放 1 个（一元）或多个（多元）自变量。最关键的开关是右侧的 <b>Method（方法）</b>下拉菜单。</p>
+  <div id="wLin"></div>
+
+  <table class="plan-table" style="margin-top:16px">
+    <thead>
+      <tr><th>Method 方法</th><th>工作方式</th><th>典型使用场景</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Enter</code>（强行进入，默认）</td><td>把 <code>Independent(s)</code> 中全部变量一次性纳入方程</td><td>理论已确定核心解释变量（如例 6.6 销售额 + 流通费用预测利润）、需要保留控制变量</td></tr>
+      <tr><td><code>Stepwise</code>（逐步回归）</td><td>逐个引入显著变量，每步重新检验已入模变量并剔除不再显著者</td><td>候选变量多且存在共线性（如例 6.7 自动筛出工作时间与研究成果，剔除共线的资助额）</td></tr>
+      <tr><td><code>Forward</code> / <code>Backward</code></td><td>前进法只进不出；后退法全进后逐个剔除</td><td>辅助探索变量子集，通常不如 <code>Stepwise</code> 稳健</td></tr>
+    </tbody>
+  </table>
+  <div class="tip"><b>读线性回归输出记住“三张核心表”：</b>① <code>Model Summary</code> 看 <b>R Square / Adjusted R Square</b>（拟合优度）；② <code>ANOVA</code> 看 <b>F 与 Sig.</b>（方程整体是否显著）；③ <code>Coefficients</code> 看 <b>B（非标准化系数）、Beta（标准化系数）、t 与 Sig.</b>（写方程并判断每个自变量是否显著）。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="回归诊断勾选全攻略">
+  <div class="kicker">§3 · 回归体检 · Statistics... 与 Plots... 子对话框</div>
+  <h2>回归诊断勾选全攻略：VIF、Durbin-Watson 与残差图</h2>
+  <p>默认点击 <code>OK</code> 只能拿到基本三张表，不会输出共线性、自相关和残差诊断图。上机做多元回归时，务必养成习惯依次点开右侧的 <b>Statistics...</b> 和 <b>Plots...</b> 两个子对话框，把三大体检项一次勾全：</p>
+  <div id="wDiag"></div>
+
+  <table class="plan-table" style="margin-top:16px">
+    <thead>
+      <tr><th>违背假设类型</th><th>SPSS 勾选位置</th><th>输出看哪里</th><th>经验警戒线</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>多重共线性</b></td><td><code>Statistics...</code> → <code>Collinearity diagnostics</code></td><td>Coefficients 表右侧 <code>Tolerance</code> 与 <code>VIF</code></td><td><code>VIF ≥ 10</code>（或 Tolerance ≤ 0.1）为严重共线性（例 6.14 中 VIF 达 65）</td></tr>
+      <tr><td><b>残差自相关</b></td><td><code>Statistics...</code> → <code>Durbin-Watson</code></td><td>Model Summary 表最右列 <code>Durbin-Watson</code></td><td>越接近 <code>2</code> 越好；远小于 2 为正自相关（例 6.13 中 DW = 0.970）</td></tr>
+      <tr><td><b>异方差 / 非线性</b></td><td><code>Plots...</code> → <code>Y: *ZRESID</code>，<code>X: *ZPRED</code></td><td>标准化残差散点图</td><td>理想状态为 0 上下随机水平带；呈喇叭口/漏斗形提示异方差</td></tr>
+      <tr><td><b>残差正态性</b></td><td><code>Plots...</code> → <code>Histogram</code> / <code>Normal probability plot</code></td><td>残差直方图与 P-P 图</td><td>直方图近似钟形，P-P 图散点紧贴 45° 对角线</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="哑变量准备与进入回归">
+  <div class="kicker">§4 · 含定性自变量的回归 · Recode + Linear</div>
+  <h2>哑变量（虚拟变量）准备与进入回归</h2>
+  <p>线性回归 <code>Linear</code> 不会自动把多分类名义变量拆成哑变量（不像后面的二元 Logistic 有 <code>Categorical...</code> 按钮）。如果直接把 <code>region = 1, 2, 3</code> 塞进 <code>Independent(s)</code>，SPSS 会错误地认为“南部 = 2 × 东北”。正确做法是先用 L2 学过的 <b>Transform › Recode into Different Variables</b> 构造 <b>k − 1 个 0/1 哑变量</b>，再把它们放入回归。</p>
+  <div id="wDummy"></div>
+
+  <div class="note"><b>防踩坑口诀“k 类设 k − 1 个”：</b>3 个地区（东北和中北部、南部、西部）只需构造 <code>D1</code>、<code>D2</code> 两个 0/1 变量，不放入的“西部”（<code>D1 = 0, D2 = 0</code>）自动成为<b>参照组（Baseline）</b>。若把 3 个 0/1 变量全部放入，因为 <code>D1 + D2 + D3 = 1</code> 与常数项完全共线，会触发“哑变量陷阱”，SPSS 会强制剔除其中一个。</div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">全部完成后侧栏会出现 ✓ 标记，进度自动保存在本浏览器。</p>
+
+  <div class="ex" id="e1" data-prog="L5E1" data-nav="菜单路径配对">
+    <h3><span class="tag">E1</span>菜单路径配对：把任务放进正确的 SPSS 菜单</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L5E2" data-nav="诊断勾选在哪里">
+    <h3><span class="tag">E2</span>回归子对话框定位：这些选项分别在哪点开？</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L5E3" data-nav="Enter vs Stepwise">
+    <h3><span class="tag">E3</span>Enter 强行进入 vs Stepwise 逐步回归</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L5E4" data-nav="残差图与诊断排错">
+    <h3><span class="tag">E4</span>上机排错：判断下列回归操作说法对不对</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L5E5" data-nav="回归输出表读数">
+    <h3><span class="tag">E5</span>实战读表：从例 6.6 回归输出表提取关键数字</h3>
+    <p>回顾 §2 例 6.6（销售额 <code>x1</code>、流通费用 <code>x2</code> 预测利润额 <code>y</code>）的三张输出表，回答下面两个问题：</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson6.html" style="color:inherit">第 6 课：判别分析与二元 Logistic 回归实操 →</a></h2>
+  <p>当因变量不再是连续数值，而是“属于第 1 类还是第 2 类”“坐公交还是骑车”这类分类标签时，线性回归不再适用。下一课我们将一步步走通 <b>Classify › Discriminant</b> 与 <b>Regression › Binary Logistic</b> 的全套菜单、子对话框与输出表。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson5.js"></script>
+</body>
+</html>

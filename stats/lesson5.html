@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L5</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -149,11 +150,10 @@
 </section>
 
 <!-- ============ S6 ============ -->
-<section class="card" id="s6" data-nav="SPSS 怎么点 & 读表">
-  <div class="kicker">§6 · SPSS 怎么点 &amp; 结果表怎么看</div>
-  <h2>两张表：Bivariate Correlations 与 Partial Correlations</h2>
-  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Correlate 相关</span><span>Bivariate 双变量</span></div>
-    把四个变量都选入 Variables；Correlation Coefficients 勾 Pearson（数值变量）或 Spearman（顺序变量）；Test of Significance 默认 Two-tailed（双侧），点 OK。</div>
+<section class="card" id="s6" data-nav="读懂相关矩阵表">
+  <div class="kicker">§6 · 相关矩阵与偏相关结果表</div>
+  <h2>两张核心输出表：双变量相关矩阵与偏相关表</h2>
+  <p>统计软件通常用一张<b>相关矩阵表</b>同时呈现所有变量两两之间的相关系数与显著性检验结果。切换 Pearson 与 Spearman，并<b>点击表格里的黄色格子</b>查看解读。</p>
   <div class="toolbar">
     <button class="btn small sel" id="bvP">Pearson（表 5.2）</button>
     <button class="btn small" id="bvS">Spearman</button>
@@ -161,11 +161,10 @@
   <div id="bvTable"></div>
   <div class="msg" id="bvExp"></div>
   <div class="def"><b>读相关矩阵三步：</b>① 矩阵关于对角线对称，只看一半；② 看 Correlation 的正负与大小；③ 看 Sig.(2-tailed) 或星号：<b>*</b> 表示 p &lt; 0.05，<b>**</b> 表示 p &lt; 0.01。</div>
-  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Correlate</span><span>Partial 偏相关</span></div>
-    把“年工资额 [y]”和“资助额 [x3]”选入 Variables，把“研究成果 [x1]”“工作时间 [x2]”选入 Controlling for，点 OK。</div>
   <div id="ptTable"></div>
   <div class="msg" id="ptExp"></div>
   <div class="msg ok" id="ptOut"></div>
+  <div class="note" style="margin-top:14px"><b>💻 软件实操指路：</b>如需在 SPSS 里运行双变量相关（Pearson / Spearman）与偏相关分析，见 <a href="../spss/lesson5.html">📊 SPSS 实操第 5 课</a>。</div>
 </section>
 
 <!-- ============ EXERCISES ============ -->
@@ -181,7 +180,7 @@
 
   <div class="ex" id="e2" data-prog="L5E2" data-nav="读相关矩阵">
     <h3><span class="tag">E2</span>读相关矩阵（随机生成的数据）</h3>
-    <p>下面是一份随机生成的 SPSS 相关矩阵。回答两个问题；点“换一份”可以反复练。</p>
+    <p>下面是一份随机生成的相关矩阵表。回答两个问题；点“换一份”可以反复练。</p>
     <div id="e2Table"></div>
     <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
     <div id="e2Q"></div>

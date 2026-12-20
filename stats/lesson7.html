@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L7</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,9 +22,9 @@
   <div class="kicker">第二部分 · 第 7 课</div>
   <h1>多元回归、逐步回归与哑变量</h1>
   <p>现实里，影响利润、工资或成绩的因素从来不止一个。把多个自变量同时放进模型，就能回答<b>“控制其他因素不变，每个因素各自贡献了多少”</b>。
-    这一课带你读懂多元回归的三张 SPSS 表、亲手勾选变量体验<b>调整 R²</b>、用动画看懂<b>逐步回归</b>，再把分类变量变成 <b>0/1 哑变量</b>，并附 <b>Day 10 周五上机清单</b>。</p>
+    这一课带你读懂多元回归的三张核心结果表、亲手勾选变量体验<b>调整 R²</b>、用动画看懂<b>逐步回归</b>，再把分类变量变成 <b>0/1 哑变量</b>，并附 <b>Day 10 阶段复盘清单</b>。</p>
   <div class="meta">
-    <span class="pill day">📅 Day 9–10（含 Day 10 周五上机清单）</span>
+    <span class="pill day">📅 Day 9–10（含阶段复盘清单）</span>
     <span class="pill src">📖 第 6 章 6.2–6.4 p.108–127</span>
     <span class="pill">⏱ 约 2 小时</span>
   </div>
@@ -34,7 +35,7 @@
   <div class="kicker">§1 · 教材例 6.6 · 多元回归三张核心表</div>
   <h2>同时放进多个自变量：控制其他因素看净效应</h2>
   <p>教材<b>例 6.6（表 6.10）</b>：某产品 2009–2015 年（7 年）的销售额 <code>x₁</code>、流通费用 <code>x₂</code> 与利润额 <code>y</code>（单位：万元）。
-    建立二元回归 <code>ŷ = b₀ + b₁x₁ + b₂x₂</code>。<b>点击下方表格里的黄色格子</b>，掌握看懂 SPSS 三张核心表的四步口诀：</p>
+    建立二元回归 <code>ŷ = b₀ + b₁x₁ + b₂x₂</code>。<b>点击下方表格里的黄色格子</b>，掌握看懂多元回归三张核心结果表的四步口诀：</p>
   <div id="s1Tables"></div>
   <div class="msg" id="s1Exp"></div>
   <div class="def"><b>多元回归读表四步法：</b>① <b>Model Summary</b> 看 <b>Adjusted R Square</b>（拟合有多好）；② <b>ANOVA</b> 看整体 <b>F 和 Sig.</b>（&lt; 0.05 才继续往下看）；③ <b>Coefficients</b> 逐行看各变量的 <b>Sig.</b>（谁显著）与 <b>B 的正负和大小</b>（控制其他变量不变时的净效应）；④ 想比不同变量谁影响更大，看 <b>Beta</b> 的绝对值。</div>
@@ -48,10 +49,7 @@
   </div>
   <div class="msg ok" id="s1Pred"></div>
   <div class="note"><b>神奇的反差：</b>在简单相关里，流通费用与利润的相关系数是 <b>+0.080</b>（看起来居然是正的！），因为卖得越多、费用也越多。但放进多元回归<b>控制住销售额不变</b>后，流通费用的系数立刻变成 <b>−1.070（Sig. &lt; .001）</b>——销售额相同时，每多花 1 万元流通费，利润反而少 1.07 万元！这就是多元回归的价值。</div>
-  <div class="spss">
-    <div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Linear 线性</span></div>
-    因变量 <code>利润额</code> 放入 <b>Dependent</b>，把 <code>销售额</code> 和 <code>流通费用</code> 一起放入 <b>Independent(s)</b>，Method 选 <b>Enter</b>，点 OK。
-  </div>
+  <div class="note"><b>想在 SPSS 中亲手跑一遍？</b>多元线性回归、逐步回归与哑变量编码的软件操作详见 <a href="../spss/lesson5.html">SPSS 实操 · 第 5 课（相关与线性回归）</a>。</div>
 </section>
 
 <!-- ============ S2 ============ -->
@@ -94,9 +92,9 @@
 <!-- ============ S4 ============ -->
 <section class="card" id="s4" data-nav="逐步回归动画">
   <div class="kicker">§4 · 教材例 6.7 · 逐步回归</div>
-  <h2>逐步回归：让 SPSS 按 p 值自动“进变量、踢变量”</h2>
+  <h2>逐步回归：按 p 值自动“进变量、踢变量”</h2>
   <p>候选自变量很多、彼此还可能重叠时，可以用<b>逐步回归（Stepwise）</b>自动筛选精简模型。
-    SPSS 默认规则：<b>每一步把模型外 p 值最小且 ≤ 0.05 的变量拉进来；每拉进一个新变量，回头检查模型里有没有旧变量变得不显著（p ≥ 0.10），有就踢出去</b>，直到再无进出为止。</p>
+    经典默认规则：<b>每一步把模型外 p 值最小且 ≤ 0.05 的变量拉进来；每拉进一个新变量，回头检查模型里有没有旧变量变得不显著（p ≥ 0.10），有就踢出去</b>，直到再无进出为止。</p>
   <p>下面用 <code>St.ols</code> 实时重现教材<b>例 6.7（24 位数学家工资）</b>的逐步回归全过程。点“下一步”逐步观看：</p>
   <div class="toolbar">
     <button class="btn primary small" id="s4Next">下一步 ▶</button>
@@ -109,10 +107,7 @@
     <div class="col" style="flex:0 1 320px"><div class="stage"><svg id="s4Chart"></svg></div></div>
     <div class="col" style="flex:1 1 460px"><div id="s4Log"></div><div id="s4Table"></div></div>
   </div>
-  <div class="spss">
-    <div class="menu-path"><span>Analyze</span><span>Regression</span><span>Linear</span></div>
-    把 <code>Method</code> 下拉框从默认的 <b>Enter</b> 改为 <b>Stepwise</b>。点右上角 <b>Options</b> 可以看到默认门槛 <code>Entry = 0.05</code>、<code>Removal = 0.10</code>。
-  </div>
+  <div class="note"><b>阈值小贴士：</b>逐步回归常见默认门槛为引入阈值 <code>Entry = 0.05</code>、剔除阈值 <code>Removal = 0.10</code>（剔除门槛高于引入门槛，避免同一变量反复进出）。SPSS 中切换逐步回归的方法见 <a href="../spss/lesson5.html">SPSS 实操 · 第 5 课</a>。</div>
 </section>
 
 <!-- ============ S5 ============ -->
@@ -144,10 +139,10 @@
 </section>
 
 <!-- ============ S6 ============ -->
-<section class="card" id="s6" data-nav="Day 10 周五上机清单">
-  <div class="kicker">§6 · Day 10 周五集中实操</div>
-  <h2>Day 10 周五 SPSS 上机清单（第 2 周总实操）</h2>
-  <p>本周（Day 6–9）学完了方差分析、相关分析、一元及多元线性回归。打开 SPSS 导入一份校园或消费模拟 CSV（可用 Day 2 的 Prompt 模板让 AI 生成 80 行数据，含 1 个三分类地区变量 + 4 个数值变量），按下面 6 步逐项勾掉：</p>
+<section class="card" id="s6" data-nav="Day 10 阶段复盘清单">
+  <div class="kicker">§6 · Day 10 阶段复盘</div>
+  <h2>Day 10 阶段复盘清单（第 2 周核心方法汇总）</h2>
+  <p>本周（Day 6–9）学完了方差分析、相关分析、一元及多元线性回归。按下面 6 项逐一自查核心原理与结果解读要点（如需在 SPSS 中同步实操，请对照 <a href="../spss/lesson5.html">SPSS 实操 · 第 5 课</a>）：</p>
   <div id="s6Checklist"></div>
   <div class="msg" id="s6Status"></div>
 
@@ -169,7 +164,7 @@
 
   <div class="ex" id="e1" data-prog="L7E1" data-nav="读多元回归三张表">
     <h3><span class="tag">E1</span>读多元回归三张表（随机生成数据）</h3>
-    <p>下面是一份 3 个自变量的多元线性回归 SPSS 输出表。回答三个实战读表题，点“换一份”可反复练习。</p>
+    <p>下面是一份 3 个自变量的多元线性回归结果表。回答三个实战读表题，点“换一份”可反复练习。</p>
     <div id="e1Tables"></div>
     <div class="toolbar"><button class="btn small" id="e1New">换一份 🎲</button></div>
     <div id="e1Q"></div>
@@ -196,9 +191,9 @@
     <div id="e5Box"></div>
   </div>
 
-  <div class="ex" id="e6" data-prog="L7E6" data-nav="Day 10 上机选型">
-    <h3><span class="tag">E6</span>Day 10 周五上机场景选型</h3>
-    <p>把下面 8 个数据分析任务拖放到最合适的 SPSS 方法里（涵盖本周 Day 6–9 全部内容）：</p>
+  <div class="ex" id="e6" data-prog="L7E6" data-nav="第 2 周方法选型">
+    <h3><span class="tag">E6</span>第 2 周统计方法场景选型</h3>
+    <p>把下面 8 个数据分析任务拖放到最合适的统计方法里（涵盖本周 Day 6–9 全部内容）：</p>
     <div id="e6Box"></div>
   </div>
 </section>

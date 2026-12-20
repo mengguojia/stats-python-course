@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 课 · 聚类分析实操：系统聚类与 K-Means · SPSS 实操</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+<style>
+.pit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:12px; }
+.pit-card { border:1.5px solid #f59f00; border-radius:12px; padding:12px 14px; background:#fff9db; }
+.pit-card h4 { margin:0 0 6px; font-size:15px; color:#8c4a00; }
+.pit-card p { margin:0; font-size:13.5px; line-height:1.55; color:#493418; }
+.spss-inline-grp { border:1px solid #b5c0cf; border-radius:6px; background:#fff; padding:6px 9px; margin-top:8px; font-size:12.5px; }
+.spss-inline-grp .gt { font-weight:700; color:#334155; margin-bottom:4px; font-size:12px; }
+.spss-inline-opt { display:flex; align-items:center; gap:6px; padding:2px 5px; border-radius:4px; }
+.spss-inline-opt.hi { background:var(--gold-soft); outline:1.5px solid var(--gold); font-weight:700; color:#6b4500; }
+.dendro-box { background:#fff; border:1px solid #cdd5e0; border-radius:8px; padding:10px 12px; margin-top:10px; font-family:var(--mono); font-size:12.5px; overflow-x:auto; }
+</style>
+</head>
+<body data-course="spss" data-lesson="7" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L7</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第四部分 · 第 7 课</div>
+  <h1>聚类分析实操：系统聚类与 K-Means</h1>
+  <p>当你手头只有一批样本的多维指标、<b>没有现成分组标签</b>，想让 SPSS 自动“物以类聚”时，就要用到聚类分析。
+    本课以教材例 7.4 / 例 7.5（全国 31 个省市 6 项经济指标）为例，带你走通<b>系统聚类（Hierarchical Cluster）</b>与<b>K-Means 快速聚类</b>的完整点击路径，并避开最致命的“忘记标准化”大坑。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 15 · 周五 3</span>
+    <span class="pill src">📖 第 7 章 · 7.6 节</span>
+    <span class="pill">⏱ 约 1 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="系统聚类主对话框">
+  <div class="kicker">§1 · 系统聚类入口与主对话框</div>
+  <h2>Analyze › Classify › Hierarchical Cluster</h2>
+  <p>教材例 7.4 收集了 2015 年我国 31 个省市自治区的 6 项经济指标：<code>人均GDP</code>、<code>财政收入</code>、<code>固定资产投资</code>、<code>年末总人口</code>、<code>人均消费支出</code>、<code>社会消费品零售总额</code>，以及标识变量 <code>地区</code>。</p>
+  <p>点击下方<b>“下一步”</b>，一步步看清系统聚类主对话框里每个框该放什么，以及 <b>Q 型（样品聚类）</b>与 <b>R 型（变量聚类）</b>怎么切换：</p>
+  <div id="s1Walk"></div>
+  <div class="note"><b>为什么必须填 <code>Label Cases by</code>？</b>如果不把 <code>地区</code> 放进 <code>Label Cases by</code>，SPSS 输出的树状图左侧只会显示冰冷的行号 <code>1, 2, …, 31</code>，你还得对照数据表逐个反查哪个编号对应哪个省份。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="三大子对话框与树状图">
+  <div class="kicker">§2 · 系统聚类核心配置与输出解读</div>
+  <h2>Method、Plots、Save 三大子对话框 + 例 7.4 输出表</h2>
+  <p>系统聚类真正决定成败的选项都藏在右侧的子对话框里：<code>Method...</code> 管距离与标准化（<b>最容易忘勾 Z scores！</b>），<code>Plots...</code> 管树状图（<b>SPSS 默认不勾 Dendrogram！</b>），<code>Save...</code> 把类别标签直接写回数据表方便后续做方差分析或画图。</p>
+  <div id="s2Walk"></div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="K-Means 快速聚类">
+  <div class="kicker">§3 · K-Means 快速聚类实操（例 7.5）</div>
+  <h2>先手动 Z 标准化，再进 Analyze › Classify › K-Means Cluster</h2>
+  <p>当样本量很大（如成百上千条客户记录）时，系统聚类画出的树状图会密密麻麻完全看不清，这时改用 <b>K-Means 快速聚类</b>。但上机前务必记住一条铁律：</p>
+  <div class="warn"><b>⚠️ 最高频踩坑警告：</b>系统聚类的 <code>Method...</code> 里自带 <code>Transform Values → Z scores</code>；但 <b>K-Means 对话框里没有标准化选项！</b>如果各指标量纲不同（如“人均 GDP”上十万、“年末总人口”几千），必须<b>先通过 <code>Descriptives</code> 生成 <code>Z变量</code></b>，再把 <code>Z变量</code> 放进 K-Means！</div>
+  <div id="s3Walk"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="对比速查与常见踩坑">
+  <div class="kicker">§4 · 上机决策与排雷</div>
+  <h2>系统聚类 vs K-Means 上机速查表</h2>
+  <p>考试或写论文上机前，花 30 秒对照下表确认自己选对了方法和勾选位置：</p>
+  <div id="s4Table"></div>
+  <div class="pit-grid">
+    <div class="pit-card">
+      <h4>踩坑 1：忘记标准化</h4>
+      <p>例 7.4 中 <code>人均GDP</code> 均值 53,084，<code>财政收入</code> 均值 2,677，差 20 倍。不标准化直接算欧氏距离，聚类结果几乎完全被 <code>人均GDP</code> 一列绑架。</p>
+    </div>
+    <div class="pit-card">
+      <h4>踩坑 2：K-Means 放错变量</h4>
+      <p>在 <code>Descriptives</code> 生成 <code>Z人均GDP</code> 等新列后，进 K-Means 主对话框时顺手又把最上面的原始变量选进去了——务必往下拉列表，只选 <code>Z</code> 开头的列！</p>
+    </div>
+    <div class="pit-card">
+      <h4>踩坑 3：大样本硬跑系统聚类</h4>
+      <p>样本量 <code>n &gt; 100</code> 时系统聚类计算慢且树状图根本没法看；实务中常先抽样跑系统聚类看大概分几类，或直接用 K-Means 并勾 <code>ANOVA table</code> 检验区分度。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在本浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L7E1" data-nav="菜单与子对话框归类">
+    <h3><span class="tag">E1</span>把 8 个 SPSS 选项分到对应的聚类方法篮子</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L7E2" data-nav="Z 标准化位置">
+    <h3><span class="tag">E2</span>两种聚类做 Z-score 标准化分别在哪里设置？</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L7E3" data-nav="勾选排错判断">
+    <h3><span class="tag">E3</span>上机勾选排错：判断正误</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L7E4" data-nav="例 7.4/7.5 输出读数">
+    <h3><span class="tag">E4</span>读懂教材例 7.4 凝聚表与例 7.5 最终聚类中心</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L7E5" data-nav="K-Means 步骤排序">
+    <h3><span class="tag">E5</span>按正确顺序排列 K-Means 快速聚类完整上机步骤</h3>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2>准备进入结业课：主成分分析与因子分析实操</h2>
+  <p>聚类分析是对“样本”分群，而下一课的<b>主成分分析与因子分析</b>是对“指标”降维浓缩。记住一个小剧透：它们在 SPSS 里竟然共用同一个菜单！</p>
+  <div class="toolbar">
+    <a class="btn primary" href="lesson8.html">第 8 课 · 主成分分析与因子分析实操 →</a>
+    <a class="btn" href="index.html">← 返回 SPSS 课程地图</a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson7.js"></script>
+</body>
+</html>

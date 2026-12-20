@@ -98,7 +98,7 @@ const NOISE_COLS = (() => {
     $('#s1X2V').textContent = x2 + ' 万元';
     const yhat = r.predict([x1, x2]);
     $('#s1Pred').innerHTML = `预测利润额：<code>ŷ = ${fmt(r.b[0], 3)} + ${fmt(r.b[1], 3)} × ${x1} − ${fmt(Math.abs(r.b[2]), 3)} × ${x2}</code> = <b>${fmt(yhat, 2)} 万元</b>
-      <span class="muted">（教材例 6.6 在 x₁=540, x₂=370 时 SPSS 精确预测值为 142.98 万元）</span>`;
+      <span class="muted">（教材例 6.6 在 x₁=540, x₂=370 时未舍入精确预测值为 142.98 万元）</span>`;
   };
   $('#s1X1').addEventListener('input', updPred);
   $('#s1X2').addEventListener('input', updPred);
@@ -447,15 +447,15 @@ const NOISE_COLS = (() => {
   render();
 })();
 
-/* ================= §6 Day 10 Friday Checklist ================= */
+/* ================= §6 Day 10 Review Checklist ================= */
 (() => {
   const tasks = [
-    { t: '1. 单/双因子方差分析（复习 Day 6–7）', path: 'Analyze › Compare Means › One-Way ANOVA（或 General Linear Model › Univariate）', check: '看组间 F 检验 Sig. 是否 < 0.05；若是双因子，看交互项 Sig. 与折线图是否交叉。' },
-    { t: '2. 相关分析（复习 Day 8）', path: 'Analyze › Correlate › Bivariate', check: '勾选 Pearson，先看自变量与因变量的相关方向，顺便检查自变量之间有没有过高相关（|r| > 0.8）。' },
-    { t: '3. 一元线性回归（复习 Day 8）', path: 'Analyze › Regression › Linear（选 1 个核心自变量）', check: '记录 R²、ANOVA 的 F 与 Sig.、Coefficients 的截距与斜率 B，写出 1 句预测方程。' },
-    { t: '4. 多元线性回归 · Enter 法（Day 9）', path: 'Analyze › Regression › Linear（放入 3–4 个自变量，Method: Enter）', check: '依次读：① 调整 R²；② 整体 F 的 Sig.；③ 每个自变量的 B、Beta 和 Sig.，写 2–3 句结论。' },
-    { t: '5. 逐步回归 · Stepwise 法（Day 9）', path: 'Analyze › Regression › Linear（Method 改为 Stepwise）', check: '对比 Enter 与 Stepwise 留下的变量清单，看调整 R² 是升了还是降了。' },
-    { t: '6. 分类变量转 0/1 哑变量并入模（Day 9）', path: 'Transform › Recode into Different Variables（为 k 类建 k−1 个 0/1 列）→ 放入 Linear Regression', check: '确认没放进模型的那一类是参照组，用“比参照组高/低多少”解释哑变量的 B 值。' },
+    { t: '1. 单/双因子方差分析（复习第 4 课）', focus: '比较多个分类组均值差异（单因子）或检验双因素及交互作用（双因子）', check: '看组间 F 检验 Sig. 是否 < 0.05；若是双因子，看交互项 Sig. 与均值折线图是否交叉。' },
+    { t: '2. 相关分析与偏相关（复习第 5 课）', focus: '衡量两个连续变量的线性关联强弱（不分自/因变量），或控制第三变量看净相关', check: '看 Pearson 相关系数 r 的正负、大小与 Sig.，同时检查自变量之间是否存在过高相关（|r| > 0.8）。' },
+    { t: '3. 一元线性回归（复习第 6 课）', focus: '用 1 个连续自变量定量预测因变量并量化斜率效应', check: '依次读 R²、ANOVA 的 F 与 Sig.、Coefficients 的截距与斜率 B，写出 1 句规范预测方程与现实含义。' },
+    { t: '4. 多元线性回归 · Enter 法（第 7 课）', focus: '同时控制多个自变量，验证理论假设并考察各自净效应', check: '依次读：① 调整 R²；② 整体 F 的 Sig.；③ 每个自变量的 B、Beta 和 Sig.，写 2–3 句规范结论。' },
+    { t: '5. 逐步回归 · Stepwise 法（第 7 课）', focus: '候选变量较多且存在冗余时，探索性筛选精简预测子集', check: '掌握“p ≤ 0.05 进入、p ≥ 0.10 剔除”的筛选规则，对比全变量与逐步筛选后的调整 R² 变化。' },
+    { t: '6. 分类变量转 0/1 哑变量并入模（第 7 课）', focus: '将 k 类无序分类变量纳入线性回归，避免哑变量陷阱', check: '牢记 k 类只设 k−1 个 0/1 哑变量，没放进去的那一类是参照组，用“比参照组高/低多少”解释 B 值。' },
   ];
   const box = $('#s6Checklist');
   const cbs = [];
@@ -463,7 +463,7 @@ const NOISE_COLS = (() => {
     const row = hel('div', { style: 'padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:#fffefb' }, '', box);
     const lab = hel('label', { style: 'display:flex;gap:10px;align-items:flex-start;cursor:pointer' }, '', row);
     const cb = hel('input', { type: 'checkbox', style: 'margin-top:5px;transform:scale(1.2)' }, null, lab);
-    hel('div', {}, `<b>${tk.t}</b><br><span class="muted" style="font-size:13px">路径：<code>${tk.path}</code><br>盯住指标：${tk.check}</span>`, lab);
+    hel('div', {}, `<b>${tk.t}</b><br><span class="muted" style="font-size:13px">适用场景：${tk.focus}<br>核心读表：${tk.check}</span>`, lab);
     cb.addEventListener('change', upd);
     cbs.push(cb);
   });
@@ -472,8 +472,8 @@ const NOISE_COLS = (() => {
     const st = $('#s6Status');
     st.className = 'msg ' + (done === tasks.length ? 'ok' : 'info');
     st.innerHTML = done === tasks.length
-      ? '🎉 <b>Day 10 周五上机 6 项实操全部打卡完成！</b>记得把你写的回归结论发给 AI 做一次规范性核对。'
-      : `上机打卡进度：<b>${done} / ${tasks.length}</b> 项（每在 SPSS 里跑通并写完结论就勾掉一项）。`;
+      ? '🎉 <b>Day 10 阶段复盘 6 项核心要点全部打卡完成！</b>下一步可前往 <a href="../spss/lesson5.html">SPSS 实操 · 第 5 课</a> 上机演练。'
+      : `阶段复盘进度：<b>${done} / ${tasks.length}</b> 项（每确认掌握一项原理与读表要点就勾掉一项）。`;
   }
   upd();
 })();
@@ -573,7 +573,7 @@ Quiz.tf($('#e4Box'), [
 Quiz.fill($('#e5Box'), {
   answer: 142.83, tol: 0.25, placeholder: '例如 142.83',
   hint: '代入 −5.048 + 1.007 × 540 − 1.070 × 370 计算即可。',
-  explain: '用三位小数方程手算得 −5.048 + 543.78 − 395.90 = 142.83 万元（SPSS 用未舍入的精确系数算得 142.98 万元，两者均正确）。',
+  explain: '用三位小数方程手算得 −5.048 + 543.78 − 395.90 = 142.83 万元（用未舍入的精确系数算得 142.98 万元，两者均正确）。',
   prog: 'L7E5',
 });
 

@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L8</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,8 +22,8 @@
   <div class="kicker">第二部分 · 第 8 课</div>
   <h1>回归诊断：三个排雷口诀</h1>
   <p>回归方程跑出来了，R² 也挺高——先别急着写结论！最小二乘法有几条“默认前提”，一旦被打破，系数、标准误、p 值都可能骗人。
-     这一课只记三句口诀：<b>共线看 VIF（&gt; 10 要警惕）</b>、<b>异方差看残差图是不是喇叭口</b>、<b>自相关看 DW 是否接近 2</b>。每一条都配一个可以拉动的实验，再加上教材例题的真实 SPSS 输出。</p>
-  <div class="meta"><span class="pill day">📅 Day 11（Day 15 周五上机）</span><span class="pill src">📖 第 6 章 6.5 回归常见问题 p.127–140</span><span class="pill">⏱ 约 2 小时</span></div>
+     这一课只记三句口诀：<b>共线看 VIF（&gt; 10 要警惕）</b>、<b>异方差看残差图是不是喇叭口</b>、<b>自相关看 DW 是否接近 2</b>。每一条都配一个可以拉动的实验，再加上教材例题的真实回归结果表。</p>
+  <div class="meta"><span class="pill day">📅 Day 11</span><span class="pill src">📖 第 6 章 6.5 回归常见问题 p.127–140</span><span class="pill">⏱ 约 2 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -40,7 +41,7 @@
   </div>
   <div class="row">
     <div class="col" style="flex:0 1 480px"><div class="stage"><svg id="ovPlot"></svg></div>
-      <p class="muted" style="font-size:13px;margin:4px 0">横轴：标准化预测值 ZPRED；纵轴：标准化残差 ZRESID（SPSS 最常用的残差图）</p></div>
+      <p class="muted" style="font-size:13px;margin:4px 0">横轴：标准化预测值 ZPRED；纵轴：标准化残差 ZRESID（回归诊断最常用的残差图）</p></div>
     <div class="col"><div id="ovLights"></div><div class="msg" id="ovOut"></div></div>
   </div>
   <div class="def"><b>三个排雷口诀：</b>① <b>多重共线性</b> → 看系数表里的 <b>VIF</b>，≥ 10 严重；② <b>异方差</b> → 看 ZRESID–ZPRED 残差图，<b>喇叭口</b>就有问题；③ <b>自相关</b> → 看模型汇总表里的 <b>Durbin-Watson</b>，接近 2 才放心。</div>
@@ -74,7 +75,7 @@
   <div class="kicker">§3 · 教材例 6.14（数据：例 5.1）</div>
   <h2>真实案例：24 位数学家的年工资</h2>
   <p>因变量：年工资额 y；自变量：研究成果质量 x₁、工作时间 x₂、获得资助指标 x₃。三个变量一起 Enter 进入方程，“资助额”的系数居然是<b>负的</b>——难道拿资助越多工资越低？
-    勾选/取消下面的自变量，SPSS 系数表会实时重算。<b>点击黄色格子</b>看解释。</p>
+    勾选/取消下面的自变量，回归系数表会实时重算。<b>点击黄色格子</b>看解释。</p>
   <div class="toolbar" id="mathVars">
     <label class="ctl"><input type="checkbox" value="0" checked> x₁ 研究成果</label>
     <label class="ctl"><input type="checkbox" value="1" checked> x₂ 工作时间</label>
@@ -85,9 +86,7 @@
     <div class="col"><div id="mathTable"></div><div class="msg" id="mathExp"></div></div>
   </div>
   <div class="msg" id="mathOut"></div>
-  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Linear 线性</span><span>Statistics… 统计</span><span>☑ Collinearity diagnostics 共线性诊断</span></div>
-    勾选后，Coefficients 表最右边会多出 <b>Tolerance</b> 和 <b>VIF</b> 两列（另有一张 Collinearity Diagnostics 表，看特征值与条件指数，初学可先略过）。</div>
-  <div class="tip"><b>SPSS 处理思路（教材 p.139–140）：</b>① <b>剔除</b>不重要或重复的变量（本例两者 r = 0.992，留一个即可）；② 用<b>逐步回归</b>（Method 选 Stepwise）让软件自动挑变量；③ 把高度相关的变量<b>合成</b>一个综合指标（如第 11 课的主成分）；④ 增大样本量。</div>
+  <div class="tip"><b>共线性处理思路（教材 p.139–140）：</b>① <b>剔除</b>不重要或重复的变量（本例两者 r = 0.992，留一个即可）；② 用<b>逐步回归（Stepwise）</b>自动筛选变量；③ 把高度相关的变量<b>合成</b>一个综合指标（如第 11 课的主成分）；④ 增大样本量。</div>
 </section>
 
 <!-- ============ S4 ============ -->
@@ -107,8 +106,7 @@
   </div>
   <div class="def"><b>怎么诊断：</b>① <b>看图</b>（最常用）：残差点应该像一条宽度不变的带子随机散布在 0 线两侧；一头窄一头宽（喇叭口）就是异方差。
     ② <b>怀特（White）检验</b>：用残差平方 e² 对 x、x² 等做辅助回归，nR² 服从 χ²，p &lt; 0.05 说明存在异方差（教材式 6.73–6.74）。</div>
-  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Regression</span><span>Linear</span><span>Plots… 图</span><span>Y: *ZRESID　X: *ZPRED</span></div>
-    输出的散点图就是上面这张。<b>处理思路：</b>① <b>加权最小二乘 WLS</b>：<span class="m">Analyze → Regression → Weight Estimation</span>，让波动大的观测权重小（例 6.12 加权后 R² 从 0.931 升到 0.998）；② 对 y 取<b>对数</b>等变换，常能把喇叭口“收拢”；③ 使用稳健标准误（SPSS 的 GLM 里可选，初学了解即可）。</div>
+  <div class="tip"><b>异方差处理思路：</b>① <b>加权最小二乘（WLS）</b>：给波动大的观测赋予较小权重、波动小的赋予较大权重（例 6.12 加权后 R² 从 0.931 升到 0.998）；② 对 y 取<b>对数</b>等单调变换，常能把喇叭口“收拢”；③ 使用<b>稳健标准误</b>（修正标准误与 p 值，不改变系数估计）。</div>
 </section>
 
 <!-- ============ S5 ============ -->
@@ -137,22 +135,21 @@
 </section>
 
 <!-- ============ S6 ============ -->
-<section class="card" id="s6" data-nav="SPSS 一次勾齐">
-  <div class="kicker">§6 · SPSS 怎么点 & 诊断看哪里</div>
-  <h2>一次回归，三项诊断全部勾齐</h2>
-  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Regression</span><span>Linear</span></div>
-    ① <b>Statistics…</b> 勾 <b>Collinearity diagnostics</b>（共线性）和 <b>Durbin-Watson</b>（自相关）；② <b>Plots…</b> 把 <b>*ZRESID</b> 放 Y、<b>*ZPRED</b> 放 X（异方差）；③ OK。
-    下面是教材例 6.13（进口 m 对 GDP，1996–2014）的 Model Summary，<b>点黄色格子</b>看该读什么。</div>
+<section class="card" id="s6" data-nav="三项诊断总览">
+  <div class="kicker">§6 · 回归诊断指标总览</div>
+  <h2>一张总表记牢：三项诊断看哪里、怎么治</h2>
+  <p>下面是教材例 6.13（进口 m 对 GDP，1996–2014）的回归汇总表，<b>点击黄色格子</b>查看 DW 统计量的解读要点。</p>
   <div id="dwTable"></div>
   <div class="msg" id="dwExp"></div>
   <table class="plan-table" style="margin-top:12px">
-    <thead><tr><th>问题</th><th>诊断看哪里</th><th>判断门槛</th><th>SPSS 处理思路</th></tr></thead>
+    <thead><tr><th>问题</th><th>诊断看哪里</th><th>判断门槛</th><th>统计处理思路</th></tr></thead>
     <tbody>
       <tr><td><b>多重共线性</b></td><td>Coefficients 表最右两列</td><td>VIF ≥ 10（Tolerance ≤ 0.1）严重</td><td>剔除变量 / Stepwise 逐步回归 / 主成分合成</td></tr>
-      <tr><td><b>异方差</b></td><td>ZRESID–ZPRED 残差散点图</td><td>喇叭口、扇形 → 有问题</td><td>Weight Estimation 加权最小二乘 / 对 y 取对数</td></tr>
+      <tr><td><b>异方差</b></td><td>ZRESID–ZPRED 残差散点图</td><td>喇叭口、扇形 → 有问题</td><td>加权最小二乘（WLS） / 对 y 取对数 / 稳健标准误</td></tr>
       <tr><td><b>自相关</b></td><td>Model Summary 表的 Durbin-Watson</td><td>接近 2 无自相关；明显偏向 0 或 4 有问题</td><td>补漏掉的变量 / 广义差分（德宾两步法）</td></tr>
     </tbody>
   </table>
+  <div class="note"><b>想在 SPSS 中勾选输出 VIF、残差图与 DW？</b>完整软件菜单步骤已移至 <a href="../spss/lesson5.html">SPSS 实操 · 第 5 课（相关与线性回归）</a>。</div>
   <h3 style="margin-top:16px">诊断小游戏：症状 → 哪种问题？</h3>
   <div id="sortGame"></div>
 </section>
@@ -170,7 +167,7 @@
 
   <div class="ex" id="e2" data-prog="L8E2" data-nav="读诊断输出">
     <h3><span class="tag">E2</span>读一份诊断输出（随机生成）</h3>
-    <p>下面是一次三元回归的 SPSS 输出（时间序列数据，n = 50）。判断它有没有共线性和自相关问题。点“换一份”可以反复练。</p>
+    <p>下面是一次三元回归的诊断结果表（时间序列数据，n = 50）。判断它有没有共线性和自相关问题。点“换一份”可以反复练。</p>
     <div id="e2Table"></div>
     <div class="toolbar"><button class="btn small" id="e2New">换一份 🎲</button></div>
     <div id="e2Q"></div>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 课 · 主成分分析与因子分析实操 · SPSS 实操</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+<style>
+.spss-inline-grp { border:1px solid #b5c0cf; border-radius:6px; background:#fff; padding:6px 9px; margin-top:8px; font-size:12.5px; }
+.spss-inline-opt { display:flex; align-items:center; gap:6px; padding:2px 5px; border-radius:4px; }
+.spss-inline-opt.hi { background:var(--gold-soft); outline:1.5px solid var(--gold); font-weight:700; color:#6b4500; }
+.chk-list { border:1px solid var(--line); border-radius:14px; padding:12px 16px; background:#fffefb; margin-top:10px; }
+.chk-item { display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-top:1px dashed var(--line); cursor:pointer; font-size:14px; }
+.chk-item:first-child { border-top:0; }
+.chk-item input { margin-top:4px; accent-color:var(--true); transform:scale(1.15); }
+.chk-item.done-row { color:var(--muted); text-decoration:line-through; }
+.pbar { height:10px; background:#ebe7dc; border-radius:999px; overflow:hidden; margin:8px 0 10px; }
+.pbar > div { height:100%; background:var(--true); transition:width .25s; }
+.load-dim { color:#cbd5e1; }
+</style>
+</head>
+<body data-course="spss" data-lesson="8" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L8</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第四部分 · 第 8 课（全书结业）</div>
+  <h1>主成分分析与因子分析实操</h1>
+  <p>面对 8 个甚至 20 个高度相关的经济或问卷指标，如何浓缩成 2–3 个核心维度并给每个省市/公司打出<b>综合实力排名</b>？
+    本课以教材第 10 章表 10.2（31 个省市 8 项经济指标）和第 9 章综合评价为例，带你走通 <code>Dimension Reduction › Factor</code> 五大子对话框的完整实操闭环，拿下 SPSS 降维与综合评价的终极技能！</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 20 · 周五 4（结业上机）</span>
+    <span class="pill src">📖 第 9–10 章 · 9.4–9.5 &amp; 10.6 节</span>
+    <span class="pill">⏱ 约 1 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="统一入口：Factor 菜单">
+  <div class="kicker">§1 · 统一入口与主对话框</div>
+  <h2>记住铁律：PCA 与因子分析共用 Dimension Reduction › Factor</h2>
+  <p>初学者打开 SPSS 最常问的一句话是：“<b>为什么菜单里找不到 Principal Component Analysis（主成分分析）？</b>”
+    因为 SPSS 把<b>主成分分析（PCA）</b>和<b>因子分析（Factor Analysis）</b>合并在同一个菜单入口——<b><code>Analyze 分析 › Dimension Reduction 降维 › Factor 因子...</code></b>（老版本 SPSS 叫 <code>Data Reduction</code>）。</p>
+  <div id="s1Walk"></div>
+  <div class="note"><b>只选数值指标，别把 <code>地区</code> 放进去！</b><code>Factor Analysis</code> 主对话框只有 <code>Variables</code> 一个变量框，用来放 <code>x1</code>–<code>x8</code> 这 8 个标度数值指标；字符串标签列 <code>地区</code> 留在左侧列表即可。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="KMO 安检与因子提取">
+  <div class="kicker">§2 · 安检与提取（Descriptives + Extraction）</div>
+  <h2>先过 KMO / Bartlett 安检，再看特征值 &gt; 1 与碎石图</h2>
+  <p>降维不是拿来数据就能硬做：如果原始指标之间本来就不相关，强行压缩只会丢失信息。所以必须先在 <code>Descriptives...</code> 里勾选 <b>KMO 与 Bartlett 球形度检验</b>，再到 <code>Extraction...</code> 里设置提取准则与碎石图。</p>
+  <div id="s2Walk"></div>
+  <div class="tip"><b>好消息——不用提前手动做 Z 标准化！</b>在 <code>Extraction...</code> 中，SPSS 默认选中 <code>Analyze: Correlation matrix</code>（基于相关系数矩阵分析），这在数学上等价于<b>先对所有指标自动做 Z-score 标准化</b>，直接消除了“亿元”“元”“%”之间的量纲差异！</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="Varimax 旋转与载荷美化">
+  <div class="kicker">§3 · 因子旋转与输出美化（Rotation + Options）</div>
+  <h2>Varimax 旋转 + 按大小排序 + 隐藏 &lt; 0.4 小载荷</h2>
+  <p>未旋转的载荷矩阵里，同一个指标往往在多个因子上都有中等载荷，很难给因子命名。打开 <code>Rotation...</code> 选 <b><code>Varimax</code></b>（最大方差正交旋转），再在 <code>Options...</code> 里勾上 <b><code>Sorted by size</code></b> 和 <b><code>Suppress small coefficients (0.4)</code></b>，载荷表瞬间变成清晰的“阶梯状”！</p>
+  <div id="s3Walk"></div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="保存得分与综合排名">
+  <div class="kicker">§4 · 综合评价闭环（Scores + Compute + Sort）</div>
+  <h2>保存 FAC1_1–FAC3_1，加权算出综合得分并降序排名</h2>
+  <p>给 3 个公因子起好名字后，课程论文和大创项目最核心的成果往往是一张<b>“31 省市综合实力排名表”</b>。只需三步即可在 SPSS 中全自动完成：① <code>Scores...</code> 存出因子得分列；② <code>Compute Variable</code> 按方差贡献率加权求和；③ <code>Sort Cases</code> 降序排列！</p>
+  <div id="s4Walk"></div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="PCA vs 因子对比与结业清单">
+  <div class="kicker">§5 · 对比速查 &amp; 结业总检</div>
+  <h2>PCA vs 因子分析在 Factor 菜单里的勾选差异</h2>
+  <p>既然都在同一个 <code>Dimension Reduction › Factor</code> 菜单里操作，什么时候算做 PCA、什么时候算做因子分析？看这张对照表一眼分清：</p>
+  <div id="s5Compare"></div>
+
+  <h3 style="margin-top:22px">🎓 SPSS 实操 8 课结业全流程自查清单（自动保存勾选）</h3>
+  <p class="muted">把你已经能在 SPSS 里独立点通的环节逐一打勾，确认自己完成全书上机闭环：</p>
+  <div class="toolbar">
+    <b id="s5ProgTxt">已掌握 0 / 8 项</b>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn ghost small" id="s5Reset">重置清单</button>
+  </div>
+  <div class="pbar"><div id="s5Bar" style="width:0%"></div></div>
+  <div class="chk-list" id="s5Checklist"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>结业闯关：轮到你了</h2>
+  <p class="muted">进度保存在本浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L8E1" data-nav="五大子对话框归类">
+    <h3><span class="tag">E1</span>把 Factor 对话框里的 8 个高频选项放进正确的子对话框篮子</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L8E2" data-nav="KMO 与旋转排错">
+    <h3><span class="tag">E2</span>KMO 安检、标准化与因子旋转排错判断</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L8E3" data-nav="PCA vs FA 勾选差异">
+    <h3><span class="tag">E3</span>在同一个 Factor 菜单下，PCA 与因子分析的核心勾选差异</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L8E4" data-nav="综合排名步骤排序">
+    <h3><span class="tag">E4</span>按正确顺序排列“保存因子得分 → 计算综合排名”的上机步骤</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L8E5" data-nav="教材表 10.3–10.10 读数">
+    <h3><span class="tag">E5</span>读懂教材表 10.3–10.10 输出表（二连问）</h3>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">全书结业</div>
+  <h2>恭喜通关《SPSS 实操指南》全部 8 课！</h2>
+  <p>从数据视图与变量属性入门，到数据清洗、描述作图、t 检验、方差分析、相关回归与诊断、判别与 Logistic 回归、聚类分析，再到今天的主成分与因子分析综合评价——你已经把《多元统计分析与 SPSS 应用》全书的核心上机路径全部走通！
+    接下来可以回到<b>多元统计课程</b>夯实背后的数学直觉与论文结论写法，或在课程地图随时复查任意菜单路径。</p>
+  <div class="toolbar">
+    <a class="btn primary" href="index.html">← 返回 SPSS 课程地图</a>
+    <a class="btn" href="../stats/index.html">前往多元统计课程 →</a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson8.js"></script>
+</body>
+</html>

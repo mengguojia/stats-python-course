@@ -175,7 +175,7 @@ const stackBar = (parts, labels, colors) => `<div class="bar">${parts.map((p, j)
   const render = () => {
     $('#dvTable').innerHTML = `<tr><th></th><th>性别</th><th>啤酒偏好</th><th>频数</th></tr>` +
       rows.map((r, k) => `<tr><th>${k + 1}</th><td>${r[0]}</td><td>${r[1]}</td><td class="${weighted ? 'w' : ''}">${r[2]}</td></tr>`).join('') +
-      `<tr><td colspan="4" style="text-align:right;font-family:var(--sans);color:${weighted ? 'var(--true)' : 'var(--muted)'}">${weighted ? 'Weight On（状态栏）' : '（未加权）'}</td></tr>`;
+      `<tr><td colspan="4" style="text-align:right;font-family:var(--sans);color:${weighted ? 'var(--true)' : 'var(--muted)'}">${weighted ? '已按频数列加权' : '（未加权）'}</td></tr>`;
     const tab = weighted ? BEER : BEER.map(r => r.map(() => 1));
     const r = chiFull(tab);
     const crossRows = tab.map((row, i) => `
@@ -186,7 +186,7 @@ const stackBar = (parts, labels, colors) => `<div class="bar">${parts.map((p, j)
       <table class="spss-out"><caption>性别 * 啤酒偏好 Crosstabulation</caption>
         <tr><th colspan="2"></th>${BEER_C.map(c => `<th>${c}</th>`).join('')}<th>Total</th></tr>
         ${crossRows}
-        <tr><td class="l" colspan="2">Total　Count</td>${r.colSums.map(v => `<td>${v}</td>`).join('')}<td data-exp="有效个案总数 N。${weighted ? '加权后 = 1989，和教材一致。' : '<b>只有 6！</b>SPSS 把每一行数据当成 1 个人，频数列被忽略了。'}">${r.N}</td></tr>
+        <tr><td class="l" colspan="2">Total　Count</td>${r.colSums.map(v => `<td>${v}</td>`).join('')}<td data-exp="有效个案总数 N。${weighted ? '加权后 = 1989，和教材一致。' : '<b>只有 6！</b>未加权时每一行数据只被当成 1 个人，频数列被忽略了。'}">${r.N}</td></tr>
       </table>
       <table class="spss-out"><caption>Chi-Square Tests</caption>
         <tr><th></th><th>Value</th><th>df</th><th>Asymp. Sig. (2-sided)</th></tr>
@@ -362,9 +362,9 @@ Quiz.tf($('#e3Box'), [
 Quiz.fill($('#e4Box'), { answer: 12, tol: 0, placeholder: '整数', explain: 'df = (4 − 1) × (5 − 1) = 3 × 4 = 12。', prog: 'L13E4', hint: 'df = (行数 − 1) × (列数 − 1)。' });
 
 Quiz.mcq($('#e5Box'), {
-  q: '把例 13.1 的汇总表（6 行，每行一种“性别 × 偏好”组合，外加一列“频数”）录入 SPSS 后，<b>没做 Weight Cases</b> 就直接跑 Crosstabs，会发生什么？',
-  options: ['SPSS 报错，拒绝运行', '结果正确，只是运行慢一些', '命令照常执行，但每行只算 1 个人，N = 6，结果完全错误', 'SPSS 会自动识别“频数”列并加权'],
-  answer: 2, explain: '教材 p.267 特别提醒：这一步“至关重要”，否则命令仍会执行但结果错误。§5 里切换开关就能看到 N 变成 6。', prog: 'L13E5',
+  q: '把例 13.1 的汇总表（6 行，每行一种“性别 × 偏好”组合，外加一列“频数”）录入统计软件后，<b>忘记按“频数”列加权</b>就直接做交叉表卡方检验，会发生什么？',
+  options: ['软件报错，拒绝运行', '结果正确，只是运行慢一些', '检验照常运行，但每行只算 1 个人，N = 6，结果完全错误', '软件会自动识别“频数”列并加权'],
+  answer: 2, explain: '教材 p.267 特别提醒：汇总数据加权“至关重要”，否则检验仍会运行但结果完全错误。§5 里切换开关就能看到 N 变成 6。', prog: 'L13E5',
 });
 
 Quiz.mcqList($('#e6Box'), [

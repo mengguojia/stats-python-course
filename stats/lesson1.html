@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 1 课 · 描述统计与 SPSS 入门 · 多元统计</title>
+<title>第 1 课 · 描述统计与数据可视化 · 多元统计</title>
 <link rel="stylesheet" href="../common/style.css">
 </head>
 <body data-course="stats" data-lesson="1" data-total="15">
@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L1</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -19,50 +20,52 @@
 <main>
 <div class="hero">
   <div class="kicker">第一部分 · 第 1 课</div>
-  <h1>描述统计与 SPSS 入门</h1>
-  <p>拿到一张数据表，第一件事不是“跑模型”，而是<b>看清它</b>：每一列是什么类型的变量？平均水平在哪？数据有多分散？两个变量是不是一起涨落？有没有离谱的异常值？
-     这一课先带你认识 SPSS 的两个视图，再用几张可以拖动的图，把<b>均值、方差、协方差、相关系数和箱线图</b>变成看得见的东西。</p>
-  <div class="meta"><span class="pill day">📅 Day 3（Day 5 周五上机）</span><span class="pill src">📖 附录 A SPSS 基本操作 p.285–304 + 第 1 章 多元描述统计分析 p.1–15</span><span class="pill">⏱ 约 2 小时</span></div>
+  <h1>描述统计与数据可视化</h1>
+  <p>拿到一张数据表，第一件事不是“跑模型”，而是<b>看清它</b>：行和列分别代表什么？每一列是什么测量尺度？平均水平在哪？数据有多分散？两个变量是不是一起涨落？有没有离谱的异常值？
+     这一课先带你从统计视角认识<b>数据矩阵与四种测量尺度</b>，再用几张可以拖动的图，把<b>均值、方差、协方差、相关系数、箱线图和分布形态</b>变成看得见的东西。</p>
+  <div class="meta"><span class="pill day">📅 Day 3</span><span class="pill src">📖 第 1 章 多元描述统计分析 p.1–15</span><span class="pill">⏱ 约 2 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
-<section class="card" id="s1" data-nav="SPSS 的两个视图">
-  <div class="kicker">§1 · 附录 A.2 · 数据文件的建立</div>
-  <h2>SPSS 的两个视图：数据视图 vs 变量视图</h2>
-  <p>SPSS 的数据编辑窗口就像一张 Excel 表：<b>一行 = 一个个案（Case，比如一名员工）</b>，<b>一列 = 一个变量（Variable）</b>。
-    但它比 Excel 多了一层“说明书”——<b>变量视图（Variable View）</b>，专门记录每一列是什么类型、什么含义、什么测量尺度。
-    下面是教材 employee data 的前 10 名员工（工资单位：美元）。点窗口底部的标签切换视图。</p>
+<section class="card" id="s1" data-nav="数据矩阵与变量">
+  <div class="kicker">§1 · 多元数据的组织形式</div>
+  <h2>数据矩阵：行 = 观测样本，列 = 变量</h2>
+  <p>在多元统计中，一份数据通常被组织成一张 <b>n × p 的数据矩阵</b>：<b>一行 = 一个观测样本 / 个案（Case，比如一名员工）</b>，<b>一列 = 一个变量（Variable，比如工资、学历）</b>。
+    除了数字本身，分析前还必须清楚每一列的“说明书”（变量属性）：它是什么含义、什么编码、什么测量尺度。
+    下面是教材员工数据的前 10 名样本（工资单位：美元）。切换标签查看“数据矩阵”与“变量属性”。</p>
   <div class="toolbar">
-    <button class="btn small" id="dvLabels">显示值标签（0/1 → 男/女）</button>
-    <span class="muted" style="font-size:13px">对应 SPSS 菜单 View → Value Labels</span>
+    <button class="btn small" id="dvLabels">显示类别标签（0/1 → 男/女）</button>
+    <span class="muted" style="font-size:13px">分类变量常以数字编码存储，分析时要分清编码含义</span>
   </div>
-  <div id="spssWin"></div>
+  <div id="dataWin"></div>
   <div class="toolbar" style="margin-top:0">
-    <button class="btn sel small" id="tabData">Data View 数据视图</button>
-    <button class="btn small" id="tabVar">Variable View 变量视图</button>
+    <button class="btn sel small" id="tabData">数据矩阵（n 行 × p 列）</button>
+    <button class="btn small" id="tabVar">变量属性（每列的定义）</button>
   </div>
-  <div class="msg info" id="spssExp">在变量视图中，<b>点击黄色格子</b>看解释；最后一列 Measure 可以下拉修改，试着把“性别”改成 Scale 看看会发生什么。</div>
+  <div class="msg info" id="dataExp">在“变量属性”中，<b>点击黄色格子</b>看解释；最后一列测量尺度可以下拉修改，试着把“性别”改成连续数值看看会发生什么。</div>
   <div class="row">
-    <div class="col def"><b>建立数据文件分两步（附录 A.2）：</b>① 先在<b>变量视图</b>里定义结构（名字、类型、标签、值标签、缺失值、测量尺度）；② 再到<b>数据视图</b>里逐行录入数据。保存为 <code>.sav</code> 才能保留这些“说明书”信息。</div>
-    <div class="col note"><b>值标签（Values）有什么用？</b>性别存成 0/1，三个月后谁还记得 1 是男还是女？给 0 贴上“男”、1 贴上“女”，数据视图和输出结果里都会显示文字。</div>
+    <div class="col def"><b>多元数据矩阵 X<sub>n×p</sub>：</b>共 n 个观测样本（行）、p 个变量（列），第 i 行第 j 列的数值 x<sub>ij</sub> 表示第 i 个样本在第 j 个变量上的取值。</div>
+    <div class="col note"><b>编码标签有什么用？</b>性别记为 0/1、岗位记为 1/2/3 只是为了记录简洁。明确“0 = 男、1 = 女”这类编码映射，才能避免把分类代码当成连续数值去算平均。</div>
   </div>
 </section>
 
 <!-- ============ S2 ============ -->
-<section class="card" id="s2" data-nav="测量尺度分类">
-  <div class="kicker">§2 · 附录 A.2.1 · 计量尺度 Measure</div>
-  <h2>三种测量尺度：Scale / Ordinal / Nominal</h2>
-  <p>SPSS 变量视图的最后一列 <b>Measure</b> 决定了这个变量“能做什么运算”。分错了尺度，后面的方法就会选错。</p>
+<section class="card" id="s2" data-nav="四种测量尺度">
+  <div class="kicker">§2 · 数据类型与测量尺度</div>
+  <h2>四种测量尺度：定类、定序、定距、定比</h2>
+  <p>变量的<b>测量尺度</b>决定了它“能做什么运算”以及该选用什么统计方法。尺度分错了，后面的模型就会用错。</p>
   <table class="plan-table">
-    <thead><tr><th>尺度</th><th>含义</th><th>能做什么</th><th>例子</th></tr></thead>
+    <thead><tr><th>尺度</th><th>含义</th><th>能做什么运算</th><th>例子</th></tr></thead>
     <tbody>
-      <tr><td><b>Nominal 名义（定类）</b></td><td>只是类别代码，没有大小</td><td>只能数个数、算比例</td><td>性别、工作类别、城市</td></tr>
-      <tr><td><b>Ordinal 有序（定序）</b></td><td>有先后顺序，但“间隔”不一定相等</td><td>可排序、算中位数；不宜算平均</td><td>满意度 1–5、学历层次</td></tr>
-      <tr><td><b>Scale 尺度（定距/定比）</b></td><td>真正的数值，差值有意义</td><td>加减乘除、均值、方差全都行</td><td>工资、身高、受教育年限</td></tr>
+      <tr><td><b>定类（名义 Nominal）</b></td><td>只是类别标签，没有大小顺序</td><td>频数、比例、众数</td><td>性别、工作类别、城市、血型</td></tr>
+      <tr><td><b>定序（有序 Ordinal）</b></td><td>有先后等级，但相邻间隔未必相等</td><td>排序、中位数、百分位数；不宜算均值</td><td>满意度 1–5、学历层次、职称</td></tr>
+      <tr><td><b>定距（Interval）</b></td><td>间隔相等，但无“绝对零点”（0 不代表“没有”）</td><td>加减、均值、方差；不能说“是几倍”</td><td>摄氏温度（℃）、年份、智商分数</td></tr>
+      <tr><td><b>定比（Ratio）</b></td><td>间隔相等，且有“绝对零点”（0 代表真正没有）</td><td>加减乘除、算倍数、均值、方差全行</td><td>工资、身高、受教育年限、人口数</td></tr>
     </tbody>
   </table>
+  <p class="muted" style="font-size:13px;margin-top:8px">注：在多数多元统计分析中，定距和定比都支持加减与均值/方差运算，常合并称为<b>连续数值型（尺度 Scale）</b>。</p>
   <div id="measureGame" style="margin-top:14px"></div>
-  <div class="warnbox"><b>常见误区：</b>“用数字存的就是 Scale”。工作类别存成 1/2/3，但“经理(3) − 职员(1) = 2”毫无意义，它仍是 Nominal。判断标准是<b>数字背后的含义</b>，不是存储格式。</div>
+  <div class="warnbox"><b>常见误区：</b>“用数字存的就是连续数值”。工作类别存成 1/2/3，但“经理(3) − 职员(1) = 2”毫无意义，它仍是定类变量。判断标准是<b>数字背后的含义</b>，不是存储格式。</div>
 </section>
 
 <!-- ============ S3 ============ -->
@@ -107,10 +110,6 @@
     <div class="col def"><b>相关系数</b> r = 协方差 ÷ (s<sub>x</sub> · s<sub>y</sub>)：把协方差“去掉单位”，压缩到 −1 到 +1 之间。|r| 越接近 1，点越贴近一条直线。</div>
     <div class="col warnbox"><b>两个误区：</b>① 协方差大≠关系强（勾选“单位放大 10 倍”：协方差也放大 10 倍，r 纹丝不动）。② r ≈ 0 ≠ 没关系（点“弯曲关系”：明明是完美的 U 形，r 却接近 0——r 只衡量<b>直线</b>关系）。</div>
   </div>
-  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Scale</span><span>Reliability Analysis</span></div>
-    协方差矩阵：把变量选入 Items，点 Statistics 勾选 <b>Inter-Item: Covariances</b>（教材表 1.6）。<br>
-    <div class="menu-path" style="margin-top:6px"><span>Analyze</span><span>Correlate</span><span>Bivariate</span></div>
-    相关系数：选入变量、勾选 Pearson（教材表 1.7）。</div>
 </section>
 
 <!-- ============ S5 ============ -->
@@ -129,24 +128,32 @@
   </div>
   <div class="def"><b>怎么读：</b>箱子下沿 = 第 25 百分位数 Q1，上沿 = Q3，中间线 = 中位数；箱子高度 IQR = Q3 − Q1 装着中间 50% 的人。
     须线伸到“不算异常”的最小、最大值。离箱子超过 <b>1.5 个 IQR</b> 记为 ○（异常值），超过 <b>3 个 IQR</b> 记为 *（极端值），旁边的数字是个案编号。</div>
-  <p class="muted" style="font-size:13px">说明：本页四分位数用常见的线性插值法计算，SPSS 的 Tukey 铰链法在小样本时可能略有差别，箱子位置会差零点几分，结论一样。</p>
-  <div class="spss"><div class="menu-path"><span>Graphs</span><span>Legacy Dialogs</span><span>Boxplot</span></div>
-    选 Simple，Data in Chart Are 选 <b>Summaries of separate variables</b>，把 7 门课全部选入 Boxes Represent（教材图 1.15）。散点图则是 Graphs → Legacy Dialogs → Scatter/Dot → Simple Scatter。</div>
+  <p class="muted" style="font-size:13px">说明：本页四分位数用常见的线性插值法计算，不同统计软件（如 Tukey 铰链法）在小样本时可能略有差别，箱子位置会差零点几分，结论一样。</p>
 </section>
 
 <!-- ============ S6 ============ -->
-<section class="card" id="s6" data-nav="SPSS 菜单寻路">
-  <div class="kicker">§6 · SPSS 怎么点</div>
-  <h2>SPSS 菜单寻路：这个任务该点哪里？</h2>
-  <p>SPSS 的功能几乎都藏在顶部菜单里。记住一条主线：<b>整理数据找 Data / Transform，做分析找 Analyze，画图找 Graphs</b>。
-    下面是一个模拟菜单栏，按任务提示一层层点下去（第 5 天周五上机全部会用到）。</p>
-  <div class="msg info" id="mnTask"></div>
-  <div id="mnBar" class="toolbar" style="background:#eef3fa;border:1px solid #c9d6ea;border-radius:10px;padding:6px 10px"></div>
-  <div class="row">
-    <div class="col" style="flex:0 1 320px"><div id="mnSub"></div></div>
-    <div class="col"><div class="msg" id="mnMsg"></div><div class="muted" id="mnScore" style="font-size:14px"></div></div>
+<section class="card" id="s6" data-nav="分布形态与汇总表">
+  <div class="kicker">§6 · 1.1.3 &amp; 1.2 · 数据分布形态与描述统计汇总表</div>
+  <h2>读懂分布形态（偏度）与描述统计汇总表</h2>
+  <p>仅看均值和标准差可能会被“偏态分布”误导。切换下面四种典型分布，观察直方图上<b>均值（蓝实线）</b>与<b>中位数（绿虚线）</b>的相对位置，并<b>点击右侧汇总表中的黄色格子</b>理解每个指标的含义。</p>
+  <div class="toolbar">
+    <button class="btn small sel" data-sh="sym">对称分布（近似正态）</button>
+    <button class="btn small" data-sh="right">右偏分布（如员工工资）</button>
+    <button class="btn small" data-sh="left">左偏分布（如简单考试）</button>
+    <button class="btn small" data-sh="bimodal">双峰分布（两类混合）</button>
   </div>
-  <div class="toolbar"><button class="btn small" id="mnSkip">换一个任务 ↻</button></div>
+  <div class="row">
+    <div class="col" style="flex:0 1 480px"><div class="stage"><svg id="shPlot"></svg></div></div>
+    <div class="col">
+      <div id="shTable"></div>
+      <div class="msg" id="shExp"></div>
+      <div class="msg" id="shOut"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col def"><b>选对汇总指标：</b>数据近似对称、无极端值 → 用 <b>均值 ± 标准差</b>；数据明显偏斜或有异常值 → 优先报告 <b>中位数与四分位距（IQR）</b>。</div>
+    <div class="col note"><b>💻 软件实操指路：</b>如需在 SPSS 里录入数据、设置变量属性与跑描述统计/画箱线图，见 <a href="../spss/lesson1.html">📊 SPSS 实操第 1 课</a> 与 <a href="../spss/lesson3.html">第 3 课</a>。</div>
+  </div>
 </section>
 
 <!-- ============ EXERCISES ============ -->
@@ -188,9 +195,9 @@
     <div id="e5Box"></div>
   </div>
 
-  <div class="ex" id="e6" data-prog="L1E6" data-nav="周五上机任务卡">
-    <h3><span class="tag">E6</span>周五上机任务卡（Day 5）</h3>
-    <p>上机时你会导入一份模拟员工数据（含 salary、educ、gender 等），完成下面的操作。每一步该用哪个菜单？</p>
+  <div class="ex" id="e6" data-prog="L1E6" data-nav="读表与指标选择">
+    <h3><span class="tag">E6</span>描述统计读表与指标选择</h3>
+    <p>拿到描述统计结果后，如何根据分布形态与变量尺度选对指标、做出准确判断？</p>
     <div id="e6Box"></div>
   </div>
 </section>

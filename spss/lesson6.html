@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 课 · 判别分析与二元 Logistic 回归实操 · SPSS 实操</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+</head>
+<body data-course="spss" data-lesson="6" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L6</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第三部分 · 第 6 课</div>
+  <h1>判别分析与二元 Logistic 回归实操</h1>
+  <p>面对“把新样本分到哪一类”“预测事件发生概率（0/1）”的监督分类问题，SPSS 最常用的两把利器是<b>判别分析（Discriminant）</b>和<b>二元 Logistic 回归（Binary Logistic）</b>。
+     这一课带你走通两者的完整菜单、子对话框勾选、待判新样本的 Data View 留空技巧，以及教材例 8.1 与例 13.3 的输出表读数。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 15 · Day 20</span>
+    <span class="pill src">📖 第 8 章（例 8.1）+ 第 13.4 节（例 13.3）</span>
+    <span class="pill">⏱ 约 45 分钟</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="判别分析主对话框">
+  <div class="kicker">§1 · 判别分析入口 · Analyze › Classify › Discriminant</div>
+  <h2>判别分析主对话框：分组范围与待判新样本留空</h2>
+  <p>教材例 8.1 给出 13 个已知类别（<code>group = 1</code> 或 <code>2</code>）的省市经济效益指标（<code>x1</code>–<code>x7</code>），以及 3 个类别未知的待判省（山东、河南、湖北）。
+     实操中<b>最容易卡住的两步</b>：① 待判样本在数据视图里怎么填？② 放进 <code>Grouping Variable</code> 后为什么 <code>OK</code> 还是灰的？看下面 4 步示意图：</p>
+  <div id="wDiscMain"></div>
+
+  <div class="note"><b>待判新样本铁律：</b>在 SPSS 的 <b>Data View</b> 中，把待判样本（如山东、河南、湖北）的 <code>x1</code>–<code>x7</code> 正常录完，但 <code>group</code> 列<b>留空（系统缺失值，显示为 <code>.</code>）</b>——不要填 0，不要删掉该行！SPSS 会自动只用 <code>group</code> 在 <code>Define Range</code> 范围内（1–2）的样本拟合判别函数，再对 <code>Ungrouped cases</code> 自动计算归类。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="判别子对话框与例 8.1 输出">
+  <div class="kicker">§2 · 判别子对话框 · Statistics / Classify / Save</div>
+  <h2>判别分析子对话框设置与例 8.1 输出表</h2>
+  <p>在主对话框设好分组范围和自变量后，依次点开右侧 <b>Statistics...</b>、<b>Classify...</b>、<b>Save...</b> 三个子对话框，才能同时拿到 Fisher 分类函数、留一交叉验证准确率，以及写回数据表的新样本预测类别。</p>
+  <div id="wDiscSub"></div>
+
+  <div class="tip"><b>为什么一定要勾 <code>Leave-one-out classification</code>？</b>例 8.1 中，自身回代（<code>Original</code>）的正确率高达 <b>100.0%</b>，但留一交叉验证（<code>Cross-validated</code>）只有 <b>69.2%</b>（第 1 组甚至只有 50%）。样本少而变量多时（13 样本、7 变量），自身回代严重过拟合，留一交叉验证才能反映真实泛化能力！</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="二元 Logistic 主对话框">
+  <div class="kicker">§3 · 二元 Logistic 回归 · Analyze › Regression › Binary Logistic</div>
+  <h2>二元 Logistic 回归主对话框与分类自变量声明</h2>
+  <p>当因变量 <code>y</code> 是 <b>0/1 二分类</b>（如例 13.3：<code>y = 1</code> 乘公交上下班，<code>y = 0</code> 骑自行车上下班），且自变量包含连续变量（年龄 <code>x1</code>、月收入 <code>x2</code>）和分类变量（性别 <code>x3</code>：0=女、1=男）时，不要求自变量服从多元正态分布的 <b>Binary Logistic</b> 往往比判别分析更稳健、更易用 <b>OR 值（Exp(B)）</b>解释。</p>
+  <div id="wLogMain"></div>
+
+  <div class="note"><b>Logistic 比线性回归省心的地方：</b>在线性回归里，多分类自变量必须先用 <code>Recode</code> 手工做 k−1 个哑变量；而在 <b>Binary Logistic</b> 里，只需点右侧 <b>Categorical...</b> 按钮，把分类自变量移入 <code>Categorical Covariates</code> 并选定 <code>Reference Category</code>（<code>First</code> 或 <code>Last</code>），记得点一下 <b>Change</b>，SPSS 会自动帮你生成哑变量！</div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="Logistic 子对话框与例 13.3 输出">
+  <div class="kicker">§4 · Logistic 子对话框 · Save / Options 与三张核心表</div>
+  <h2>二元 Logistic 子对话框勾选与例 13.3 输出读数</h2>
+  <p>写论文或做实战预测时，除了默认输出外，强烈建议在 <b>Save...</b> 中保存预测概率与预测分组，并在 <b>Options...</b> 中勾选 <b>Hosmer-Lemeshow 拟合优度检验</b>与 <b>CI for exp(B)（OR 值的 95% 置信区间）</b>。</p>
+  <div id="wLogSub"></div>
+
+  <table class="plan-table" style="margin-top:16px">
+    <thead>
+      <tr><th>对比维度</th><th>判别分析（Discriminant）</th><th>二元 Logistic 回归（Binary Logistic）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>菜单路径</td><td><code>Analyze › Classify › Discriminant</code></td><td><code>Analyze › Regression › Binary Logistic</code></td></tr>
+      <tr><td>因变量要求</td><td>2 类或多类离散整数，必须点 <code>Define Range...</code></td><td>严格二分类（推荐 0 / 1 编码）</td></tr>
+      <tr><td>自变量假设</td><td>要求连续数值且各组近似多元正态、协方差阵齐性（<code>Box's M</code>）</td><td>无正态假设；支持混合连续与分类变量（<code>Categorical...</code>）</td></tr>
+      <tr><td>核心解读指标</td><td><code>Fisher's</code> 分类系数、留一交叉验证正确率</td><td><code>Wald</code> / <code>Sig.</code>、<b>OR 值 <code>Exp(B)</code></b> 及其 95% CI、<code>Classification Table</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">全部完成后侧栏会出现 ✓ 标记，进度自动保存在本浏览器。</p>
+
+  <div class="ex" id="e1" data-prog="L6E1" data-nav="判别 vs Logistic 归类">
+    <h3><span class="tag">E1</span>归类游戏：判别分析 vs 二元 Logistic 回归</h3>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L6E2" data-nav="判别子对话框定位">
+    <h3><span class="tag">E2</span>判别分析精准定位：这些按钮和复选框藏在哪？</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L6E3" data-nav="Logistic 勾选排错">
+    <h3><span class="tag">E3</span>Logistic 实操排错：判断下列操作说法对不对</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L6E4" data-nav="待判新样本怎么录">
+    <h3><span class="tag">E4</span>待判新样本在 Data View 里怎么录入？</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L6E5" data-nav="例 13.3 输出表读数">
+    <h3><span class="tag">E5</span>实战读表：从例 13.3 二元 Logistic 输出表提取结论</h3>
+    <p>回顾 §4 例 13.3（删去不显著的月收入 <code>x2</code> 后，保留年龄 <code>x1</code> 和性别 <code>x3</code>）的输出表 13.11–13.13，回答下面两个问题：</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson7.html" style="color:inherit">第 7 课：聚类分析实操：系统聚类与 K-Means →</a></h2>
+  <p>判别分析和 Logistic 回归都需要事先有“已知类别标签”（有监督）。如果手头只有特征数据、完全不知道怎么分群呢？下一课我们进入无监督分类：<b>Hierarchical Cluster（系统聚类）</b>与 <b>K-Means Cluster（快速聚类）</b>。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson6.js"></script>
+</body>
+</html>

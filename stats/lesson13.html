@@ -34,6 +34,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L13</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -44,7 +45,7 @@
   <div class="kicker">第四部分 · 第 13 课</div>
   <h1>列联表与卡方检验</h1>
   <p>调查了 1989 位饮酒者：男性里 53% 爱喝黑啤，女性里只有 33%。这说明“性别”和“啤酒偏好”<b>有关联</b>吗？还是只是抽样的偶然？
-     前面学的 t 检验、回归都需要<b>数值</b>变量，这一课处理两个<b>分类</b>变量——用一张可以随手改的交叉表，看懂<b>期望频数</b>、<b>χ² 统计量</b>和 SPSS 的 Crosstabs 输出。最后速览两个“亲戚”：对应分析与典型相关。</p>
+     前面学的 t 检验、回归都需要<b>数值</b>变量，这一课处理两个<b>分类</b>变量——用一张可以随手改的交叉表，看懂<b>期望频数</b>、<b>χ² 统计量</b>以及<b>交叉表与卡方检验表</b>。最后速览两个“亲戚”：对应分析与典型相关。</p>
   <div class="meta"><span class="pill day">📅 Day 18</span><span class="pill src">📖 第 13 章 13.2 p.264–270 · 第 11–12 章引言</span><span class="pill">⏱ 约 2 小时</span></div>
 </div>
 
@@ -117,28 +118,27 @@
 <section class="card" id="s4" data-nav="前提：期望频数 ≥ 5">
   <div class="kicker">§4 · 前提条件</div>
   <h2>唯一要盯的门槛：期望频数别太小</h2>
-  <p>χ² 分布只是一个<b>近似</b>，期望频数太小时近似就不准了，p 值不可信。SPSS 会在 Chi-Square Tests 表下面用一行<b>脚注 a</b> 自动提醒你。保持教材数据的百分比构成不变，只改总样本量 N，看看脚注怎么变。</p>
+  <p>χ² 分布只是一个<b>近似</b>，期望频数太小时近似就不准了，p 值不可信。标准卡方检验表下方都会用一行<b>脚注 a</b> 提醒低期望频数格子的占比。保持教材数据的百分比构成不变，只改总样本量 N，看看脚注怎么变。</p>
   <div class="toolbar"><label class="ctl">总样本量 N <input type="range" id="lowN" min="20" max="2000" step="1" value="1989"><b id="lowNV"></b></label>
     <button class="btn small" id="lowN1989">N = 1989（教材）</button><button class="btn small" id="lowN60">N = 60</button><button class="btn small" id="lowN25">N = 25</button></div>
   <div class="row">
     <div class="col" style="flex:0 1 520px"><div id="lowTable"></div></div>
     <div class="col"><div id="lowFoot"></div></div>
   </div>
-  <div class="def"><b>经验法则：</b>① 期望频数 &lt; 5 的格子<b>不超过 20%</b>；② 没有任何格子期望频数 &lt; 1。不满足时：合并相近的类别（如“普通”并入“淡”），或对 2×2 表改看 <b>Fisher's Exact Test</b>（SPSS 对 2×2 表会自动给出）。</div>
+  <div class="def"><b>经验法则：</b>① 期望频数 &lt; 5 的格子<b>不超过 20%</b>；② 没有任何格子期望频数 &lt; 1。不满足时：合并相近的类别（如“普通”并入“淡”），或对 2×2 表改看 <b>Fisher 精确检验（Fisher's Exact Test）</b>。</div>
   <div class="warnbox"><b>常见误区：</b>门槛说的是<b>期望</b>频数 E，不是观测频数 O。某格观测到 0 人也可以，只要它的期望频数够大。</div>
 </section>
 
 <!-- ============ S5 ============ -->
-<section class="card" id="s5" data-nav="SPSS：Crosstabs">
-  <div class="kicker">§5 · SPSS 怎么点 &amp; 结果表怎么看</div>
-  <h2>例 13.1：Weight Cases → Crosstabs → Chi-square</h2>
-  <p>教材把表 13.1 录成 6 行“汇总数据”：每行是一种组合，外加一列<b>频数</b>。这样录入<b>必须先做 Weight Cases（个案加权）</b>，告诉 SPSS“这一行代表 352 个人”。教材特别强调：忘了这一步，命令<b>照样能执行，但结果是错的</b>。切换开关亲眼看看。</p>
+<section class="card" id="s5" data-nav="交叉表与卡方检验表">
+  <div class="kicker">§5 · 结果表解读 · 汇总数据加权陷阱</div>
+  <h2>例 13.1：交叉表与卡方检验表解读</h2>
+  <p>教材把表 13.1 录成 6 行“汇总数据”：每行是一种组合，外加一列<b>频数</b>。用汇总频数表做卡方检验时，<b>必须先按频数列加权</b>，告诉统计软件“这一行代表 352 个人”。教材特别强调：忘了这一步，检验<b>照样能算出结果，但结论是错的</b>。切换开关亲眼看看。</p>
   <div class="row">
     <div class="col" style="flex:0 1 330px">
       <table class="dataview" id="dvTable"></table>
-      <div class="toolbar"><button class="btn small sel" id="wOn">✓ 已执行 Weight Cases</button><button class="btn small" id="wOff">✗ 忘了 Weight Cases</button></div>
-      <div class="spss" style="margin-top:6px"><div class="menu-path"><span>Data 数据</span><span>Weight Cases 个案加权</span></div>选 Weight cases by，把“频数”放入 Frequency Variable，OK。</div>
-      <div class="spss"><div class="menu-path"><span>Analyze</span><span>Descriptive Statistics</span><span>Crosstabs 交叉表</span></div>“性别”→ Row(s)，“啤酒偏好”→ Column(s)；点 <b>Statistics</b> 勾选 <b>Chi-square</b>（可再勾 Phi and Cramer's V）；点 <b>Cells</b> 勾选 Expected 与 Row 百分比（可选）。OK。</div>
+      <div class="toolbar"><button class="btn small sel" id="wOn">✓ 已按频数列加权</button><button class="btn small" id="wOff">✗ 忘了按频数列加权</button></div>
+      <div class="note" style="margin-top:6px"><b>实操指路：</b>想了解在 SPSS 中如何做个案加权（Weight Cases）与交叉表卡方检验（Crosstabs），请前往 <a href="../spss/lesson3.html">📊 SPSS 实操 · 第 3 课（描述、交叉表与作图）</a>。</div>
     </div>
     <div class="col"><div id="spssOut"></div><div class="msg" id="spssExp"></div></div>
   </div>
@@ -158,7 +158,7 @@
   </div>
   <div class="row">
     <div class="col note"><b>它的定位：</b>描述性的“可视化工具”，<b>不给 p 值</b>，不能说明关联是否显著（教材 p.237 列出的第一个缺点）。所以实际中常常<b>先做卡方检验确认有关联，再用对应分析画图解读</b>。</div>
-    <div class="col tip"><b>SPSS：</b><span class="m">Analyze → Dimension Reduction → Correspondence Analysis</span>。同样要先 Weight Cases。重点看两维的累计惯量（Inertia，类似“累计贡献率”）和那张对应图。</div>
+    <div class="col tip"><b>读图要点：</b>重点看前两维的<b>累计惯量（Inertia，类似“累计贡献率”）</b>和对应图——离原点越远，该类别构成越偏离总体平均；行点与列点同方向靠得越近，关联越强。</div>
   </div>
 </section>
 
@@ -210,8 +210,8 @@
     <div id="e4Box"></div>
   </div>
 
-  <div class="ex" id="e5" data-prog="L13E5" data-nav="Weight Cases">
-    <h3><span class="tag">E5</span>SPSS 操作陷阱</h3>
+  <div class="ex" id="e5" data-prog="L13E5" data-nav="汇总数据加权">
+    <h3><span class="tag">E5</span>汇总频数表的加权陷阱</h3>
     <div id="e5Box"></div>
   </div>
 

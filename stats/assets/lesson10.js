@@ -308,7 +308,7 @@ function drawStar(P, x, y, fill, r = 10) {
       <tr><td class="l" rowspan="3"><b>Original</b><br><span class="muted">自身验证</span></td><td class="l" rowspan="3">Count</td>
         <td>1</td><td class="key" data-exp="自身验证中，实际第 1 类的 6 个省全部被判对（6/6 = 100%）。">${oc[0][0]}</td><td>${oc[0][1]}</td><td>${oc[0][0] + oc[0][1]}</td></tr>
       <tr><td>2</td><td>${oc[1][0]}</td><td class="key" data-exp="自身验证中，实际第 2 类的 7 个省全部被判对（7/7 = 100%）。">${oc[1][1]}</td><td>${oc[1][0] + oc[1][1]}</td></tr>
-      <tr><td class="l">Ungrouped</td><td>${ungrp[0]}</td><td class="key" data-exp="<b>待判新样本！</b>山东、河南、湖北在数据表里 group 留空，SPSS 自动归入 Ungrouped cases，这里 3 个省全部被判入第 2 类。">${ungrp[1]}</td><td>${ungrp[0] + ungrp[1]}</td></tr>
+      <tr><td class="l">Ungrouped</td><td>${ungrp[0]}</td><td class="key" data-exp="<b>待判新样本！</b>山东、河南、湖北在原始数据中类别未知，结果表将其单列为 Ungrouped cases，这里 3 个省全部被判入第 2 类。">${ungrp[1]}</td><td>${ungrp[0] + ungrp[1]}</td></tr>
       <tr><td class="l" rowspan="2"><b>Cross-validated</b><br><span class="muted">留一交叉验证</span></td><td class="l" rowspan="2">Count (%)</td>
         <td>1</td><td class="key" data-exp="<b>留一交叉验证：</b>每次藏起 1 个省，用另外 12 个省建规则来猜它。第 1 类 6 个省里只猜对 3 个（50.0%），错判 3 个！">${cc[0][0]} (${pct(cc[0][0], 6)}%)</td><td>${cc[0][1]} (${pct(cc[0][1], 6)}%)</td><td>6</td></tr>
       <tr><td>2</td><td>${cc[1][0]} (${pct(cc[1][0], 7)}%)</td><td class="key" data-exp="留一交叉验证中，第 2 类 7 个省猜对 6 个（85.7%），错判 1 个。">${cc[1][1]} (${pct(cc[1][1], 7)}%)</td><td>7</td></tr>
@@ -423,7 +423,7 @@ Quiz.mcq($('#e1Box'), {
 
 Quiz.tf($('#e3Box'), [
   { s: '自身验证（Original）的正确率往往比留一交叉验证（Cross-validated）更乐观、更容易虚高。', a: true, why: '自身验证用建规则的样本回测自己，相当于考做过的原题；交叉验证更真实。' },
-  { s: '在 SPSS 判别分析输出中，Ungrouped cases 表示那些原始数据里“类别留空、等待预测归类”的新样本。', a: true, why: '例 8.1 里的山东、河南、湖北就是以 Ungrouped cases 出现在结果表里的。' },
+  { s: '在判别分析的分类结果表中，Ungrouped cases 表示那些“原始类别未知、等待模型预测归类”的新样本。', a: true, why: '例 8.1 里的山东、河南、湖北就是以 Ungrouped cases 出现在结果表里的。' },
   { s: '判别分析的因变量（Grouping Variable）可以是连续数值，比如身高（cm）。', a: false, why: '判别分析的因变量必须是离散的分类变量（如 1/2 类）；因变量连续时应做回归分析。' },
   { s: '把新样本代入各类的 Fisher 线性分类函数后，应该归入函数值最小的那一类。', a: false, why: '应该归入函数值<b>最大</b>的那一类！' },
   { s: '样本量很少却塞进很多自变量时，容易导致自身验证接近 100%、但交叉验证大幅下跌。', a: true, why: '这就是过拟合，例 8.1（13 个样本 7 个变量，100% 跌到 69.2%）正是典型案例。' },
@@ -437,24 +437,24 @@ Quiz.fill($('#e4Box'), {
   prog: 'L10E4',
 });
 
-// E5: Day 15 Friday SPSS lab checklist (covers L8 regression diagnostics, L9 clustering, L10 discriminant)
+// E5: Day 15 stage review checklist (covers L8 regression diagnostics, L9 clustering, L10 discriminant)
 (() => {
   const TASKS = [
     {
-      title: '① 回归诊断（第 8 课）：跑一次带共线性的多元回归，看 VIF 与残差图',
-      detail: '路径：Analyze › Regression › Linear → Statistics 勾 Collinearity diagnostics（查 VIF 是否 > 10）→ Plots 把 ZRESID 放 Y、ZPRED 放 X（看散点是否呈喇叭口），顺便勾选 Durbin-Watson（看 DW 是否接近 2）。',
+      title: '① 回归诊断（第 8 课）：牢记三个排雷口诀与处理思路',
+      detail: '核心要点：多重共线性看 VIF（≥ 10 严重），异方差看 ZRESID–ZPRED 残差图（喇叭口有问题），时间序列自相关看 Durbin-Watson（接近 2 无自相关）；清楚三者都会让标准误与 p 值失真。',
     },
     {
-      title: '② 系统聚类（第 9 课）：先标准化再画树状图',
-      detail: '路径：Analyze › Classify › Hierarchical Cluster → Method 选 Ward\'s method 且在 Standardize 勾选 Z scores → Plots 勾 Dendrogram → 观察 Agglomeration Schedule 末尾系数跳变决定分几类。',
+      title: '② 系统聚类（第 9 课）：理解标准化、连接方式与树状图切割',
+      detail: '核心要点：量纲不同必须先做 Z-score 标准化；理解 Ward 法与类平均法的优势；会从凝聚进度表（Agglomeration Schedule）末尾系数的“大幅跳变”与树状图决定合理类数 k。',
     },
     {
-      title: '③ K-Means 聚类（第 9 课）：先用 Descriptives 生成 Z 变量再聚类',
-      detail: '先 Analyze › Descriptive Statistics › Descriptives 勾选 Save standardized values as variables → 再 Analyze › Classify › K-Means Cluster 选入 Z 变量、设定类数 k → 读懂 Final Cluster Centers 给每一类起名字。',
+      title: '③ K-Means 聚类（第 9 课）：掌握迭代机制与类别画像',
+      detail: '核心要点：需提前指定 k，反复“分配最近中心 → 更新类重心”直至收敛（结果受初始中心影响）；会读懂标准化后的最终聚类中心表（Final Cluster Centers）给每一类起名字、画画像。',
     },
     {
-      title: '④ 判别分析（第 10 课）：留出几个待判样本，重点核对交叉验证正确率',
-      detail: '路径：Analyze › Classify › Discriminant → Classify 必须同时勾 Summary table 和 Leave-one-out classification → 对比 Original 与 Cross-validated 正确率，并检查 Ungrouped cases 的归类结果。',
+      title: '④ 判别分析（第 10 课）：区分有监督分类并核对交叉验证正确率',
+      detail: '核心要点：明确“有标签用判别、无标签用聚类”；会用 Fisher 线性分类函数给新样本打分归类（谁大归谁）；读分类结果表时绝不只看自身验证（Original），必须核对留一交叉验证（Cross-validated）正确率以防过拟合。',
     },
   ];
   const list = $('#e5List');
@@ -480,12 +480,12 @@ Quiz.fill($('#e4Box'), {
     Progress.mark('L10E5');
     const msg = $('#e5Msg');
     msg.className = 'msg ok';
-    msg.textContent = '✓ 太棒了！Day 15 周五 SPSS 集中上机任务已全部完成并打卡！记得把你写好的 2–3 句统计结论交给 AI 帮忙审校一下。';
+    msg.textContent = '✓ 太棒了！Day 15 阶段复盘（回归诊断 · 聚类 · 判别）已全部打卡过关！';
   });
   if (alreadyDone) {
     const msg = $('#e5Msg');
     msg.className = 'msg ok';
-    msg.textContent = '✓ 已完成 Day 15 周五 SPSS 上机打卡！';
+    msg.textContent = '✓ 已完成 Day 15 阶段复盘打卡！';
   }
   upd();
 })();

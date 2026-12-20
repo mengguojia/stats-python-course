@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L12</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -22,7 +23,7 @@
   <h1>因子分析</h1>
   <p>一份商场调查有 24 个评分题，一张省市经济表有 8 项指标——它们表面上密密麻麻，背后其实只由少数几个看不见的“潜在维度”（<b>公因子</b>）在支配。
      这一课带你走完因子分析的完整流程：先过 <b>KMO 与 Bartlett</b> 两道安检，再亲手旋转坐标轴看 <b>Varimax</b> 如何让载荷“黑白分明”，最后给因子起个好名字、算出因子得分。</p>
-  <div class="meta"><span class="pill day">📅 Day 16–17（Day 20 周五结业上机）</span><span class="pill src">📖 第 10 章 因子分析 p.213–234</span><span class="pill">⏱ 约 4 小时（两天）</span></div>
+  <div class="meta"><span class="pill day">📅 Day 16–17</span><span class="pill src">📖 第 10 章 因子分析 p.213–234</span><span class="pill">⏱ 约 4 小时（两天）</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -49,7 +50,7 @@
 <section class="card" id="s2" data-nav="PCA vs 因子分析">
   <div class="kicker">§2 · 核心思想</div>
   <h2>主成分分析（PCA）vs 因子分析：孪生兄弟，目标不同</h2>
-  <p>在 SPSS 里，PCA 和因子分析竟然藏在同一个菜单里（<code>Factor</code>），算法上也常用“主成分法”来提取公因子。但两者的<b>思路方向</b>和<b>使用目的</b>完全不同：</p>
+  <p>算法上，因子分析也常用“主成分法”来提取初始公因子，但 PCA 与因子分析的<b>思路方向</b>和<b>使用目的</b>完全不同：</p>
   <table class="plan-table">
     <thead><tr><th>对比维度</th><th>主成分分析（PCA，第 9 章）</th><th>因子分析（FA，第 10 章）</th></tr></thead>
     <tbody>
@@ -73,12 +74,12 @@
 <section class="card" id="s3" data-nav="准入门槛：KMO 与 Bartlett">
   <div class="kicker">§3 · 前提条件</div>
   <h2>先过安检：KMO &gt; 0.6 与 Bartlett p &lt; 0.05</h2>
-  <p>因子分析靠的是“指标之间有相关性，才能合并同类项”。如果几个指标本来就各玩各的、互不相关，强行做因子分析只会凑出毫无意义的假因子。所以动手前必须看 SPSS 的两道安检：</p>
+  <p>因子分析靠的是“指标之间有相关性，才能合并同类项”。如果几个指标本来就各玩各的、互不相关，强行做因子分析只会凑出毫无意义的假因子。所以动手前必须先过两道统计安检：</p>
   <div class="row">
     <div class="col def" style="margin:6px 0"><b>安检 1 · KMO 检验（0 ~ 1）</b><br>比较“简单相关”与“偏相关”的大小。经验标准：<b>&gt; 0.9 极佳</b>，0.8–0.9 适合，0.7–0.8 一般，<b>0.6–0.7 勉强</b>，<b>&lt; 0.5 不适合</b>。实战记住底线：<b>KMO &gt; 0.6</b>。</div>
     <div class="col def" style="margin:6px 0"><b>安检 2 · Bartlett 球形检验</b><br>原假设 H₀：相关矩阵是单位阵（所有变量互不相关）。我们要看到 <b>Sig. (p 值) &lt; 0.05</b>，才能拒绝 H₀，说明变量之间确实有关联。</div>
   </div>
-  <p>拖动下方滑块，往教材 31 省市数据里不断混入<b>独立随机噪声</b>（削弱指标相关性），实时观察 KMO 与 Bartlett 检验如何“亮红灯”！点击右侧 SPSS 表格里的黄色格子可看解释。</p>
+  <p>拖动下方滑块，往教材 31 省市数据里不断混入<b>独立随机噪声</b>（削弱指标相关性），实时观察 KMO 与 Bartlett 检验如何“亮红灯”！点击右侧检验结果表里的黄色格子可看解释。</p>
   <div class="toolbar">
     <label class="ctl">独立噪声比例 <input type="range" id="s3Noise" min="0" max="100" step="2" value="0"><b id="s3NoiseV">0%</b></label>
     <button class="btn small" id="s3Book">恢复教材原数据</button>
@@ -113,14 +114,11 @@
 </section>
 
 <!-- ============ S5 ============ -->
-<section class="card" id="s5" data-nav="SPSS 读表与因子命名">
+<section class="card" id="s5" data-nav="旋转后载荷表与因子命名">
   <div class="kicker">§5 · 教材例题（表 10.2–10.10）</div>
-  <h2>SPSS 怎么点？旋转后成分矩阵怎么看？</h2>
-  <p>回到教材第 10.6 节全国 31 省市 8 项经济指标。下面所有数字均由浏览器直接对表 10.2 实时计算，与教材 SPSS 输出（表 10.3–10.10）完全一致。点击下方按钮对比<b>旋转前 vs 旋转后</b>，并点击黄色格子看解读。</p>
-  <div class="spss">
-    <div class="menu-path"><span>Analyze 分析</span><span>Dimension Reduction 降维</span><span>Factor 因子</span></div>
-    ① 选入 8 个指标到 Variables；② <b>Descriptives</b> 勾选 <code>KMO and Bartlett's test</code>；③ <b>Extraction</b> 默认 Principal components + 特征值 &gt; 1 + 勾选 Scree plot；④ <b>Rotation</b> 选 <code>Varimax</code>；⑤ <b>Options</b> 勾选 <code>Sorted by size</code>（按载荷大小排序，命名神器！）；⑥ <b>Scores</b> 勾选 <code>Save as variables</code>。
-  </div>
+  <h2>旋转后因子载荷表怎么看？</h2>
+  <p>回到教材第 10.6 节全国 31 省市 8 项经济指标。下面所有数字均由浏览器直接对表 10.2 实时计算，与教材结果表（表 10.3–10.10）完全一致。点击下方按钮对比<b>旋转前 vs 旋转后</b>，并点击黄色格子看解读。</p>
+  <div class="note"><b>实操指路：</b>想了解在 SPSS 中如何勾选 KMO 检验、Varimax 旋转、按载荷大小排序并保存因子得分，请前往 <a href="../spss/lesson8.html">📊 SPSS 实操 · 第 8 课（主成分与因子分析）</a>。</div>
   <div class="toolbar">
     <button class="btn" id="s5Unrot">旋转前 Component Matrix</button>
     <button class="btn sel" id="s5Rot">旋转后 Rotated Matrix（按大小排序）</button>
@@ -139,7 +137,7 @@
 <section class="card" id="s6" data-nav="因子得分与综合排名">
   <div class="kicker">§6 · 因子得分与后续应用</div>
   <h2>拿到因子得分，给 31 个省市画像与排名</h2>
-  <p>起好名字后，在 SPSS 的 <b>Scores</b> 里勾选 <code>Save as variables</code>（回归法 Regression），数据表末尾就会多出 <code>FAC1_1</code>、<code>FAC2_1</code>、<code>FAC3_1</code> 三列——这就是每个省市在 3 个潜在维度上的<b>因子得分</b>（均值为 0、标准差为 1；正数高于全国平均，负数低于平均）。</p>
+  <p>起好名字后，可用回归法估计出每个省市在 3 个潜在维度上的<b>因子得分</b> F₁、F₂、F₃（均值为 0、标准差为 1；正数高于全国平均，负数低于平均）。</p>
   <p>要算<b>综合得分</b>，按教材 p.233 公式以<b>旋转后的特征根</b>为权重加权平均：<code>F = (3.317·F₁ + 2.100·F₂ + 1.523·F₃) / (3.317 + 2.100 + 1.523)</code>。在下面散点图里<b>点击任意省市圆点</b>或从下拉框选择，查看它的因子画像：</p>
   <div class="toolbar">
     <label class="ctl">查看省市 <select class="txt" id="s6Prov"></select></label>

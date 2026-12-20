@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L9</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,8 +22,8 @@
   <div class="kicker">第三部分 · 第 9 课</div>
   <h1>聚类分析</h1>
   <p>手里有全国 31 个省市的 6 项经济指标，却没有任何事先给定的“发达 / 中等 / 欠发达”标签——怎么让数据自己“物以类聚”？
-     这一课带你亲手体验<b>无监督分群</b>：看清为什么<b>必须先标准化</b>、两种主流聚类（<b>系统聚类</b>与 <b>K-Means</b>）是怎么一步步工作的，以及怎么读懂 SPSS 的聚类表、树状图和最终聚类中心。</p>
-  <div class="meta"><span class="pill day">📅 Day 12–13（Day 15 周五上机）</span><span class="pill src">📖 第 7 章 聚类分析 p.142–156, 161–171</span><span class="pill">⏱ 约 3 小时</span></div>
+     这一课带你亲手体验<b>无监督分群</b>：看清为什么<b>必须先标准化</b>、两种主流聚类（<b>系统聚类</b>与 <b>K-Means</b>）是怎么一步步工作的，以及怎么读懂聚类凝聚进度表、树状图和最终聚类中心。</p>
+  <div class="meta"><span class="pill day">📅 Day 12–13</span><span class="pill src">📖 第 7 章 聚类分析 p.142–156, 161–171</span><span class="pill">⏱ 约 3 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -68,7 +69,7 @@
 <section class="card" id="s3" data-nav="距离怎么算？">
   <div class="kicker">§3 · 核心思想</div>
   <h2>点到点、类到类：距离怎么量？</h2>
-  <p>两个样本点之间最常用<b>欧氏距离</b>（平面上就是直线距离；SPSS 系统聚类默认用它的平方“平方欧氏距离”）。
+  <p>两个样本点之间最常用<b>欧氏距离</b>（平面上就是直线距离；系统聚类也常用它的平方“平方欧氏距离”）。
      那<b>两个已经抱成团的“类”之间</b>怎么量距离？教材 7.3 节介绍了几种常见定义，点下方按钮切换，并<b>拖动任意一个圆点</b>，看看不同方法“盯着哪几根线”算距离。</p>
   <div class="toolbar">
     <button class="btn sel" data-link="single">最短距离 Single</button>
@@ -84,7 +85,7 @@
       <div class="note" id="linkTip"></div>
     </div>
   </div>
-  <div class="tip"><b>实战怎么选？</b>最短距离容易拉出细长的“链条”；<b>Ward 法（离差平方和法）</b>和<b>类平均法（Between-groups linkage）</b>最稳健，倾向于分出紧凑、大小较均匀的团块，是 SPSS 里最常选的两种。</div>
+  <div class="tip"><b>实战怎么选？</b>最短距离容易拉出细长的“链条”；<b>Ward 法（离差平方和法）</b>和<b>类平均法（Between-groups linkage）</b>最稳健，倾向于分出紧凑、大小较均匀的团块，是实战中最常选的两种。</div>
 </section>
 
 <!-- ============ S4 ============ -->
@@ -153,11 +154,11 @@
 </section>
 
 <!-- ============ S6 ============ -->
-<section class="card" id="s6" data-nav="读懂 SPSS 聚类表">
-  <div class="kicker">§6 · 教材例 7.4 & 例 7.5</div>
-  <h2>SPSS 怎么点？三张核心输出怎么看？</h2>
+<section class="card" id="s6" data-nav="聚类进度表与树状图">
+  <div class="kicker">§6 · 教材例 7.4 & 例 7.5 · 结果表解读</div>
+  <h2>聚类凝聚进度表、树状图与最终聚类中心怎么看？</h2>
   <p>下面用的是<b>教材例 7.4 与例 7.5（p.161–171）的真实数据</b>：2015 年我国 31 个省市自治区的 6 项经济指标（人均 GDP、财政收入、固定资产投资、年末总人口、人均消费支出、社会消费品零售总额），全部由本页实时做 Z-score 标准化并计算。
-     切换下方标签，分别查看<b>系统聚类</b>与 <b>K-Means</b> 的 SPSS 菜单路径与结果表。<b>点击黄色格子</b>可查看解读。</p>
+     切换下方标签，分别查看<b>系统聚类</b>与 <b>K-Means</b> 的核心结果表。<b>点击黄色格子</b>可查看解读。</p>
   <div class="toolbar">
     <button class="btn sel" id="tabHC">系统聚类输出（例 7.4 · Ward 法）</button>
     <button class="btn" id="tabKM">K-Means 输出（例 7.5 · k = 4）</button>
@@ -165,10 +166,7 @@
 
   <!-- Tab 1: Hierarchical -->
   <div id="panelHC">
-    <div class="spss">
-      <div class="menu-path"><span>Analyze 分析</span><span>Classify 分类</span><span>Hierarchical Cluster 系统聚类</span></div>
-      ① 把 6 项经济指标选入 Variables，“地区”选入 Label Cases by；② 点 <b>Method</b>：Cluster Method 选 <b>Ward's method</b>，Measure 保持 Squared Euclidean distance，在 Transform Values › Standardize 勾选 <b>Z scores</b>（必选！）；③ 点 <b>Plots</b> 勾选 <b>Dendrogram</b>（树状图）；④ 点 <b>Save</b> 可保存分 2–4 类的结果变量。
-    </div>
+    <div class="note"><b>读表要点：</b>系统聚类先看 <b>Agglomeration Schedule（凝聚进度表）</b>末尾的系数跳变点来决定分几类，再结合<b>树状图（Dendrogram）</b>查看各省市归属。想在 SPSS 中亲手操作？见 <a href="../spss/lesson7.html">SPSS 实操 · 第 7 课（聚类分析）</a>。</div>
     <div class="row">
       <div class="col" style="flex:1 1 420px">
         <div id="s6AggTable"></div>
@@ -186,12 +184,7 @@
 
   <!-- Tab 2: K-Means -->
   <div id="panelKM" style="display:none">
-    <div class="spss">
-      <div class="menu-path"><span>Analyze</span><span>Descriptive Statistics</span><span>Descriptives</span></div>
-      <b>第 1 步（先标准化！）：</b>K-Means 对话框里没有自带标准化按钮，必须先在 Descriptives 里勾选 <b>Save standardized values as variables</b>，生成 <code>Z人均GDP</code> 等 6 个新变量。
-      <div class="menu-path" style="margin-top:6px"><span>Analyze</span><span>Classify</span><span>K-Means Cluster</span></div>
-      <b>第 2 步：</b>把 6 个 <code>Z...</code> 变量选入 Variables，“地区”选入 Label Cases by，Number of Clusters 填 <b>4</b>，在 Save 里勾选 Cluster membership，在 Options 里勾选 Initial cluster centers 和 ANOVA table。
-    </div>
+    <div class="note"><b>读表要点：</b>K-Means 聚类前同样必须先做 <b>Z-score 标准化</b>，然后依据 <b>Final Cluster Centers（最终聚类中心）</b>各指标的正负与大小给每一类“画画像”。SPSS 菜单步骤见 <a href="../spss/lesson7.html">SPSS 实操 · 第 7 课（聚类分析）</a>。</div>
     <div id="s6KmTable"></div>
     <div class="msg" id="s6KmExp"></div>
     <div id="s6KmMembers"></div>

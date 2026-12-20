@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L11</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -22,7 +23,7 @@
   <h1>主成分分析</h1>
   <p>评价 19 家房地产公司的盈利能力，手里有销售净利率、资产净利率、净资产收益率、销售毛利率 4 个指标——它们彼此相关、信息重叠，怎么排出一个“总名次”？
      主成分分析（PCA）把一堆相关指标<b>浓缩</b>成 2–3 个互不相关的“综合指标”。这一课你会亲手转动一根投影轴找到第一主成分，学会看<b>总方差解释表、碎石图、成分矩阵</b>，最后用主成分得分给公司排名。</p>
-  <div class="meta"><span class="pill day">📅 Day 14（Day 20 周五上机）</span><span class="pill src">📖 第 9 章 主成分分析 p.192–212</span><span class="pill">⏱ 约 2 小时</span></div>
+  <div class="meta"><span class="pill day">📅 Day 14</span><span class="pill src">📖 第 9 章 主成分分析 p.192–212</span><span class="pill">⏱ 约 2 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -85,18 +86,17 @@
 
 <!-- ============ S4 ============ -->
 <section class="card" id="s4" data-nav="总方差解释表与碎石图">
-  <div class="kicker">§4 · SPSS 怎么点 & 结果表怎么看</div>
+  <div class="kicker">§4 · 核心结果表解读</div>
   <h2>保留几个主成分？看“总方差解释表”和碎石图</h2>
-  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Dimension Reduction 降维</span><span>Factor 因子</span></div>
-    SPSS 没有单独的“主成分分析”菜单，借用因子分析菜单（默认提取方法就是 Principal components）。把 x1–x4 选入 Variables；点 <b>Extraction</b>，勾选 <b>Scree plot</b>；先用默认“特征值大于 1”跑一次，再根据累计贡献率改成 <b>Fixed number of factors = 2</b>。</div>
-  <p>下面的按钮相当于改 “Fixed number of factors”。切换保留个数 m，看右边两张表怎么变。<b>点击黄色格子</b>查看含义。</p>
+  <div class="note"><b>实操指路：</b>想了解在 SPSS 中如何提取主成分、绘制碎石图并保存主成分得分，请前往 <a href="../spss/lesson8.html">📊 SPSS 实操 · 第 8 课（主成分与因子分析）</a>。</div>
+  <p>切换下方保留主成分个数 m，观察碎石图、<b>总方差解释表</b>与<b>共同度表</b>如何联动变化。<b>点击黄色格子</b>查看含义。</p>
   <div class="toolbar" id="tvBtns"><span class="muted">保留主成分个数 m：</span></div>
   <div class="row">
     <div class="col" style="flex:0 1 380px"><div class="stage"><svg id="tvScree"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">碎石图（Scree Plot）：横轴是第几个成分，纵轴是特征值。</p></div>
     <div class="col"><div id="tvTable"></div><div class="msg" id="tvExp"></div></div>
   </div>
   <div class="msg" id="tvOut"></div>
-  <div class="def"><b>三把尺子（教材 9.4.1）：</b>① <b>累计贡献率</b>达到 70%–90%（本课程统一用 ≥ 80%）；② <b>特征值 &gt; 1</b>（SPSS 默认）；③ <b>碎石图</b>在哪里由“陡坡”变“平地”，取拐点之前的个数。三者冲突时综合判断——累计贡献率往往偏多，特征值准则往往偏少。</div>
+  <div class="def"><b>三把尺子（教材 9.4.1）：</b>① <b>累计贡献率</b>达到 70%–90%（本课程统一用 ≥ 80%）；② <b>特征值 &gt; 1</b>（Kaiser 准则，常用默认标准）；③ <b>碎石图</b>在哪里由“陡坡”变“平地”，取拐点之前的个数。三者冲突时综合判断——累计贡献率往往偏多，特征值准则往往偏少。</div>
 </section>
 
 <!-- ============ S5 ============ -->
@@ -110,7 +110,7 @@
   </div>
   <div id="cmxName"></div>
   <h3>从“载荷”到“主成分表达式”</h3>
-  <p>SPSS 的成分矩阵<b>不是</b>主成分的系数！要把每列载荷<b>除以对应特征值的平方根</b>才得到系数（教材表 9.6）。一步一步看：</p>
+  <p>成分矩阵（载荷矩阵）里的数字<b>不是</b>主成分的系数！要把每列载荷<b>除以对应特征值的平方根</b>才得到系数（教材表 9.6）。一步一步看：</p>
   <div class="toolbar"><button class="btn primary" id="coNext">下一步 ▶</button><button class="btn ghost" id="coAll">全部展开</button></div>
   <div class="steps" id="coSteps"></div>
   <div class="warnbox"><b>最常见的错误：</b>直接拿成分矩阵（载荷）当系数写表达式。记住口诀：<b>载荷 ÷ √特征值 = 系数</b>；表达式里的变量是<b>标准化后的</b> Zx。</div>
@@ -132,13 +132,7 @@
     <div class="col" style="flex:0 1 470px"><div class="stage"><svg id="rkPlot"></svg></div><p class="muted" style="font-size:13px;margin:4px 0">点击任意一根柱子，查看这家公司的得分是怎么算出来的。</p></div>
     <div class="col"><div class="msg" id="rkOut">👈 点一根柱子试试。</div><div id="rkTable"></div></div>
   </div>
-  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Descriptive Statistics</span><span>Descriptives</span></div>
-    勾选 <b>Save standardized values as variables</b>，得到 Zx1–Zx4。
-    <div class="menu-path"><span>Transform 转换</span><span>Compute Variable 计算变量</span></div>
-    输入 y1 = 0.544*Zx1 + 0.511*Zx2 + 0.566*Zx3 − 0.351*Zx4（y2 同理），再计算 y = (y1*2.438 + y2*0.910)/(2.438 + 0.910)。
-    <div class="menu-path"><span>Transform</span><span>Rank Cases 个案排秩</span></div>
-    选入 y1、y2、y，Assign Rank 1 to 选 <b>Largest value</b>（最大值排第 1）。</div>
-  <div class="tip"><b>另一种算法（教材 p.205）：</b>Factor 菜单里点 Scores → Save as variables，得到 FAC1_1、FAC2_1（方差为 1 的标准化得分），再分别乘以 √λ₁、√λ₂ 也能得到 y₁、y₂，两种方法结果完全一致。</div>
+  <div class="tip"><b>另一种算法（教材 p.205）：</b>统计软件通常可以直接输出方差为 1 的标准化主成分得分（FAC1、FAC2），再分别乘以 √λ₁、√λ₂ 也能得到 y₁、y₂，两种方法结果完全一致。具体软件操作步骤见 <a href="../spss/lesson8.html">📊 SPSS 实操 · 第 8 课</a>。</div>
 </section>
 
 <!-- ============ EXERCISES ============ -->
@@ -177,9 +171,9 @@
     <div id="e5Box"></div>
   </div>
 
-  <div class="ex" id="e6" data-prog="L11E6" data-nav="周五上机流程">
-    <h3><span class="tag">E6</span>周五上机：PCA 综合评价的 SPSS 流程排序</h3>
-    <p>Day 20 结业上机的第一项任务就是“PCA 综合评价”。把下面的操作步骤排成正确顺序。</p>
+  <div class="ex" id="e6" data-prog="L11E6" data-nav="PCA 流程排序">
+    <h3><span class="tag">E6</span>PCA 综合评价的标准分析流程排序</h3>
+    <p>拿到一份多指标数据要做“PCA 综合评价与排名”，把下面的统计分析步骤排成正确顺序。</p>
     <div id="e6Box"></div>
   </div>
 </section>

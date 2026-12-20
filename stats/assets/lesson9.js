@@ -184,7 +184,7 @@ function buildTree(merges, n, useCum = false) {
   const TIPS = {
     single: '<b>最短距离法（Single linkage）：</b>只看 A 类和 B 类里<b>最近的那一对点</b>。缺点是只要中间有一两个“搭桥点”，就会把两团拉成一条长链（链式效应）。',
     complete: '<b>最长距离法（Complete linkage）：</b>看 A 类和 B 类里<b>最远的那一对点</b>。倾向于分出紧凑的小球，但容易受离群点拉扯。',
-    average: '<b>类平均法（Average / Between-groups）：</b>把 A 类每个点到 B 类每个点的距离<b>全部算一遍再求平均</b>（共 4×4 = 16 条线）。SPSS 系统聚类默认项，表现稳健。',
+    average: '<b>类平均法（Average / Between-groups）：</b>把 A 类每个点到 B 类每个点的距离<b>全部算一遍再求平均</b>（共 4×4 = 16 条线）。实战常用方法，表现稳健。',
     ward: '<b>Ward 法（离差平方和法）：</b>先算两类的重心，再衡量“把这两类合并后，类内离散程度（离差平方和）会增加多少”：ΔESS = [nₐn_b/(nₐ+n_b)] · d(重心)²。偏好大小均匀的紧凑类。',
   };
 
@@ -688,7 +688,7 @@ function buildTree(merges, n, useCum = false) {
 Quiz.mcq($('#e1Box'), {
   q: '对 31 个省市的“人均 GDP（元）”和“人口增长率（%）”做聚类分析，如果不先标准化会怎样？',
   options: [
-    'SPSS 会直接报错无法运行',
+    '聚类算法会直接报错无法运行',
     '数值动辄几万的“人均 GDP”会主导欧氏距离，“人口增长率”几乎不起作用',
     '聚类速度会变慢十倍',
     '标准化只对 K-Means 有用，对系统聚类没有影响',

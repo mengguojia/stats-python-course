@@ -1,5 +1,5 @@
-// Lesson 1 · 描述统计与 SPSS 入门
-// 教材数据：employee data 前 10 名员工（附录 A / 例 3.4 同源）、例 1.1 CPI、例 1.3 七门课成绩
+// Lesson 1 · 描述统计与数据可视化
+// 教材数据：employee data 前 10 名员工（同例 3.4 同源）、例 1.1 CPI、例 1.3 七门课成绩
 const EMP = [
   // id, gender(0男1女), educ, jobcat(1职员 2保管员 3经理), salary, salbegin
   [1, 0, 15, 3, 57000, 27000], [2, 0, 16, 1, 40200, 18750], [3, 1, 12, 1, 21450, 12000], [4, 1, 8, 1, 21900, 13200],
@@ -13,7 +13,7 @@ const SCORES = { // 例 1.3 表 1.3
 };
 const money = v => '$' + v.toLocaleString('en-US');
 
-// Shared: draw one SPSS-style box (Tukey style whiskers, ○ outliers, * extremes) centred at x.
+// Shared: draw one Tukey-style box plot (whiskers, ○ outliers, * extremes) centred at x.
 function drawBox(P, x, data, { w = 0.5, color = 'var(--accent)', caseLabels = false } = {}) {
   const b = St.boxStats(data);
   P.seg(x, b.lo, x, b.q1, { stroke: 'var(--ink)' }); P.seg(x, b.q3, x, b.hi, { stroke: 'var(--ink)' });
@@ -28,29 +28,27 @@ function drawBox(P, x, data, { w = 0.5, color = 'var(--accent)', caseLabels = fa
   return b;
 }
 
-/* ================= §1 SPSS data editor ================= */
+/* ================= §1 data matrix & variable attributes ================= */
 (() => {
   const VARS = [
-    { name: 'id', type: 'Numeric', label: '员工编号', values: 'None', ok: ['nominal'], init: 'scale', why: '编号只是一个“名字”，算编号的平均数毫无意义。SPSS 自带文件里它被设成了 Scale，但概念上它属于 Nominal。' },
-    { name: 'gender', type: 'Numeric', label: '性别', values: '{0, 男}, {1, 女}', ok: ['nominal'], init: 'nominal', why: '0/1 只是代码，没有大小之分。' },
-    { name: 'educ', type: 'Numeric', label: '受教育年限', values: 'None', ok: ['scale'], init: 'scale', why: '年数是真正的数值，16 年比 12 年多 4 年，差值有意义。' },
-    { name: 'jobcat', type: 'Numeric', label: '工作类别', values: '{1, 职员}, {2, 保管员}, {3, 经理}', ok: ['nominal', 'ordinal'], init: 'ordinal', why: '1/2/3 是类别代码，“3 − 1 = 2”没有意义，绝不能当 Scale。（SPSS 自带文件把它设为 Ordinal，设为 Nominal 也说得通。）' },
-    { name: 'salary', type: 'Dollar', label: '目前工资水平', values: 'None', ok: ['scale'], init: 'scale', why: '工资是连续数值，可以加减乘除、求平均。' },
-    { name: 'salbegin', type: 'Dollar', label: '初始工资水平', values: 'None', ok: ['scale'], init: 'scale', why: '同 salary，是 Scale。' },
+    { name: 'id', type: '整数编码', label: '员工编号', values: '唯一标识', ok: ['nominal'], init: 'scale', why: '编号只是一个“名字”，算编号的平均数毫无意义，概念上属于定类（Nominal）。' },
+    { name: 'gender', type: '分类编码', label: '性别', values: '0 = 男，1 = 女', ok: ['nominal'], init: 'nominal', why: '0/1 只是类别代码，没有大小之分，属于定类（Nominal）。' },
+    { name: 'educ', type: '连续数值', label: '受教育年限', values: '单位：年', ok: ['scale'], init: 'scale', why: '年数是真正的数值（定比尺度），16 年比 12 年多 4 年，差值与比值都有意义。' },
+    { name: 'jobcat', type: '分类编码', label: '工作类别', values: '1 = 职员，2 = 保管员，3 = 经理', ok: ['nominal', 'ordinal'], init: 'ordinal', why: '1/2/3 是类别代码，“3 − 1 = 2”没有意义，绝不能当连续数值。（按职级可看作定序，看作定类也合理。）' },
+    { name: 'salary', type: '连续数值', label: '目前工资水平', values: '单位：美元', ok: ['scale'], init: 'scale', why: '工资是连续数值（定比尺度），可以加减乘除、求平均与方差。' },
+    { name: 'salbegin', type: '连续数值', label: '初始工资水平', values: '单位：美元', ok: ['scale'], init: 'scale', why: '同 salary，是连续数值（定比尺度）。' },
   ];
   const measure = VARS.map(v => v.init);
   let view = 'data', labels = false;
   const COLEXP = {
-    Name: '变量名：首字符可以是中文、英文或 @；不能含 ! ? * 等字符，也不能用 ALL、BY、AND 等保留字（附录 A.2.1）。',
-    Type: '变量类型：Numeric 数值（默认，宽 8、两位小数）、Comma 逗号、Dollar 美元、String 字符、Date 日期等。字符型变量不能做算术运算。',
-    Width: '宽度：可容纳的字符数。', Decimals: '小数位数：只影响显示，不影响计算精度。',
-    Label: '变量名标签：给英文变量名配一句中文说明，输出表格里会显示它，可读性大增。',
-    Values: '变量值标签：给每个取值贴上文字，例如 0 = 男、1 = 女。对 Nominal / Ordinal 变量特别有用。',
-    Missing: '缺失值：用一个不可能出现的数字（如 999）标记空缺，并在这里声明，SPSS 就不会把它当真数据算进均值。',
+    Name: '变量名（列标题）：标识数据矩阵中的某一列，如 salary、educ。',
+    Label: '中文含义：说明该变量测量的实际内容，阅读结果表时最关键。',
+    Type: '存储形态：区分“连续数值”与“分类编码”。注意：分类变量也常存成数字代码。',
+    Values: '编码与单位说明：对分类变量给出代码含义（0 = 男，1 = 女）；对数值变量注明计量单位。',
   };
+  const scaleLabel = { scale: '📏 连续数值（定距/定比）', ordinal: '📶 定序（有序）', nominal: '🏷 定类（名义）' };
   const editor = () => {
-    const head = `<div style="background:#2b3040;color:#e6ebf5;padding:4px 10px;border-radius:10px 10px 0 0;font-size:13px">📊 employee data.sav [DataSet1] — IBM SPSS Statistics Data Editor</div>
-      <div style="background:#f1efe7;padding:2px 10px;font-size:13px;border:1px solid var(--line);border-top:0">File　Edit　View　Data　Transform　Analyze　Graphs　Utilities　Window　Help</div>`;
+    const head = `<div style="background:#2b3040;color:#e6ebf5;padding:5px 12px;border-radius:10px 10px 0 0;font-size:13px">📋 员工数据矩阵（n = 10 行观测样本 × p = 6 列变量）</div>`;
     if (view === 'data') {
       const lab = (j, v) => {
         if (j === 1) return labels ? (v ? '女' : '男') : v;
@@ -58,25 +56,26 @@ function drawBox(P, x, data, { w = 0.5, color = 'var(--accent)', caseLabels = fa
         if (j >= 4) return money(v);
         return v;
       };
-      return head + `<table class="spss-out" style="margin:0"><tr><th></th>${VARS.map(v => `<th>${v.name}</th>`).join('')}</tr>
-        ${EMP.map((r, i) => `<tr><th>${i + 1}</th>${r.map((v, j) => `<td>${lab(j, v)}</td>`).join('')}</tr>`).join('')}</table>`;
+      return head + `<table class="spss-out" style="margin:0"><tr><th>样本 i</th>${VARS.map(v => `<th>${v.name}</th>`).join('')}</tr>
+        ${EMP.map((r, i) => `<tr><th>#${i + 1}</th>${r.map((v, j) => `<td>${lab(j, v)}</td>`).join('')}</tr>`).join('')}</table>`;
     }
-    const opt = i => ['scale', 'ordinal', 'nominal'].map(m => `<option value="${m}" ${measure[i] === m ? 'selected' : ''}>${{ scale: '📏 Scale', ordinal: '📶 Ordinal', nominal: '🏷 Nominal' }[m]}</option>`).join('');
-    return head + `<table class="spss-out" style="margin:0"><tr><th></th><th>Name</th><th>Type</th><th>Width</th><th>Decimals</th><th>Label</th><th>Values</th><th>Missing</th><th>Measure</th></tr>
-      ${VARS.map((v, i) => `<tr><th>${i + 1}</th><td class="l" data-exp="${COLEXP.Name}">${v.name}</td><td data-exp="${COLEXP.Type}${v.type === 'Dollar' ? ' 这里设成 Dollar，所以数据视图显示为 $57,000 这样的格式。' : ''}">${v.type}</td>
-        <td data-exp="${COLEXP.Width}">8</td><td data-exp="${COLEXP.Decimals}">${v.type === 'Dollar' ? 0 : 0}</td><td class="l" data-exp="${COLEXP.Label}">${v.label}</td>
-        <td class="l" data-exp="${COLEXP.Values}">${v.values}</td><td data-exp="${COLEXP.Missing}">None</td>
-        <td data-exp="测量尺度：决定这个变量能参与哪些运算。下拉修改试试。"><select class="txt" data-i="${i}" style="font-size:12px;padding:2px 4px">${opt(i)}</select></td></tr>`).join('')}</table>`;
+    const opt = i => ['scale', 'ordinal', 'nominal'].map(m => `<option value="${m}" ${measure[i] === m ? 'selected' : ''}>${scaleLabel[m]}</option>`).join('');
+    return head + `<table class="spss-out" style="margin:0"><tr><th>列 j</th><th>变量名</th><th>中文含义</th><th>存储形态</th><th>编码 / 单位</th><th>测量尺度</th></tr>
+      ${VARS.map((v, i) => `<tr><th>${i + 1}</th><td class="l" data-exp="${COLEXP.Name}">${v.name}</td>
+        <td class="l" data-exp="${COLEXP.Label}">${v.label}</td>
+        <td data-exp="${COLEXP.Type}">${v.type}</td>
+        <td class="l" data-exp="${COLEXP.Values}">${v.values}</td>
+        <td data-exp="测量尺度：决定这个变量能参与哪些统计运算。下拉修改试试。"><select class="txt" data-i="${i}" style="font-size:12px;padding:2px 4px">${opt(i)}</select></td></tr>`).join('')}</table>`;
   };
   const render = () => {
-    $('#spssWin').innerHTML = editor();
+    $('#dataWin').innerHTML = editor();
     if (view === 'var') {
-      bindExplain($('#spssWin'), $('#spssExp'));
-      $$('select', $('#spssWin')).forEach(s => s.addEventListener('change', () => {
+      bindExplain($('#dataWin'), $('#dataExp'));
+      $$('select', $('#dataWin')).forEach(s => s.addEventListener('change', () => {
         const i = +s.dataset.i, v = VARS[i]; measure[i] = s.value;
-        const ok = v.ok.includes(s.value), msg = $('#spssExp');
+        const ok = v.ok.includes(s.value), msg = $('#dataExp');
         msg.className = 'msg ' + (ok ? 'ok' : 'bad');
-        msg.innerHTML = `${ok ? '✓' : '✗'} <b>${v.name}</b>（${v.label}）设为 <b>${s.value}</b>：${ok ? v.why : (s.value === 'scale' ? `设成 Scale 后，SPSS 会允许你对它求平均——比如“平均${v.label} = ${fmt(St.mean(EMP.map(r => r[i])), 2)}”，这个数字没有任何意义！` : '') + v.why}`;
+        msg.innerHTML = `${ok ? '✓' : '✗'} <b>${v.name}</b>（${v.label}）设为 <b>${scaleLabel[s.value]}</b>：${ok ? v.why : (s.value === 'scale' ? `设成连续数值后，就可以对它求平均——比如“平均${v.label} = ${fmt(St.mean(EMP.map(r => r[i])), 2)}”，这个数字没有任何实际意义！` : '') + v.why}`;
       }));
     }
     $('#tabData').classList.toggle('sel', view === 'data'); $('#tabVar').classList.toggle('sel', view === 'var');
@@ -84,15 +83,15 @@ function drawBox(P, x, data, { w = 0.5, color = 'var(--accent)', caseLabels = fa
   };
   $('#tabData').addEventListener('click', () => { view = 'data'; render(); });
   $('#tabVar').addEventListener('click', () => { view = 'var'; render(); });
-  $('#dvLabels').addEventListener('click', () => { labels = !labels; $('#dvLabels').textContent = labels ? '显示原始代码（男/女 → 0/1）' : '显示值标签（0/1 → 男/女）'; render(); });
+  $('#dvLabels').addEventListener('click', () => { labels = !labels; $('#dvLabels').textContent = labels ? '显示原始编码（男/女 → 0/1）' : '显示类别标签（0/1 → 男/女）'; render(); });
   render();
 })();
 
 /* ================= §2 measure sorting game ================= */
 Quiz.sort($('#measureGame'), {
-  zones: [{ id: 'scale', label: '📏 Scale 尺度', cls: 'a' }, { id: 'ordinal', label: '📶 Ordinal 有序', cls: 'c' }, { id: 'nominal', label: '🏷 Nominal 名义', cls: 'b' }],
+  zones: [{ id: 'scale', label: '📏 连续数值（定距/定比）', cls: 'a' }, { id: 'ordinal', label: '📶 定序（有序）', cls: 'c' }, { id: 'nominal', label: '🏷 定类（名义）', cls: 'b' }],
   items: [
-    { text: '月工资（元）', zone: 'scale' }, { text: '身高（cm）', zone: 'scale' }, { text: '受教育年限', zone: 'scale' }, { text: '家庭人口数', zone: 'scale' },
+    { text: '月工资（元）', zone: 'scale' }, { text: '身高（cm）', zone: 'scale' }, { text: '受教育年限', zone: 'scale' }, { text: '摄氏温度（℃）', zone: 'scale' },
     { text: '满意度（1 很不满意 … 5 非常满意）', zone: 'ordinal' }, { text: '学历（初中/高中/本科/研究生）', zone: 'ordinal' }, { text: '职称（助教/讲师/副教授/教授）', zone: 'ordinal' }, { text: '比赛名次', zone: 'ordinal' },
     { text: '性别（0 = 男，1 = 女）', zone: 'nominal' }, { text: '工作类别（1/2/3）', zone: 'nominal' }, { text: '所在城市', zone: 'nominal' }, { text: '血型', zone: 'nominal' },
   ],
@@ -188,7 +187,7 @@ Quiz.sort($('#measureGame'), {
       <table class="spss-out"><caption>Correlations</caption>
         <tr><th></th><th></th><th>${vn[0]}</th><th>${vn[1]}</th></tr>
         <tr><td class="l" rowspan="3">${vn[0]}</td><td class="l">Pearson Correlation</td><td>1</td><td class="key" data-exp="相关系数 r = 协方差 ÷ (s_x · s_y)，范围 −1 ~ +1，与单位无关。${mode === 'book' ? '教材表 1.7 中为 0.972。' : ''}">${okR ? fmt(r, 3) + (p < 0.05 ? '*' : '') : '—'}</td></tr>
-        <tr><td class="l">Sig. (2-tailed)</td><td></td><td data-exp="检验“总体相关系数 = 0”的 p 值。&lt; 0.05 → 相关显著（SPSS 在 r 旁边标 *）。注意：n 很小时，即使 r 很大也可能不显著。">${okR ? fmtP(p) : '—'}</td></tr>
+        <tr><td class="l">Sig. (2-tailed)</td><td></td><td data-exp="检验“总体相关系数 = 0”的 p 值。&lt; 0.05 → 相关显著（通常在 r 旁边标 *）。注意：n 很小时，即使 r 很大也可能不显著。">${okR ? fmtP(p) : '—'}</td></tr>
         <tr><td class="l">N</td><td>${n}</td><td>${n}</td></tr></table>`;
     bindExplain($('#cvTable'), $('#cvExp'));
     const out = $('#cvOut');
@@ -246,72 +245,80 @@ Quiz.sort($('#measureGame'), {
   t(8, 124, 'IQR', { fill: 'var(--accent)', 'font-weight': 700 });
 })();
 
-/* ================= §6 SPSS menu finder ================= */
+/* ================= §6 distribution shape & summary table ================= */
 (() => {
-  const L = null;
-  const MENU = {
-    File: { 'Open ›': L, 'Save As...': L, 'Export...': L },
-    Edit: { 'Undo': L, 'Find...': L, 'Options...': L },
-    Data: { 'Define Variable Properties...': L, 'Sort Cases...': L, 'Transpose...': L, 'Aggregate...': L, 'Split File...': L, 'Select Cases...': L },
-    Transform: { 'Compute Variable...': L, 'Count Values within Cases...': L, 'Recode into Same Variables...': L, 'Recode into Different Variables...': L, 'Rank Cases...': L },
-    Analyze: {
-      'Descriptive Statistics': { 'Frequencies...': L, 'Descriptives...': L, 'Explore...': L, 'Crosstabs...': L },
-      'Compare Means': { 'Means...': L, 'One-Sample T Test...': L, 'Independent-Samples T Test...': L, 'Paired-Samples T Test...': L, 'One-Way ANOVA...': L },
-      'Correlate': { 'Bivariate...': L, 'Partial...': L },
-      'Regression': { 'Linear...': L },
-      'Scale': { 'Reliability Analysis...': L },
+  const rng = RNG(106);
+  const SHAPES = {
+    sym: {
+      title: '对称分布（近似正态）',
+      unit: '分',
+      vals: Array.from({ length: 120 }, () => Math.max(20, Math.min(98, 60 + rng.normal(0, 12)))),
+      note: '数据左右基本对称，<b>均值 ≈ 中位数</b>，偏度接近 0。此时“均值 ± 标准差”就能准确概括中心与离散程度。',
     },
-    Graphs: { 'Chart Builder...': L, 'Legacy Dialogs': { 'Bar...': L, 'Line...': L, 'Pie...': L, 'Boxplot...': L, 'Scatter/Dot...': L, 'Histogram...': L } },
+    right: {
+      title: '右偏分布（如员工工资）',
+      unit: '千元',
+      vals: Array.from({ length: 120 }, () => Math.min(98, 12 + Math.exp(rng.normal(2.6, 0.58)))),
+      note: '右侧拖着一条长尾巴（少数高薪个体）。<b>均值被拽向右侧（均值 &gt; 中位数）</b>，偏度明显为正。此时应优先看中位数与 IQR。',
+    },
+    left: {
+      title: '左偏分布（如简单考试）',
+      unit: '分',
+      vals: Array.from({ length: 120 }, () => Math.max(5, 98 - Math.exp(rng.normal(2.4, 0.6)))),
+      note: '大多数人得分很高，少数人考得很低把尾巴拖向左侧。<b>均值被拉低（均值 &lt; 中位数）</b>，偏度明显为负。',
+    },
+    bimodal: {
+      title: '双峰分布（两类人群混合）',
+      unit: '分',
+      vals: Array.from({ length: 120 }, (_, i) => Math.max(5, Math.min(98, (i < 60 ? 35 : 75) + rng.normal(0, 7)))),
+      note: '均值和中位数都落在两个山峰中间的“低谷”里，<b>几乎没人处于平均水平</b>！遇到双峰，应该先按潜在类别拆组再分别描述。',
+    },
   };
-  const TASKS = [
-    { t: '求 x1、x2 的均值和方差（教材例 1.1 的做法）', ok: ['Analyze›Descriptive Statistics›Frequencies...', 'Analyze›Descriptive Statistics›Descriptives...'], after: '然后点 Statistics 按钮勾选 Mean 和 Variance（教材图 1.7、1.8）。用 Descriptives 也可以。' },
-    { t: '求两个变量的协方差矩阵（教材表 1.6）', ok: ['Analyze›Scale›Reliability Analysis...'], after: '把变量选入 Items → Statistics → 勾选 Inter-Item 下的 Covariances。这个路径不好猜，记住它！' },
-    { t: '求 Pearson 相关系数（教材表 1.7）', ok: ['Analyze›Correlate›Bivariate...'], after: '选入变量，Correlation Coefficients 勾选 Pearson。' },
-    { t: '画“受教育年限—工资”的散点图', ok: ['Graphs›Legacy Dialogs›Scatter/Dot...'], after: '选 Simple Scatter，educ 放 X Axis，salary 放 Y Axis。' },
-    { t: '画 7 门课成绩的箱线图', ok: ['Graphs›Legacy Dialogs›Boxplot...', 'Analyze›Descriptive Statistics›Explore...'], after: '选 Simple + Summaries of separate variables。（Explore 也会顺带输出箱线图。）' },
-    { t: '把个案按工资从低到高排序', ok: ['Data›Sort Cases...'], after: 'salary 选入 Sort by，默认 Ascending 升序。' },
-    { t: '只分析工资 ≥ 50000 的员工', ok: ['Data›Select Cases...'], after: '选 If condition is satisfied，输入 salary >= 50000；Output 保持默认 Filter（过滤，可恢复）。' },
-    { t: '新建变量 lnsal = ln(salary)', ok: ['Transform›Compute Variable...'], after: 'Target Variable 填 lnsal，Numeric Expression 填 LN(salary)。' },
-    { t: '把工作时间 jobtime 分成 4 组，存成新变量', ok: ['Transform›Recode into Different Variables...'], after: '点 Old and New Values 逐段设置区间，注意“不重不漏”。' },
-    { t: '之后的分析全部按男、女分开输出', ok: ['Data›Split File...'], after: 'Groups Based on 选 gender，选 Compare groups。用完记得改回 Analyze all cases！' },
-  ];
-  const order = RNG(7).shuffle(TASKS.map((_, i) => i));
-  let k = 0, path = [];
-  const solved = new Set();
-  const task = () => TASKS[order[k % order.length]];
-  const showTask = () => {
-    $('#mnTask').innerHTML = `🎯 任务 ${k % order.length + 1}/${TASKS.length}：<b>${task().t}</b>`;
-    $('#mnMsg').className = 'msg'; $('#mnMsg').innerHTML = ''; path = []; $('#mnSub').innerHTML = '';
-    $$('#mnBar button').forEach(b => b.classList.remove('sel'));
-    $('#mnScore').textContent = `已完成 ${solved.size}/${TASKS.length} 个任务`;
+  const P = Plot($('#shPlot'), { w: 460, h: 270, x: [0, 100], y: [0, 30], xlabel: '取值', ylabel: '频数', m: { l: 44, b: 38 } });
+  const skewness = arr => {
+    const m = St.mean(arr), s = St.sd(arr), n = arr.length;
+    return arr.reduce((a, v) => a + ((v - m) / s) ** 3, 0) * n / ((n - 1) * (n - 2));
   };
-  const openLevel = () => {
-    let node = MENU; path.forEach(p => { node = node[p]; });
-    const box = $('#mnSub'); box.innerHTML = `<div class="muted" style="font-size:13px">${path.join(' › ')}</div>`;
-    Object.keys(node).forEach(name => hel('button', {
-      class: 'btn choice', style: 'margin:3px 0;padding:4px 10px', onclick: () => {
-        if (node[name]) { path.push(name); openLevel(); return; }
-        const full = [...path, name].join('›'), t = task(), msg = $('#mnMsg');
-        if (t.ok.includes(full)) {
-          solved.add(order[k % order.length]);
-          msg.className = 'msg ok'; msg.innerHTML = `✓ 对！<b>${[...path, name].join(' → ')}</b>。${t.after}`;
-          hel('button', { class: 'btn small primary', style: 'margin-left:8px', onclick: () => { k++; showTask(); } }, '下一个任务 →', msg);
-          $('#mnScore').textContent = `已完成 ${solved.size}/${TASKS.length} 个任务${solved.size === TASKS.length ? ' 🎉 全部通关！' : ''}`;
-        } else { msg.className = 'msg bad'; msg.innerHTML = `✗ <b>${[...path, name].join(' → ')}</b> 不是这个任务要的。再想想：整理数据 → Data / Transform；分析 → Analyze；画图 → Graphs。`; }
-      },
-    }, name + (node[name] ? '　›' : ''), box));
+  const show = key => {
+    const sh = SHAPES[key], vals = sh.vals;
+    const m = St.mean(vals), md = St.median(vals), s = St.sd(vals), b = St.boxStats(vals), sk = skewness(vals);
+    const bins = new Array(20).fill(0);
+    vals.forEach(v => { const idx = Math.min(19, Math.max(0, Math.floor(v / 5))); bins[idx]++; });
+    const top = Math.max(12, Math.max(...bins) + 4);
+    P.setDomain([0, 100], [0, top]); P.drawAxes(); P.clear();
+    bins.forEach((c, i) => {
+      if (c) P.rect(i * 5 + 0.3, 0, (i + 1) * 5 - 0.3, c, { fill: 'var(--accent)', opacity: .55, stroke: 'var(--accent)', 'stroke-width': 1 });
+    });
+    P.seg(m, 0, m, top * 0.94, { stroke: 'var(--accent)', 'stroke-width': 2.8 });
+    P.seg(md, 0, md, top * 0.84, { stroke: 'var(--true)', 'stroke-width': 2.5, 'stroke-dasharray': '6 4' });
+    P.text(Math.min(m + 1.5, 78), top * 0.93, `均值 ${fmt(m, 1)}`, { fill: 'var(--accent)', 'font-weight': 700, 'font-size': 12 });
+    P.text(Math.max(md - 1.5, 22), top * 0.81, `中位数 ${fmt(md, 1)}`, { 'text-anchor': md <= m ? 'end' : 'start', fill: 'var(--true)', 'font-weight': 700, 'font-size': 12 });
+
+    $('#shTable').innerHTML = `<table class="spss-out"><caption>描述统计汇总表：${sh.title}</caption>
+      <tr><td class="l">N（样本量）</td><td>${vals.length}</td></tr>
+      <tr><td class="l">Mean（均值）</td><td class="key" data-exp="算术平均数。容易受长尾或极端值牵引：右偏时偏大，左偏时偏小。">${fmt(m, 2)} ${sh.unit}</td></tr>
+      <tr><td class="l">Median（中位数）</td><td class="key" data-exp="第 50 百分位数。把排序后的数据一分为二，不受极端值影响。">${fmt(md, 2)} ${sh.unit}</td></tr>
+      <tr><td class="l">Std. Deviation（标准差）</td><td data-exp="围绕均值的平均偏离幅度。对称分布时与均值配对使用。">${fmt(s, 2)}</td></tr>
+      <tr><td class="l">IQR（四分位距 Q3 − Q1）</td><td data-exp="中间 50% 数据的跨度（${fmt(b.q1, 1)} ~ ${fmt(b.q3, 1)}）。偏态分布时与中位数配对使用。">${fmt(b.iqr, 2)}</td></tr>
+      <tr><td class="l">Skewness（偏度）</td><td class="key" data-exp="衡量分布不对称的方向与程度：≈ 0 对称；&gt; 0 右偏（长尾在右）；&lt; 0 左偏（长尾在左）。">${fmt(sk, 2)}</td></tr>
+      <tr><td class="l">Min ~ Max</td><td>${fmt(Math.min(...vals), 1)} ~ ${fmt(Math.max(...vals), 1)}</td></tr></table>`;
+    bindExplain($('#shTable'), $('#shExp'));
+    $('#shOut').className = 'msg ' + (Math.abs(sk) > 0.6 || key === 'bimodal' ? 'warn' : 'ok');
+    $('#shOut').innerHTML = sh.note;
   };
-  Object.keys(MENU).forEach(top => hel('button', { class: 'btn small', onclick: e => { $$('#mnBar button').forEach(b => b.classList.remove('sel')); e.currentTarget.classList.add('sel'); path = [top]; openLevel(); } }, top, $('#mnBar')));
-  $('#mnSkip').addEventListener('click', () => { k++; showTask(); });
-  showTask();
+  $$('[data-sh]').forEach(b => b.addEventListener('click', () => {
+    $$('[data-sh]').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    show(b.dataset.sh);
+  }));
+  show('sym');
 })();
 
 /* ================= exercises ================= */
 Quiz.mcqList($('#e1Box'), [
-  { q: '“顾客满意度：1 = 很不满意 … 5 = 非常满意”', options: ['Nominal', 'Ordinal', 'Scale'], answer: 1, explain: '有顺序，但“很不满意→不满意”和“一般→比较满意”的间隔未必相等。' },
-  { q: '“所在省份”（用 1–34 的代码存储）', options: ['Nominal', 'Ordinal', 'Scale'], answer: 0, explain: '代码之间没有大小顺序。' },
-  { q: '“月收入（元）”', options: ['Nominal', 'Ordinal', 'Scale'], answer: 2, explain: '真正的数值，可以求平均、方差。' },
-  { q: '“员工编号 id”', options: ['Nominal', 'Ordinal', 'Scale'], answer: 0, explain: '编号只是名字，算它的平均值没有意义。' },
+  { q: '“顾客满意度：1 = 很不满意 … 5 = 非常满意”', options: ['定类（名义）', '定序（有序）', '连续数值（定距/定比）'], answer: 1, explain: '有顺序，但“很不满意→不满意”和“一般→比较满意”的间隔未必相等。' },
+  { q: '“所在省份”（用 1–34 的代码存储）', options: ['定类（名义）', '定序（有序）', '连续数值（定距/定比）'], answer: 0, explain: '代码之间没有大小顺序。' },
+  { q: '“月收入（元）”', options: ['定类（名义）', '定序（有序）', '连续数值（定距/定比）'], answer: 2, explain: '真正的数值（定比尺度），可以求平均、方差和倍数。' },
+  { q: '“员工编号 id”', options: ['定类（名义）', '定序（有序）', '连续数值（定距/定比）'], answer: 0, explain: '编号只是名字，算它的平均值没有意义。' },
 ], 'L1E1');
 
 (() => {
@@ -392,14 +399,14 @@ Quiz.tf($('#e4Box'), [
   { s: '相关系数 r = 0，说明两个变量之间没有任何关系。', a: false, why: 'r 只衡量直线关系，U 形关系的 r 也可能接近 0。' },
   { s: '把工资单位从“美元”换成“千美元”，工资与受教育年限的相关系数不变。', a: true, why: 'r 是去掉单位后的协方差，单位变换不影响它。' },
   { s: '箱线图的箱子里装着中间 50% 的数据。', a: true, why: '箱子从 Q1（25%）到 Q3（75%）。' },
-  { s: 'SPSS 变量视图里的一行，对应数据视图里的一行（一个个案）。', a: false, why: '变量视图的一行描述一个变量，对应数据视图里的<b>一列</b>。' },
+  { s: '在统计数据矩阵中，每一行代表一个变量，每一列代表一个观测样本。', a: false, why: '正好相反：数据矩阵中<b>一行 = 一个观测样本（个案）</b>，<b>一列 = 一个变量</b>。' },
 ], 'L1E4');
 
 Quiz.fill($('#e5Box'), { answer: 6.67, tol: 0.011, placeholder: '例如 3.14', explain: '均值 = 5；偏差 −3, −1, 1, 3；平方 9, 1, 1, 9，和为 20；20 ÷ (4 − 1) ≈ 6.67。', prog: 'L1E5', hint: '先求均值，再算每个数与均值之差的平方，加起来除以 n − 1 = 3。' });
 
 Quiz.mcqList($('#e6Box'), [
-  { q: '把数据按 salary 从高到低排序', options: ['Data → Sort Cases（选 Descending）', 'Transform → Rank Cases', 'Analyze → Descriptive Statistics → Frequencies', 'Graphs → Legacy Dialogs → Bar'], answer: 0, explain: 'Sort Cases 改变行的顺序；Rank Cases 是新增一列“名次”，不改变原顺序。' },
-  { q: '只保留女员工（gender = 1）做后续分析', options: ['Data → Split File', 'Data → Select Cases → If condition is satisfied', 'Transform → Recode into Different Variables', 'Edit → Options'], answer: 1, explain: '输入 gender = 1，Output 选 Filter out unselected cases（可随时恢复）。' },
-  { q: '画出 educ 与 salary 的散点图', options: ['Graphs → Legacy Dialogs → Boxplot', 'Analyze → Correlate → Bivariate', 'Graphs → Legacy Dialogs → Scatter/Dot → Simple Scatter', 'Analyze → Compare Means → Means'], answer: 2, explain: 'Bivariate 只给相关系数表，不画图。' },
-  { q: '比较男女工资的分布并找出异常值', options: ['Graphs → Legacy Dialogs → Bar', 'Data → Aggregate', 'Analyze → Scale → Reliability Analysis', 'Graphs → Legacy Dialogs → Boxplot（Simple，Summaries for groups of cases，Category Axis 放 gender）'], answer: 3, explain: '按组画箱线图，○ 和 * 旁边的数字就是异常个案的编号。' },
+  { q: '某公司月薪汇总表显示：均值 = 18,500 元，中位数 = 11,200 元，偏度 = +2.4。最合理的解读是？', options: ['数据呈右偏分布（少数高薪拉高了均值），宜用中位数与 IQR 描述典型水平', '数据左右完全对称，均值和中位数可以互换', '数据呈左偏分布，说明大多数人薪资高于 18,500 元', '说明数据录入一定有错误，必须删除高薪样本'], answer: 0, explain: '偏度 > 0 且均值明显大于中位数，是典型的右偏分布；中位数与四分位距更能反映普通员工的典型水平。' },
+  { q: '想比较两对单位完全不同的变量（如“身高 cm 与体重 kg” vs “收入千元与消费元”）谁的线性关系更强，应该看？', options: ['样本方差 s²', '样本协方差 Cov(x, y)', '相关系数 r', '四分位距 IQR'], answer: 2, explain: '协方差受量纲影响，相关系数 r 去掉了单位并落在 [−1, 1]，适合跨单位比较强弱。' },
+  { q: '箱线图中某样本点被标为 *（极端值），它距离箱子上下沿（Q1 或 Q3）超过了多少？', options: ['0.5 个 IQR', '1.0 个 IQR', '1.5 个 IQR', '3.0 个 IQR'], answer: 3, explain: '超过 1.5 IQR 记为 ○（异常值），超过 3 IQR 记为 *（极端值）。' },
+  { q: '“摄氏温度（℃）”属于哪种测量尺度？为什么不能说“20℃ 是 10℃ 的两倍热”？', options: ['定类尺度；温度没有大小顺序', '定序尺度；温度不能做减法', '定距尺度；0℃ 不是绝对零点，差值有意义但比值无意义', '定比尺度；可以自由做除法'], answer: 2, explain: '0℃ 只是人为规定的冰点，并非没有热量；定距尺度支持加减和均值，但不支持“几倍”的比值解释。' },
 ], 'L1E6');

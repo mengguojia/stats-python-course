@@ -378,7 +378,7 @@ function drawCorrHeat(svg, R, labels, highlightIdx = null) {
           return `<td data-exp="旋转后第 ${i + 1} 个因子的方差贡献（特征根）。算综合得分时用这列当权重！">${fmt(FA10.ssq[i], 3)}</td><td>${fmt(pR, 2)}%</td><td class="${i === 2 ? 'key' : ''}" data-exp="旋转后前 ${i + 1} 个因子的累计方差贡献率。注意第 3 行仍是 86.75%，与旋转前完全一致！">${fmt(cRot, 2)}%</td>`;
         })()
       : '<td></td><td></td><td></td>';
-    return `<tr><td>${i + 1}</td><td class="${i < 3 ? 'key' : ''}" data-exp="初始特征值 ${fmt(lam, 3)}。${lam > 1 ? '&gt; 1，SPSS 默认保留该公因子。' : '&lt; 1，解释力不如单个指标，舍弃。'}">${fmt(lam, 3)}</td><td>${fmt(pInit, 2)}%</td><td>${fmt(cInit, 2)}%</td>${rotPart}</tr>`;
+    return `<tr><td>${i + 1}</td><td class="${i < 3 ? 'key' : ''}" data-exp="初始特征值 ${fmt(lam, 3)}。${lam > 1 ? '&gt; 1，按特征值准则保留该公因子。' : '&lt; 1，解释力不如单个指标，舍弃。'}">${fmt(lam, 3)}</td><td>${fmt(pInit, 2)}%</td><td>${fmt(cInit, 2)}%</td>${rotPart}</tr>`;
   }).join('');
   $('#s5VarTable').innerHTML = `
     <table class="spss-out"><caption>Total Variance Explained（表 10.7）</caption>
@@ -487,7 +487,7 @@ function drawCorrHeat(svg, R, labels, highlightIdx = null) {
 
 /* ================= Exercises ================= */
 Quiz.mcq($('#e1Box'), {
-  q: '准备对一份 10 题问卷做因子分析，SPSS 输出 KMO = 0.42，Bartlett 球形检验 Sig. = 0.21。正确的做法是？',
+  q: '准备对一份 10 题问卷做因子分析，检验结果显示 KMO = 0.42，Bartlett 球形检验 Sig. = 0.21。正确的做法是？',
   options: [
     '直接继续提取公因子并做 Varimax 旋转',
     '两道安检都没过（KMO < 0.6 且 Bartlett p ≥ 0.05），说明变量间相关性太弱，不适合做因子分析',
@@ -504,7 +504,7 @@ Quiz.tf($('#e2Box'), [
   { s: '因子分析比主成分分析更强调对公因子进行“旋转”和“现实意义命名”。', a: true, why: 'PCA 侧重数学降维合成指标，因子分析侧重挖掘并解释背后的潜在维度。' },
   { s: '旋转后某指标在 F1 上载荷 0.52、在 F2 上载荷 0.51，这是非常理想的“黑白分明”结构。', a: false, why: '这叫“跨载荷”，两边都沾边反而不好解释；理想结构是在一个因子上高（如 >0.7），其余接近 0。' },
   { s: '用旋转后的因子得分计算综合得分时，权重应使用旋转后的特征根（Rotation Sums of Squared Loadings）。', a: true, why: '旋转前后单个因子的方差贡献会重新分配，权重必须与所用的因子得分保持一致。' },
-  { s: '在 SPSS 里勾选 Options → Sorted by size 可以让载荷矩阵按绝对值从大到小排序，方便快速命名。', a: true, why: '按大小排序后高载荷指标会自动聚成阶梯状，一眼看清每个因子包含哪些变量。' },
+  { s: '将旋转后因子载荷矩阵按绝对值从大到小排序，可以让高载荷指标聚成阶梯块，方便快速命名。', a: true, why: '按大小排序后高载荷指标会自动聚成阶梯状，一眼看清每个因子包含哪些变量。' },
 ], 'L12E2');
 
 (() => {

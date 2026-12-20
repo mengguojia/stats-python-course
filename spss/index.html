@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPSS 实操指南 · 交互式课程</title>
+<link rel="stylesheet" href="../common/style.css">
+</head>
+<body data-course="spss">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="spacer"></span>
+  <a class="other" href="../index.html">⌂ 学习门户</a>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+<main style="max-width:1100px;margin:0 auto">
+  <div class="hero">
+    <div class="kicker">交互式上机教程 · 配套《多元统计分析与 SPSS 应用（第二版）》</div>
+    <h1>SPSS 实操指南：从界面入门到多元分析</h1>
+    <p>把软件操作从统计理论里独立出来，一步一步带你走通 SPSS 的每一个常用菜单、对话框勾选和输出表格。
+      每节都配有<b>精确的 SPSS 界面与对话框步骤示意图</b>（中英双语标签对照），点“下一步”就能看清该点哪里、为什么要这样勾。</p>
+    <div class="meta"><span class="pill day">对应 20 天计划的周五 SPSS 上机</span><span class="pill src">附录 A + 第 1–13 章全部实操</span><span class="pill">进度自动保存在本浏览器</span></div>
+  </div>
+  <svg id="map" viewBox="0 0 1060 120" width="100%" style="margin:10px 0 0"></svg>
+  <div id="parts"></div>
+
+  <section class="card" style="margin-top:30px">
+    <div class="kicker">上机日程</div>
+    <h2>和《20 天自学计划》周五实操怎么对应？</h2>
+    <p class="muted">平时在“多元统计”站理解原理与结果含义，每周五上午打开本站按步骤在 SPSS 里亲手跑一遍。</p>
+    <div id="plan"></div>
+  </section>
+</main>
+<script src="../common/core.js"></script>
+<script src="../common/coursemap.js"></script>
+<script>
+CourseMap({ parts: [
+  { title: '第一部分 · 基本界面与数据编辑', sub: '先把数据正确放进 SPSS，再学会排序、筛选、计算与重编码。', color: '#3b5bdb', ls: [
+    { t: 'SPSS 基本界面与数据导入', d: '数据视图/变量视图/输出窗口、常用菜单栏、变量属性与 Measure、录入与导入 Excel/CSV。', days: 'Day 3 · 周五 1', src: '附录 A.1–A.2' },
+    { t: '数据编辑与预处理', d: 'Sort 排序、Select 筛选、Split 拆分、Aggregate 汇总、Compute 计算、Recode 重编码、Z 标准化。', days: 'Day 5 · 周五 1', src: '附录 A.3' },
+  ]},
+  { title: '第二部分 · 基本统计与均值检验', sub: '跑出描述统计与常用统计图，掌握 t 检验与方差分析的完整点击路径。', color: '#2f9e44', ls: [
+    { t: '基本统计功能：描述、交叉表与作图', d: 'Frequencies 频数、Descriptives 描述、Explore 探索、Crosstabs 卡方、箱线图/散点图/直方图。', days: 'Day 5 · Day 18', src: '第 1 章 + 13.2' },
+    { t: '均值比较与方差分析实操', d: '单/独立/配对样本 t 检验、One-Way ANOVA（齐性与事后比较）、GLM Univariate 多因子与协方差。', days: 'Day 5 · Day 10', src: '第 2–3 章' },
+  ]},
+  { title: '第三部分 · 相关、回归与分类预测', sub: '相关与线性回归（含共线性与残差诊断），以及判别与 Logistic 回归。', color: '#f08c00', ls: [
+    { t: '相关分析与线性回归实操', d: 'Bivariate/Partial 相关；Linear 回归（Enter/Stepwise、VIF、DW、ZRESID-ZPRED 残差图、哑变量）。', days: 'Day 10 · Day 15', src: '第 5–6 章' },
+    { t: '判别分析与二元 Logistic 回归实操', d: 'Classify → Discriminant（Fisher 系数、留一验证）；Binary Logistic（Exp(B)、分类表、预测概率）。', days: 'Day 15 · Day 20', src: '第 8 章 + 13.4' },
+  ]},
+  { title: '第四部分 · 聚类、主成分与因子分析', sub: '无监督分群与降维的完整 SPSS 实操与输出定位。', color: '#ae3ec9', ls: [
+    { t: '聚类分析实操：系统聚类与 K-Means', d: 'Hierarchical Cluster（Z 标准化、Ward/组间联接、树状图）；K-Means（初始中心、保存类别标签）。', days: 'Day 15 · 周五 3', src: '第 7 章' },
+    { t: '主成分分析与因子分析实操', d: 'Dimension Reduction → Factor：KMO/Bartlett、碎石图、Varimax 旋转、保存得分与综合评价。', days: 'Day 20 · 周五 4', src: '第 9–10 章' },
+  ]},
+]});
+PlanTable($('#plan'), [
+  { day: 'Day 3', text: '熟悉 SPSS 窗口、变量视图设置与导入模拟 CSV。', ls: [1] },
+  { day: 'Day 5', fri: true, text: '周五实操 1：数据排序筛选、描述统计与箱线图/散点图、跑通 3 种 t 检验。', ls: [1, 2, 3, 4] },
+  { day: 'Day 10', fri: true, text: '周五实操 2：单/双因子方差分析、相关分析、一元及多元线性回归（含逐步与哑变量）。', ls: [4, 5] },
+  { day: 'Day 15', fri: true, text: '周五实操 3：回归共线性 VIF 与残差图诊断、层次聚类与 K-Means、判别分析。', ls: [5, 6, 7] },
+  { day: 'Day 20', fri: true, text: '周五实操 4（结业）：PCA 综合评价、因子分析（KMO + Varimax 旋转）、卡方检验、二元 Logistic 回归。', ls: [3, 6, 8] },
+]);
+</script>
+</body>
+</html>

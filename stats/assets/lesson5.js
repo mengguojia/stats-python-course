@@ -188,7 +188,7 @@ const stars = p => (p < 0.01 ? '**' : p < 0.05 ? '*' : '');
   draw([]);
 })();
 
-/* ================= §6 SPSS tables ================= */
+/* ================= §6 correlation output tables ================= */
 (() => {
   const n = MATH.length, cols = [0, 1, 2, 3].map(COL);
   const render = kind => {
@@ -201,7 +201,7 @@ const stars = p => (p < 0.01 ? '**' : p < 0.05 ? '*' : '');
         const s = strength(r);
         return `<td data-exp="${vi} 与 ${VN[j]} 的${kind === 'p' ? ' Pearson ' : ' Spearman 等级'}相关系数 = ${fmt(r, 3)}：${s.text}。${stars(ps[j]) ? `右上角 <b>${stars(ps[j])}</b> 表示在 ${stars(ps[j]) === '**' ? '0.01' : '0.05'} 水平下显著。` : '没有星号：不显著。'}${(i === 0 && j === 2) || (i === 2 && j === 0) ? '<br>⚠ 0.99 以上几乎是“同一个变量”，后面做回归会有严重共线性（第 8 课）。' : ''}">${fmt(r, 3)}${stars(ps[j])}</td>`;
       }).join('')}</tr>`;
-      h += `<tr><td class="l">Sig. (2-tailed)</td>${ps.map((p, j) => (p === null ? '<td></td>' : `<td data-exp="检验 H₀：总体相关系数 ρ = 0 的双侧 p 值（教材式 5-3 的 t 检验，df = n − 2 = ${n - 2}）。${p < 0.05 ? '&lt; 0.05 → 拒绝 H₀，相关显著。' : '≥ 0.05 → 不能认为总体相关。'}${p < 0.001 ? ' SPSS 显示 .000 表示 p &lt; 0.0005。' : ''}">${p < 0.0005 ? '.000' : fmtP(p)}</td>`)).join('')}</tr>`;
+      h += `<tr><td class="l">Sig. (2-tailed)</td>${ps.map((p, j) => (p === null ? '<td></td>' : `<td data-exp="检验 H₀：总体相关系数 ρ = 0 的双侧 p 值（教材式 5-3 的 t 检验，df = n − 2 = ${n - 2}）。${p < 0.05 ? '&lt; 0.05 → 拒绝 H₀，相关显著。' : '≥ 0.05 → 不能认为总体相关。'}${p < 0.001 ? ' 统计表常显示 .000，表示 p &lt; 0.0005。' : ''}">${p < 0.0005 ? '.000' : fmtP(p)}</td>`)).join('')}</tr>`;
       h += `<tr><td class="l">N</td>${VN.map(() => `<td>${n}</td>`).join('')}</tr>`;
     });
     h += `</table><p class="muted" style="font-size:12px;margin:0">** Correlation is significant at the 0.01 level (2-tailed).　* Correlation is significant at the 0.05 level (2-tailed).</p>`;
@@ -225,7 +225,7 @@ const stars = p => (p < 0.01 ? '**' : p < 0.05 ? '*' : '');
   const eD = `自由度 df = n − 2 − 控制变量个数 = 24 − 2 − 2 = ${t.df}。`;
   $('#ptTable').innerHTML = `<table class="spss-out"><caption>Correlations（Partial）</caption>
     <tr><th>Control Variables</th><th></th><th></th><th>年工资额</th><th>资助额</th></tr>
-    <tr><td class="l" rowspan="6" data-exp="Controlling for 框里放的变量：它们的影响先被“扣掉”。">研究成果 &amp; 工作时间</td><td class="l" rowspan="3"><b>年工资额</b></td><td class="l">Correlation</td><td>1.000</td>${cell(fmt(pr, 3), eR)}</tr>
+    <tr><td class="l" rowspan="6" data-exp="控制变量：计算偏相关前，先将它们对两个目标变量的线性影响“扣掉”。">研究成果 &amp; 工作时间</td><td class="l" rowspan="3"><b>年工资额</b></td><td class="l">Correlation</td><td>1.000</td>${cell(fmt(pr, 3), eR)}</tr>
     <tr><td class="l">Significance (2-tailed)</td><td>.</td>${cell(fmtP(t.p), eS)}</tr>
     <tr><td class="l">df</td><td>0</td>${cell(t.df, eD)}</tr>
     <tr><td class="l" rowspan="3"><b>资助额</b></td><td class="l">Correlation</td>${cell(fmt(pr, 3), eR)}<td>1.000</td></tr>

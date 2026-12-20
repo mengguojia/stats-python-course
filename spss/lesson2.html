@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 课 · 数据编辑与预处理 · SPSS 实操指南</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+</head>
+<body data-course="spss" data-lesson="2" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L2</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第一部分 · 第 2 课</div>
+  <h1>数据编辑与预处理</h1>
+  <p>真正跑统计模型之前，80% 的时间花在数据整理。SPSS 把整理功能清晰地分成两块：<b>Data（数据）菜单</b>管个案（行）的排序、筛选、拆分、汇总与转置；<b>Transform（转换）菜单</b>管变量（列）的公式计算、计数与重新编码。最后再学会聚类与降维前必用的 <b>Z-score 一键标准化</b>。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 5 · 周五实操 1</span>
+    <span class="pill src">📖 附录 A.3（p.295–304）+ Z 标准化</span>
+    <span class="pill">⏱ 约 50 分钟</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="排序与样本筛选">
+  <div class="kicker">§1 · 附录 A.3.1 &amp; A.3.4 · Data 菜单</div>
+  <h2>数据排序（Sort Cases）与样本筛选（Select Cases）</h2>
+  <p>先看如何把个案按指定变量升序/降序排列（以及只生成排名新列、不打乱原行顺序的 <code>Rank Cases</code>），再看如何用条件表达式临时过滤样本：</p>
+  <div id="wtSortSelect"></div>
+
+  <h3 style="margin-top:20px">交互预览：Select Cases 过滤效果（含 <code>filter_$</code> 列）</h3>
+  <p>在下方切换筛选条件，或拖动工资阈值滑块，实时观察 SPSS 数据视图里<b>未满足条件的个案被划掉</b>（<code>filter_$ = 0</code>），以及满足条件的个案如何保留（<code>filter_$ = 1</code>）：</p>
+  <div class="toolbar" id="selPresets">
+    <button class="btn small" data-cond="all">All cases（恢复全部）</button>
+    <button class="btn small sel" data-cond="sal50">salary &gt;= 50000</button>
+    <button class="btn small" data-cond="male45">gender = 1 &amp; salary &gt;= 45000</button>
+    <button class="btn small" data-cond="edu2">edu &gt;= 2（硕士及以上）</button>
+  </div>
+  <div class="toolbar" style="margin-top:4px">
+    <label style="font-size:13.5px">或自定义工资门槛 <code>salary &gt;=</code> <b id="salThrVal">50000</b>：</label>
+    <input type="range" id="salThr" min="25000" max="75000" step="5000" value="50000" style="width:200px">
+    <span class="muted" id="selCount" style="font-size:13.5px"></span>
+  </div>
+  <div id="selPreview"></div>
+  <div class="warnbox"><b>务必选 Filter out，慎选 Delete！</b>Select Cases 底部 Output 默认是 <b>Filter out unselected cases</b>（仅划掉，随时选 <code>All cases</code> 就能恢复）。如果误选 <b>Delete unselected cases</b>，未选中的行会被永久删除且无法一键恢复。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="数据拆分与分类汇总">
+  <div class="kicker">§2 · 附录 A.3.2–A.3.3 · 分组分析与汇总</div>
+  <h2>数据拆分（Split File）与分类汇总（Aggregate）</h2>
+  <p>这两个命令都按分类变量分组，但用途完全不同：<b>Split File</b> 是“开启分组模式”，让之后跑的描述统计、回归等都自动按组分别输出；<b>Aggregate</b> 则是把明细表直接压缩/汇总成每组的均值、最值、样本量。</p>
+  <div id="wtSplitAgg"></div>
+  <div class="tip"><b>做完 Split File 千万别忘了关！</b>只要状态栏右下角还显示 <code>Split by gender</code>，你后面跑的任何检验都会按性别拆开算。恢复全样本分析只需重新打开 <code>Data › Split File</code>，点选第一项 <b>Analyze all cases, do not create groups</b> → OK。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="变量计算与计数">
+  <div class="kicker">§3 · 附录 A.3.6–A.3.7 · Transform 菜单</div>
+  <h2>变量计算（Compute Variable）与个案计数（Count）</h2>
+  <p>需要用现有变量派生新列（例如算总分、对数变换 <code>LN(salary)</code> 改善偏态、计算工资增长率），或者统计每个个案满足条件的变量个数时，使用 <b>Transform</b> 菜单中的这两个工具：</p>
+  <div id="wtCompute"></div>
+  <div class="row">
+    <div class="col def"><b>常见 Compute 表达式速查：</b><br>
+      • 总分：<code>x1 + x2 + x3 + x4</code><br>
+      • 均值：<code>MEAN(x1, x2, x3)</code><br>
+      • 自然对数：<code>LN(salary)</code><br>
+      • 增长率：<code>(sal_now - sal_beg) / sal_beg</code></div>
+    <div class="col note"><b>条件计算（If 按钮）：</b>在 Compute 或 Count 对话框左下角点击 <b>If...</b>，可以只对满足条件的个案计算新值；不满足条件的个案在新变量中自动记为系统缺失值（<code>.</code>）。</div>
+  </div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="重新编码">
+  <div class="kicker">§4 · 附录 A.3.8 · 连续变量分组与反向计分</div>
+  <h2>重新编码（Recode into Different Variables）</h2>
+  <p>想把连续分数分成“不及格 / 良好 / 优秀”三档，或者把问卷反向题 <code>1→5, 2→4, 4→2, 5→1</code> 翻转时，就用重新编码。SPSS 提供两个入口，<b>强烈推荐始终选 Recode into Different Variables（重新编码为不同变量）</b>，保留原始列不被覆盖。</p>
+  <div id="wtRecode"></div>
+
+  <h3 style="margin-top:20px">交互试算器：验证你的区间分段（0–59 → 1，60–79 → 2，80–100 → 3）</h3>
+  <p>输入或点选一个原始分数，查看 SPSS <code>Old and New Values</code> 规则如何映射出新变量 <code>grade</code>，并观察右侧 6 名学生的转换前后对照表：</p>
+  <div class="toolbar">
+    <label style="font-size:14px">测试原始分 <code>score</code>：</label>
+    <input type="number" id="rcInput" class="txt" value="72" min="0" max="100" style="width:90px">
+    <button class="btn small" data-sc="48">48 分</button>
+    <button class="btn small" data-sc="59">59 分（边界）</button>
+    <button class="btn small" data-sc="60">60 分（边界）</button>
+    <button class="btn small" data-sc="79">79 分</button>
+    <button class="btn small" data-sc="80">80 分（边界）</button>
+    <button class="btn small" data-sc="95">95 分</button>
+  </div>
+  <div class="msg info" id="rcOut"></div>
+  <div id="rcTable" style="margin-top:10px"></div>
+  <div class="warnbox"><b>分组原则“不重不漏”（附录 A.3.8）：</b>写区间时边界不能留空隙（比如漏掉 59.5），也不要重叠。如果两个区间意外重叠（如 0–60 和 60–80），SPSS 会把 <code>60</code> 归入<b>规则列表里排在最前面的那一组</b>。</div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="card" id="s5" data-nav="数据转置与Z标准化">
+  <div class="kicker">§5 · 附录 A.3.5 + 描述统计一键标准化</div>
+  <h2>数据转置（Transpose）与 Z-score 标准化</h2>
+  <p>遇到“行是指标、列是样本”的倒置表格，用 <b>Data › Transpose</b> 一键行列互换；遇到多指标量纲不同（如工资上万、工龄个位数），在做聚类分析或主成分分析前，用 <b>Descriptives</b> 勾选一键生成 Z-score 标准化变量（均值 0、标准差 1）：</p>
+  <div id="wtTransZ"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>动手检验：第 2 课 5 道实操题</h2>
+  <p class="muted">全部完成后侧栏会出现 ✓，进度自动保存在本浏览器。</p>
+
+  <div class="ex" id="e1" data-prog="L2E1" data-nav="菜单定位分类">
+    <h3><span class="tag">E1</span>菜单定位：Data 还是 Transform？</h3>
+    <p>把下面 6 个常用预处理命令归入正确的顶部菜单：</p>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L2E2" data-nav="筛选与拆分排错">
+    <h3><span class="tag">E2</span>Select Cases 与 Split File 排错判断</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L2E3" data-nav="Recode 选型">
+    <h3><span class="tag">E3</span>为什么推荐 Recode into Different Variables？</h3>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L2E4" data-nav="Z-score 路径">
+    <h3><span class="tag">E4</span>Z-score 一键标准化路径</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L2E5" data-nav="综合预处理排序">
+    <h3><span class="tag">E5</span>综合数据预处理流程排序</h3>
+    <p>拿到一份包含无效样本和不同量纲指标的新员工数据，准备进入聚类分析。请把以下 5 步预处理按合理顺序排好：</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson3.html" style="color:inherit">第 3 课：基本统计功能：描述、交叉表与作图 →</a></h2>
+  <p>数据整理完毕，下一课正式进入 <b>Analyze</b> 和 <b>Graphs</b> 菜单：一步步演练 Frequencies 频数、Descriptives 描述、Explore 探索、Crosstabs 卡方交叉表以及常用统计图。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson2.js"></script>
+</body>
+</html>

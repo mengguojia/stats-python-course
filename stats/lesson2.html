@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L2</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,8 +22,8 @@
   <div class="kicker">第一部分 · 第 2 课</div>
   <h1>假设检验与 t 检验</h1>
   <p>男员工平均工资 43.9 千美元，女员工 26.1 千美元——差了这么多，能说明“男女工资真的不同”吗？还是只是恰好抽到了这 20 个人？
-     这一课用三个可以拖动的实验，让你看清 <b>p 值</b> 到底在算什么，再学会三种 t 检验和它们的 SPSS 结果表。</p>
-  <div class="meta"><span class="pill day">📅 Day 4（Day 5 周五上机）</span><span class="pill src">📖 第 2 章 均值的比较检验 p.16–30</span><span class="pill">⏱ 约 2 小时</span></div>
+     这一课用三个可以拖动的实验，让你看清 <b>p 值</b> 到底在算什么，再学会三种 t 检验和它们的统计结果表。</p>
+  <div class="meta"><span class="pill day">📅 Day 4</span><span class="pill src">📖 第 2 章 均值的比较检验 p.16–30</span><span class="pill">⏱ 约 2 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -70,22 +71,20 @@
 <section class="card" id="s3" data-nav="单样本 t 检验">
   <div class="kicker">§3 · 例 2.1</div>
   <h2>单样本 t 检验：平均工资是 36 千美元吗？</h2>
-  <p>教材例 2.1：随机抽 20 名员工的工资（单位：千美元）。检验总体平均工资是否等于某个已知值 μ₀。拖动 μ₀，看 SPSS 输出如何变化。<b>点击表格里的黄色格子</b>可以看它的含义。</p>
+  <p>教材例 2.1：随机抽 20 名员工的工资（单位：千美元）。检验总体平均工资是否等于某个已知值 μ₀。拖动 μ₀，看 t 检验结果表如何变化。<b>点击表格里的黄色格子</b>可以看它的含义。</p>
   <div class="toolbar"><label class="ctl">检验值 Test Value μ₀ <input type="range" id="t1Mu" min="20" max="55" step="0.5" value="36"><b id="t1MuV"></b></label></div>
   <div class="row">
     <div class="col" style="flex:0 1 520px"><div class="stage"><svg id="t1Plot"></svg></div></div>
     <div class="col"><div id="t1Table"></div><div class="msg" id="t1Exp"></div></div>
   </div>
   <div class="msg" id="t1Out"></div>
-  <div class="spss"><div class="menu-path"><span>Analyze 分析</span><span>Compare Means 比较均值</span><span>One-Sample T Test 单样本 T 检验</span></div>
-    把“工资水平”选入 Test Variable(s)，在 Test Value 填入 36，点 OK。输出两张表：One-Sample Statistics（描述统计）和 One-Sample Test（检验结果）。</div>
 </section>
 
 <!-- ============ S4 ============ -->
 <section class="card" id="s4" data-nav="独立样本 t 检验">
   <div class="kicker">§4 · 例 2.2</div>
   <h2>独立样本 t 检验：男女员工工资有差异吗？</h2>
-  <p>两组<b>互不相干</b>的人（男性 12 人、女性 8 人）比较均值。SPSS 会先做 <b>Levene 方差齐性检验</b>，再给出<b>两行</b> t 检验结果——读哪一行，取决于 Levene 的 Sig.。
+  <p>两组<b>互不相干</b>的人（男性 12 人、女性 8 人）比较均值。独立样本 t 检验通常会先做 <b>Levene 方差齐性检验</b>，再给出<b>两行</b>检验结果——读哪一行，取决于 Levene 的 Sig.。
     <b>上下拖动任意一个点</b>，看看两行结果和“该读哪行”如何变化。</p>
   <div class="row">
     <div class="col" style="flex:0 1 400px"><div class="stage"><svg id="indPlot"></svg></div>
@@ -93,8 +92,6 @@
     <div class="col"><div id="indTable"></div><div class="msg" id="indExp"></div><div class="msg" id="indOut"></div></div>
   </div>
   <div class="def"><b>两步读表法：</b>① 先看 Levene 检验的 Sig.：<b>≥ 0.05</b> → 方差齐，读第一行 <i>Equal variances assumed</i>；<b>&lt; 0.05</b> → 方差不齐，读第二行 <i>Equal variances not assumed</i>。② 再看该行的 Sig.(2-tailed)，&lt; 0.05 则两组均值差异显著。</div>
-  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Compare Means</span><span>Independent-Samples T Test</span></div>
-    “工资水平”选入 Test Variable(s)，“性别”选入 Grouping Variable，点 Define Groups 输入两组的编码（如 0 和 1）。</div>
 </section>
 
 <!-- ============ S5 ============ -->
@@ -113,8 +110,6 @@
   </div>
   <div class="note"><b>为什么不能当成两组独立样本？</b>员工之间工资本来就差别很大（有人 100 千、有人 20 千），这种“个体差异”会淹没前后变化。
     配对检验先做减法，把个体差异抵消掉，只留下“变化量”，所以更灵敏。表 2.11 中前后工资的相关系数高达 0.837，正说明数据是成对相关的。</div>
-  <div class="spss"><div class="menu-path"><span>Analyze</span><span>Compare Means</span><span>Paired-Samples T Test</span></div>
-    把“工资水平”和“初始工资水平”分别选入 Variable1 和 Variable2。输出三张表：配对统计量、配对相关系数、配对检验。</div>
 </section>
 
 <!-- ============ S6 ============ -->
@@ -130,6 +125,7 @@
     </tbody>
   </table>
   <div id="sortGame" style="margin-top:14px"></div>
+  <div class="note" style="margin-top:14px"><b>💻 软件实操指路：</b>如需在 SPSS 里运行单样本、独立样本与配对样本 t 检验，见 <a href="../spss/lesson4.html">📊 SPSS 实操第 4 课</a>。</div>
 </section>
 
 <!-- ============ EXERCISES ============ -->

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 课 · SPSS 基本界面与数据导入 · SPSS 实操指南</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+</head>
+<body data-course="spss" data-lesson="1" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L1</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第一部分 · 第 1 课</div>
+  <h1>SPSS 基本界面与数据导入</h1>
+  <p>打开 SPSS 的第一课，先不急着跑模型——先搞清楚<b>三大核心窗口</b>分别保存什么文件、<b>顶部菜单栏</b>怎么分工，再彻底弄懂<b>数据视图（Data View）</b>与<b>变量视图（Variable View）</b>的区别，最后一步步演练手工建变量和导入 Excel / CSV 数据。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 3 · 周五实操 1</span>
+    <span class="pill src">📖 附录 A.1–A.2（p.285–294）</span>
+    <span class="pill">⏱ 约 40 分钟</span>
+  </div>
+</div>
+
+<!-- ============ S1 ============ -->
+<section class="card" id="s1" data-nav="三大窗口与菜单栏">
+  <div class="kicker">§1 · 附录 A.1.2–A.1.3 · 认识工作区</div>
+  <h2>SPSS 三大核心窗口与常用菜单栏分工</h2>
+  <p>SPSS 不是只有一个窗口，而是由<b>三个各司其职的窗口</b>组成，分别对应不同的文件扩展名。点击下方按钮切换查看每个窗口的真实模样与用途：</p>
+  <div class="toolbar" id="winTabs">
+    <button class="btn small sel" data-win="data">1. Data Editor 数据编辑窗口 (.sav)</button>
+    <button class="btn small" data-win="output">2. Output Viewer 结果输出窗口 (.spv)</button>
+    <button class="btn small" data-win="syntax">3. Syntax Editor 语法编辑窗口 (.sps)</button>
+  </div>
+  <div id="winStage"></div>
+  <div class="msg info" id="winNote" style="margin-top:10px"></div>
+
+  <h3 style="margin-top:22px">顶部菜单栏怎么找功能？</h3>
+  <p>点击下方 SPSS 菜单栏中的任意一个菜单项，查看它管什么、最常用的命令有哪些：</p>
+  <div class="spss-win" style="margin:10px 0">
+    <div class="spss-title"><span class="dots"><i></i><i></i><i></i></span>employeedata.sav — IBM SPSS Statistics Data Editor<span class="sub">点击菜单项查看分工</span></div>
+    <div class="spss-menubar" id="menuExplorerBar"></div>
+    <div id="menuExplorerBody" style="padding:12px 14px;background:#fff"></div>
+  </div>
+  <div class="tip"><b>中英文界面切换（附录 A.1.3）：</b>如果老师或教材用英文菜单、你的软件是中文，可以点 <code>Edit › Options › Language</code>，把 <b>Output</b> 和 <b>User Interface</b> 改成 English（或中文）并点 OK。</div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="card" id="s2" data-nav="数据视图与变量视图">
+  <div class="kicker">§2 · 附录 A.2.1 · Data View vs Variable View</div>
+  <h2>数据视图 vs 变量视图：数据表 + 说明书</h2>
+  <p>SPSS 数据编辑窗口左下角有两个标签：<b>Data View（数据视图）</b>里<b>每一行是一个个案（Case），每一列是一个变量（Variable）</b>；<b>Variable View（变量视图）</b>则是每列变量的“身份证说明书”。点底部标签切换两个视图，在变量视图中<b>点击任意列头</b>查看该属性的详细含义。</p>
+  <div class="toolbar" id="dvTools">
+    <button class="btn small" id="toggleValLabels">切换值标签显示（1/2 ↔ 男/女）</button>
+    <span class="muted" style="font-size:13px">对应菜单 <code>View › Value Labels</code></span>
+  </div>
+  <div id="sheetMockup"></div>
+  <div class="msg info" id="sheetExplain" style="margin-top:10px"></div>
+
+  <h3 style="margin-top:22px">重点认识：Measure 三种计量尺度图标</h3>
+  <p>变量视图里的 <b>Measure（度量标准）</b> 用三种直观图标标出变量的数学级别，直接影响后面能选什么统计检验与作图方式：</p>
+  <table class="plan-table" id="measureTable">
+    <thead><tr><th>图标与名称</th><th>统计含义</th><th>允许的运算</th><th>典型例子</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="warnbox"><b>最容易踩的坑：</b>把性别录成 <code>1 / 2</code>、工作类别录成 <code>1 / 2 / 3</code> 后，误以为“是数字就是标度 Scale”。判断尺度看的是<b>数字代表的含义</b>——“男(1) + 女(2) = 3”毫无意义，所以性别永远是 <b>Nominal（名义）</b>。</div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="card" id="s3" data-nav="手工建变量与录入">
+  <div class="kicker">§3 · 附录 A.2.1–A.2.2 · 一步一步操作示意图</div>
+  <h2>手工建立变量与录入数据（设置 Values 与 Missing）</h2>
+  <p>建立一份规范的 SPSS 数据文件必须遵循<b>“先结构、后数据”</b>两步法。下面以新建 <code>gender</code>（性别）、<code>salary</code>（工资）、<code>edu</code>（学历）三个变量为例，点击“下一步”走完完整流程：</p>
+  <div id="wtManual"></div>
+  <div class="row">
+    <div class="col def"><b>为什么必须设 Missing（缺失值）？</b>问卷里常见用 <code>999</code>、<code>-1</code> 标记漏填或明显错数（如年龄 200 岁）。如果不告诉 SPSS 它是缺失值，算均值时会把 <code>999</code> 当真工资算进去，结果彻底失真。</div>
+    <div class="col note"><b>保存格式的铁律（附录 A.2.2）：</b>数据录好后务必先保存一份 <code>.sav</code> 格式。若只另存为 Excel 或 CSV，你辛辛苦苦配好的<b>标签、值标签、缺失值与尺度</b>都会丢失。</div>
+  </div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="card" id="s4" data-nav="导入外部数据">
+  <div class="kicker">§4 · 附录 A.2.3 · 一步一步操作示意图</div>
+  <h2>导入外部数据：读取 Excel（.xlsx）与 CSV（.csv）</h2>
+  <p>实际科研和课程作业中，数据大多先整理在 Excel 或 CSV 里。导入前先确认表格满足 SPSS 规范：<b>第 1 行是变量名、第 2 行起每行是一个个案、不要有合并单元格或底部汇总行</b>。下面一步步演示两种最常见的导入方式：</p>
+  <div id="wtImport"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>动手检验：第 1 课 5 道实操题</h2>
+  <p class="muted">全部完成后侧栏会出现 ✓，进度自动保存在本浏览器。</p>
+
+  <div class="ex" id="e1" data-prog="L1E1" data-nav="窗口与后缀配对">
+    <h3><span class="tag">E1</span>三大窗口与文件后缀配对</h3>
+    <p>把下面 6 张描述与文件后缀卡片，放进对应的 SPSS 窗口区域中：</p>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L1E2" data-nav="Measure 尺度分类">
+    <h3><span class="tag">E2</span>Measure 计量尺度分类</h3>
+    <p>根据变量背后的统计含义，把 6 个变量分别归入 <b>Nominal（名义）</b>、<b>Ordinal（有序）</b> 或 <b>Scale（标度）</b>：</p>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L1E3" data-nav="变量命名规则">
+    <h3><span class="tag">E3</span>变量命名规则判断（附录 A.2.1）</h3>
+    <p>判断下面关于 SPSS 变量名（Name）的说法是否正确：</p>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L1E4" data-nav="Values 值标签">
+    <h3><span class="tag">E4</span>Values 值标签设置单选</h3>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L1E5" data-nav="导入 Excel 步骤">
+    <h3><span class="tag">E5</span>导入 Excel 数据步骤排序</h3>
+    <p>把从 Excel 文件 <code>employeedata.xlsx</code> 正确导入 SPSS 并规范保存的操作按先后顺序排好：</p>
+    <div id="e5Box"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson2.html" style="color:inherit">第 2 课：数据编辑与预处理 →</a></h2>
+  <p>数据顺利进到 SPSS 之后，如何按条件筛选样本、拆分分组、计算新变量、重新编码分组以及一键生成 Z-score 标准化变量？下一课全部手把手演示。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson1.js"></script>
+</body>
+</html>

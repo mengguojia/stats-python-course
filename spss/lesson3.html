@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 课 · 基本统计功能：描述、交叉表与作图 · SPSS 实操</title>
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="assets/spss.css">
+</head>
+<body data-course="spss" data-lesson="3" data-total="8">
+<header class="top">
+  <a class="home" href="index.html">📊 SPSS 实操</a>
+  <span class="crumb">/ L3</span>
+  <span class="spacer"></span>
+  <a class="other" href="../stats/index.html">Σ 多元统计</a>
+  <a class="other" href="../python/index.html">🐍 Python</a>
+</header>
+
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<div class="hero">
+  <div class="kicker">第二部分 · 第 3 课</div>
+  <h1>基本统计功能：描述、交叉表与作图</h1>
+  <p>拿到一份新数据，在做任何回归或假设检验之前，第一步永远是<b>摸底</b>：分类变量看频数与交叉表，连续变量看均值/偏度/正态性，再用箱线图、散点图和直方图把分布和异常值一眼看穿。
+     这一课带你走通 SPSS 的 <b>Frequencies、Descriptives、Explore、Crosstabs</b> 四大描述入口与 <b>Legacy Dialogs</b> 常用统计图。</p>
+  <div class="meta">
+    <span class="pill day">📅 Day 5 · Day 18</span>
+    <span class="pill src">📖 第 1 章 + 第 13.2 节</span>
+    <span class="pill">⏱ 约 1.5 小时</span>
+  </div>
+</div>
+
+<!-- ============ S1: Frequencies ============ -->
+<section class="card" id="s1" data-nav="Frequencies 频数">
+  <div class="kicker">§1 · Analyze › Descriptive Statistics › Frequencies</div>
+  <h2>频数分析：分类变量首选，也能顺手出分位数和图</h2>
+  <p><b>Frequencies（频率）</b>最擅长处理<b>分类变量</b>（如性别、工作类别、满意度等级）：自动统计每个类别的出现次数与占比。
+     同时，它也是 SPSS 里<b>少数能直接勾选四分位数（Quartiles）、中位数（Median）、众数（Mode）</b>的描述对话框（教材 1.3.1 例 1.1 就用它求均值与方差）。</p>
+  <div id="wFreq" data-prog="L3S1"></div>
+  <div class="warnbox"><b>新手高频坑：</b>如果把有几百个不同取值的连续变量（如 <code>salary</code> 工资）放进 Frequencies，又没取消勾选 <code>Display frequency tables</code>，SPSS 会吐出一张几百行的超长频数表！对连续变量用 Frequencies 算中位数/四分位数时，记得把左下角 <code>Display frequency tables</code> 的勾去掉。</div>
+</section>
+
+<!-- ============ S2: Descriptives & Explore ============ -->
+<section class="card" id="s2" data-nav="Descriptives 与 Explore">
+  <div class="kicker">§2 · Descriptives 与 Explore</div>
+  <h2>描述统计 vs 探索分析：连续变量摸底与正态性体检</h2>
+  <p>同样在 <code>Analyze › Descriptive Statistics</code> 下，<b>Frequencies、Descriptives、Explore</b> 三个菜单分工非常明确：</p>
+  <table class="plan-table">
+    <thead><tr><th>菜单入口</th><th>最适合的变量</th><th>独家王牌功能</th></tr></thead>
+    <tbody>
+      <tr><td><b>Frequencies 频率</b></td><td>分类变量（名义/有序）</td><td>频数表、百分比、中位数、众数、四分位数、条形图</td></tr>
+      <tr><td><b>Descriptives 描述</b></td><td>多个连续数值变量（标度）</td><td>一行一个变量极紧凑；一键 <b>Save standardized values</b> 生成 Z 标准化列</td></tr>
+      <tr><td><b>Explore 探索</b></td><td>连续变量（可按分组拆分）</td><td>一次出齐<b>分组箱线图 + 正态性检验（S-W / K-S）+ Q-Q 图 + 极端值清单</b></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:18px">A. Descriptives：批量出描述表 + 一键生成 Z 分数</h3>
+  <div id="wDesc" data-prog="L3S2A"></div>
+
+  <h3 style="margin-top:22px">B. Explore：一次出箱线图 + 正态性检验</h3>
+  <p>做 t 检验或方差分析之前，常需要检查各组数据是否近似正态、有没有离群点。用 <b>Explore</b> 一步到位：</p>
+  <div id="wExpl" data-prog="L3S2B"></div>
+</section>
+
+<!-- ============ S3: Crosstabs & Chi-Square ============ -->
+<section class="card" id="s3" data-nav="Crosstabs 交叉表与卡方">
+  <div class="kicker">§3 · Analyze › Descriptive Statistics › Crosstabs（第 13.2 节）</div>
+  <h2>交叉表与卡方检验：两个分类变量有关联吗？</h2>
+  <p>教材例 13.1（表 13.1）：调查了 1989 名消费者（男 1353、女 636）对淡啤酒、普通啤酒、黑啤酒的偏好，检验<b>性别与啤酒偏好是否独立</b>。
+     下面先走完 SPSS 操作步骤，再到下方真实输出表里点格子看懂每一个关键数。</p>
+  <div id="wCross" data-prog="L3S3"></div>
+
+  <h3 style="margin-top:18px">交互式卡方输出表（实时由 <code>St.chi2Test</code> 计算）</h3>
+  <p class="muted" style="font-size:14px">切换不同场景观察输出表变化，<b>点击带黄色底纹的格子</b>查看它在论文/作业里的解读方式：</p>
+  <div class="toolbar">
+    <button class="btn sel small" id="chiEx">教材例 13.1（显著）</button>
+    <button class="btn small" id="chiNull">偏好无差异（不显著）</button>
+    <button class="btn small" id="chiSmall">小样本期望 &lt; 5 警告</button>
+  </div>
+  <div id="chiOut"></div>
+  <div class="msg" id="chiExp"></div>
+  <div class="msg" id="chiVerdict"></div>
+</section>
+
+<!-- ============ S4: Graphs Legacy Dialogs ============ -->
+<section class="card" id="s4" data-nav="Graphs 常用统计图">
+  <div class="kicker">§4 · Graphs › Legacy Dialogs（第 1.3.2 节）</div>
+  <h2>常用统计绘图：箱线图、散点图、直方图与条形图</h2>
+  <p>SPSS 顶部 <code>Graphs</code> 菜单下有两种作图方式：<code>Chart Builder</code>（拖拽式图表构建器）和 <code>Legacy Dialogs</code>（旧对话框）。
+     教材 1.3.2 全部采用 <b>Legacy Dialogs</b>——窗口固定、选项直白，上机考试和日常分析都更省心。</p>
+
+  <table class="plan-table">
+    <thead><tr><th>图形</th><th>Legacy Dialogs 菜单</th><th>变量组合</th><th>最核心用途</th></tr></thead>
+    <tbody>
+      <tr><td><b>条形图 Bar</b></td><td><code>Bar...</code></td><td>分类变量（可配连续变量均值）</td><td>比较各类别的频数或组均值（教材例 1.2 复式条形图）</td></tr>
+      <tr><td><b>直方图 Histogram</b></td><td><code>Histogram...</code></td><td>1 个连续变量</td><td>看单变量分布形状、偏态、峰度（可叠加正态曲线）</td></tr>
+      <tr><td><b>箱线图 Boxplot</b></td><td><code>Boxplot...</code></td><td>1+ 连续变量（可按分类分组）</td><td>看中位数、四分位距、异常值（○）与极端值（*）（教材例 1.3）</td></tr>
+      <tr><td><b>散点图 Scatter/Dot</b></td><td><code>Scatter/Dot...</code></td><td>2 个或多个连续变量</td><td>看两两线性/非线性关系与离群点（Simple / Matrix Scatter，教材例 1.2）</td></tr>
+    </tbody>
+  </table>
+
+  <div id="wGraph" data-prog="L3S4"></div>
+</section>
+
+<!-- ============ EXERCISES ============ -->
+<section class="card" id="exercises">
+  <div class="kicker">练习</div>
+  <h2>轮到你了</h2>
+  <p class="muted">进度保存在浏览器中，侧栏出现 ✓ 表示已完成。</p>
+
+  <div class="ex" id="e1" data-prog="L3E1" data-nav="四个描述菜单选型">
+    <h3><span class="tag">E1</span>四个描述统计菜单怎么选？</h3>
+    <p>把下面 8 个上机需求卡片放进最合适的 <code>Analyze › Descriptive Statistics</code> 子菜单。</p>
+    <div id="e1Box"></div>
+  </div>
+
+  <div class="ex" id="e2" data-prog="L3E2" data-nav="Crosstabs 避坑判断">
+    <h3><span class="tag">E2</span>Crosstabs 交叉表与卡方避坑（判断对错）</h3>
+    <div id="e2Box"></div>
+  </div>
+
+  <div class="ex" id="e3" data-prog="L3E3" data-nav="Explore 正态性路径">
+    <h3><span class="tag">E3</span>Explore 一次出正态性检验与箱线图</h3>
+    <p>要同时检查 3 个部门员工工资的<b>分组箱线图</b>和 <b>Shapiro-Wilk 正态性检验</b>，下面哪条 SPSS 操作路径完全正确？</p>
+    <div id="e3Box"></div>
+  </div>
+
+  <div class="ex" id="e4" data-prog="L3E4" data-nav="绘图菜单匹配">
+    <h3><span class="tag">E4</span>Graphs › Legacy Dialogs 选图配对</h3>
+    <p>根据变量类型与分析目标，把每个任务归入正确的旧对话框图形菜单。</p>
+    <div id="e4Box"></div>
+  </div>
+
+  <div class="ex" id="e5" data-prog="L3E5" data-nav="卡方输出表读数">
+    <h3><span class="tag">E5</span>读懂随机生成的卡方检验输出表</h3>
+    <p>下面是一份由 <code>St.chi2Test</code> 实时生成的 <code>2 × 3</code> 交叉表与 <code>Chi-Square Tests</code> 输出。先看表再作答，点“换一份”可反复练习。</p>
+    <div id="e5Table"></div>
+    <div class="toolbar"><button class="btn small" id="e5New">换一份 🎲</button></div>
+    <div id="e5Q"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kicker">下一课</div>
+  <h2><a href="lesson4.html" style="color:inherit">第 4 课：均值比较与方差分析实操 →</a></h2>
+  <p>摸清数据分布之后，下一步就是正式检验组间均值差异：单样本 / 独立样本 / 配对样本 t 检验、One-Way ANOVA 与 GLM Univariate 完整操作路径。</p>
+</section>
+</main>
+</div>
+
+<script src="../common/core.js"></script>
+<script src="../common/stats.js"></script>
+<script src="assets/spss-ui.js"></script>
+<script src="assets/lesson3.js"></script>
+</body>
+</html>

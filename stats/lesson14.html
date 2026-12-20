@@ -11,6 +11,7 @@
   <a class="home" href="index.html">Σ 多元统计</a>
   <span class="crumb">/ L14</span>
   <span class="spacer"></span>
+  <a class="other" href="../spss/index.html">📊 SPSS 实操</a>
   <a class="other" href="../python/index.html">🐍 Python 课程</a>
 </header>
 
@@ -21,8 +22,8 @@
   <div class="kicker">第四部分 · 第 14 课</div>
   <h1>二元 Logistic 回归</h1>
   <p>前面学的线性回归，预测的是身高、工资、销售额这种连续数字。如果我们要预测的结果只有两种可能——<b>坐公交 (1) 还是骑自行车 (0)</b>、买还是不买、考试通过还是挂科——就该请出 <b>二元 Logistic 回归</b>。
-     这一课跳过极大似然推导，直接用互动图形看懂 <b>S 形曲线</b>、<b>Exp(B) 优势比</b>、SPSS 的核心结果表，以及怎么调<b>分类阈值</b>。</p>
-  <div class="meta"><span class="pill day">📅 Day 19（Day 20 周五结业上机）</span><span class="pill src">📖 第 13 章 13.4 节 二元 Logistic 回归 p.273–279</span><span class="pill">⏱ 约 1.5 小时</span></div>
+     这一课跳过极大似然推导，直接用互动图形看懂 <b>S 形曲线</b>、<b>Exp(B) 优势比</b>、<b>Logistic 回归参数表与分类表</b>，以及怎么调<b>分类阈值</b>。</p>
+  <div class="meta"><span class="pill day">📅 Day 19</span><span class="pill src">📖 第 13 章 13.4 节 二元 Logistic 回归 p.273–279</span><span class="pill">⏱ 约 1.5 小时</span></div>
 </div>
 
 <!-- ============ S1 ============ -->
@@ -69,7 +70,7 @@
 <section class="card" id="s3" data-nav="Exp(B) 优势比的直觉">
   <div class="kicker">§3 · 核心思想（续）</div>
   <h2>Exp(B) 优势比：一句话读懂“促升”还是“抑制”</h2>
-  <p>线性回归里，斜率 B 的含义很简单（x 加 1，y 加 B）。但在 Logistic 回归里，概率是弯弯曲曲的 S 线，不能说“x 加 1，概率加 B”。SPSS 为我们算好了一列最实用的数字——<b><code>Exp(B)</code>（优势比 Odds Ratio，简称 OR）</b>。</p>
+  <p>线性回归里，斜率 B 的含义很简单（x 加 1，y 加 B）。但在 Logistic 回归里，概率是弯弯曲曲的 S 线，不能说“x 加 1，概率加 B”。Logistic 回归参数表里最实用的一列数字是——<b><code>Exp(B)</code>（优势比 Odds Ratio，简称 OR）</b>。</p>
   <div class="def"><b>什么是优势（Odds）？</b><code>优势 = p / (1 − p)</code>，即“发生的概率 ÷ 不发生的概率”。比如明天降雨概率 p = 0.8，优势就是 <code>0.8 / 0.2 = 4</code>（下雨是不下雨的 4 倍）。<br>
     <b>Exp(B) 的含义：</b>在控制其他变量不变时，<b>x 每增加 1 个单位，事件发生的优势变为原来的 Exp(B) 倍</b>。</div>
   <p>拖动 <b>B 值滑块</b>（或点击教材例 13.3 的两个真实系数），看 <code>Exp(B)</code> 怎么翻译成大白话：</p>
@@ -81,18 +82,15 @@
   </div>
   <div class="stage"><svg id="s3Plot"></svg></div>
   <div class="msg" id="s3Msg"></div>
-  <div class="note"><b>零基础黄金口诀：</b>看 SPSS 里的 <b>Exp(B)</b> 只盯它跟 <b>1</b> 比大小——<b>Exp(B) &gt; 1（对应 B &gt; 0）是促升因素</b>；<b>Exp(B) &lt; 1（对应 B &lt; 0）是抑制因素</b>；<b>Exp(B) ≈ 1（B ≈ 0）几乎没影响</b>。</div>
+  <div class="note"><b>零基础黄金口诀：</b>看回归参数表里的 <b>Exp(B)</b> 只盯它跟 <b>1</b> 比大小——<b>Exp(B) &gt; 1（对应 B &gt; 0）是促升因素</b>；<b>Exp(B) &lt; 1（对应 B &lt; 0）是抑制因素</b>；<b>Exp(B) ≈ 1（B ≈ 0）几乎没影响</b>。</div>
 </section>
 
 <!-- ============ S4 ============ -->
-<section class="card" id="s4" data-nav="教材例 13.3 与 SPSS 输出表">
-  <div class="kicker">§4 · SPSS 怎么点 &amp; 表怎么看（教材例 13.3）</div>
-  <h2>谁更爱坐公交上下班？读懂 SPSS 三张核心表</h2>
+<section class="card" id="s4" data-nav="教材例 13.3 与回归参数表">
+  <div class="kicker">§4 · 教材例 13.3 · 核心结果表解读</div>
+  <h2>谁更爱坐公交上下班？读懂 Logistic 回归三张核心表</h2>
   <p>教材例 13.3（表 13.9）收集了 28 位工薪族的<b>年龄 x₁</b>、<b>月收入 x₂</b>、<b>性别 x₃（1=男，0=女）</b>，预测是否坐公交（<code>y = 1</code> 公交，<code>y = 0</code> 自行车）。下面所有表格由 <code>St.logistic</code> 实时计算，与教材表 13.10–13.13 完全一致。</p>
-  <div class="spss">
-    <div class="menu-path"><span>Analyze 分析</span><span>Regression 回归</span><span>Binary Logistic 二元 Logistic</span></div>
-    把 <code>y</code> 选入 <b>Dependent</b>，把自变量 <code>x1、x2、x3</code> 选入 <b>Covariates</b>，Method 保持默认 <code>Enter</code>，点 OK。若某变量不显著（如本例的月收入 x₂），可将其移出重新运行。
-  </div>
+  <div class="note"><b>实操指路：</b>想了解在 SPSS 中如何运行二元 Logistic 回归、保存预测概率并查看分类表，请前往 <a href="../spss/lesson6.html">📊 SPSS 实操 · 第 6 课（判别分析与二元 Logistic 回归）</a>。</div>
   <div class="toolbar">
     <button class="btn" id="s4Full">第一步：完整模型（x₁ + x₂ + x₃，表 13.10）</button>
     <button class="btn sel" id="s4Red">第二步：删去不显著的 x₂（x₁ + x₃，表 13.11–13.13）</button>
@@ -108,7 +106,7 @@
 <section class="card" id="s5" data-nav="分类阈值与个体预测">
   <div class="kicker">§5 · 分类阈值与个体预测</div>
   <h2>调一调 0.5 门槛，看分类正确率怎么变</h2>
-  <p>Logistic 回归给每个人算出的是一个 0 到 1 之间的<b>预测概率 p̂</b>。SPSS 默认把 <b>0.5</b> 当分界线（Cut Value）：<code>p̂ ≥ 0.5</code> 预测为 1（坐公交），<code>p̂ &lt; 0.5</code> 预测为 0（骑车）。
+  <p>Logistic 回归给每个人算出的是一个 0 到 1 之间的<b>预测概率 p̂</b>。通常默认把 <b>0.5</b> 当分类阈值（Cut Value）：<code>p̂ ≥ 0.5</code> 预测为 1（坐公交），<code>p̂ &lt; 0.5</code> 预测为 0（骑车）。
      但在实际应用里（比如癌症筛查宁可误报也不漏诊），我们常常会调整这个门槛！拖动下方<b>分类阈值滑块</b>，看右侧 <code>Classification Table</code> 的变化：</p>
   <div class="toolbar">
     <label class="ctl">分类阈值 Cut Value <input type="range" id="s5Cut" min="0.10" max="0.90" step="0.02" value="0.50"><b id="s5CutV">0.50</b></label>
@@ -134,7 +132,7 @@
   <div class="kicker">§6 · 前提条件与常见误区</div>
   <h2>跑 Logistic 回归前，先检查这 4 件事</h2>
   <div class="row">
-    <div class="col def" style="margin:6px 0"><b>① 盯紧 0/1 编码方向</b><br>SPSS 默认预测取值较大的那一类（即 <code>y = 1</code>）的发生概率。如果把“违约=0、正常=1”搞反了，所有 B 的正负号都会反过来！</div>
+    <div class="col def" style="margin:6px 0"><b>① 盯紧 0/1 编码方向</b><br>二元 Logistic 回归默认预测取值较大的那一类（即 <code>y = 1</code>）的发生概率。如果把“违约=0、正常=1”搞反了，所有 B 的正负号都会反过来！</div>
     <div class="col def" style="margin:6px 0"><b>② 样本量与共线性</b><br>经验法则：每个自变量至少对应 10–15 个少数类样本；自变量之间不能严重共线性（可先借线性回归查 VIF &lt; 10）。</div>
   </div>
   <div class="warnbox"><b>两大高频误区（写报告必避坑）：</b><br>
@@ -159,9 +157,9 @@
     <div id="e2Box"></div>
   </div>
 
-  <div class="ex" id="e3" data-prog="L14E3" data-nav="随机读 SPSS 表">
-    <h3><span class="tag">E3</span>实战读表：Variables in the Equation + 分类表（随机生成）</h3>
-    <p>下面是一份随机生成的二元 Logistic 回归 SPSS 输出（预测用户是否购买会员，1=购买，0=未购买）。回答三个问题，点“换一份”可反复练。</p>
+  <div class="ex" id="e3" data-prog="L14E3" data-nav="随机读回归参数表">
+    <h3><span class="tag">E3</span>实战读表：Logistic 回归参数表 + 分类表（随机生成）</h3>
+    <p>下面是一份随机生成的二元 Logistic 回归结果表（预测用户是否购买会员，1=购买，0=未购买）。回答三个问题，点“换一份”可反复练。</p>
     <div id="e3Table"></div>
     <div class="toolbar"><button class="btn small" id="e3New">换一份 🎲</button></div>
     <div id="e3Q"></div>
@@ -182,7 +180,7 @@
 <section class="card">
   <div class="kicker">下一课</div>
   <h2><a href="lesson15.html" style="color:inherit">第 15 课：方法选型与综合实战 →</a></h2>
-  <p>全书核心方法已经全部学完！最后一课把 15 课串成一张<b>交互式方法选型决策树</b>、一套随机场景闯关题，以及 Day 20 SPSS 结业上机打卡清单。</p>
+  <p>全书核心方法已经全部学完！最后一课把 15 课串成一张<b>交互式方法选型决策树</b>、一套随机场景闯关题，以及全书统计方法复盘清单。</p>
 </section>
 </main>
 </div>
